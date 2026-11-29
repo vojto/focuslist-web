@@ -1,16 +1,13 @@
 import { useHasRow } from "../store/hooks"
 import {
   isSameView,
-  listView,
-  TODAY_LIST_ID,
+  TODAY_VIEW,
   viewListId,
   type ListView,
   type PaneView,
 } from "../store/schema"
 import { useUiStore } from "../store/ui-store"
 import { useOpenTodoId } from "./use-open-todo"
-
-const TODAY_VIEW = listView(TODAY_LIST_ID)
 
 /*
  * What the two panes are showing, for the screen and the sidebar to read.

@@ -5,10 +5,11 @@ import {
   listView,
   RIGHT_PANE_ID,
   TODAY_LIST_ID,
+  TODAY_VIEW,
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView, showRightPaneEmpty, uiState } from "../ui-store"
+import { closeView, openView, uiState } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
@@ -43,6 +44,10 @@ export function openListByNumber(db: Db, number: number) {
   }
 }
 
+// Closing the right pane hides it and forgets its view, so showing it again
+// starts from the list of things to open rather than jumping back to what
+// was there. This is what the toggle button, "Close Pane" and a view's
+// shortcut all do to make the right pane go away.
 export function closePane(db: Db, paneId: PaneId) {
   if (paneId === RIGHT_PANE_ID) {
     commitEditor(db)
@@ -50,23 +55,16 @@ export function closePane(db: Db, paneId: PaneId) {
   closeView(paneId)
 }
 
-// The toggle button's two halves. Hiding the right pane is closing it: its
-// view is forgotten, so showing it again starts from the list of things to
-// open rather than jumping back to what was there. An open task editor ends
-// first, keeping what was typed.
-export function showRightPane() {
-  showRightPaneEmpty()
-}
-
-export function hideRightPane(db: Db) {
-  closePane(db, RIGHT_PANE_ID)
-}
-
-// What a view's keyboard shortcut does: show the view in the right pane, or
-// close the pane when that view is already what is on screen there. A view
-// hidden under the task editor is not on screen, so the shortcut shows it.
+// What a right pane option does, from its shortcut or its row in the empty
+// pane: show the view in the right pane, or close the pane when that view is
+// already what is on screen there. A view hidden under the task editor is
+// not on screen, so this shows it. A view the left pane is showing is on
+// screen already and stays where it is.
 export function toggleInRightPane(db: Db, view: PaneView) {
-  const { isRightPaneOpen, openTodoId, rightView } = uiState()
+  const { isRightPaneOpen, leftView, openTodoId, rightView } = uiState()
+  if (isSameView(leftView ?? TODAY_VIEW, view)) {
+    return
+  }
   const isShowing =
     isRightPaneOpen && openTodoId === undefined && isSameView(rightView, view)
   if (isShowing) {

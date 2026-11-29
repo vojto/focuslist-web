@@ -149,7 +149,7 @@ docs or memory.
   `store/schema.ts` is a union tagged by `kind`: `"list"` (Today is just a
   list) and `"logbook"`. A new kind (snoozed tasks) is a new union member, a
   case in `panes/view-pane.tsx` — the one place that turns a view into a
-  component — and a row in `panes/empty-pane.tsx`. `Pane` (what the
+  component — and a row in `ui/right-pane-options.ts`. `Pane` (what the
   keyboard and the drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
     through `usePaneViews` (`hooks/use-pane-view.ts`). Open and close through
@@ -167,10 +167,12 @@ docs or memory.
     view in it switches it on. Hiding it and "Close Pane" are the same
     thing: both clear the view and switch it off, so it always comes back
     empty. Switched on with nothing in it, it shows `panes/empty-pane.tsx`: a
-    short list of the views that can open there (the Logbook so far).
+    menu of what can open there. The menu and the shortcut commands both
+    come from one table, `ui/right-pane-options.ts` — add a row there, a
+    `rightPane.<id>` command and a key, nothing else.
     The right _column_ is on screen while the pane is on or the task editor
-    is up — ask `useIsRightColumnOpen`. Hiding it ends the editor first
-    (`hideRightPane`).
+    is up — ask `useIsRightColumnOpen`. Closing it ends the editor first
+    (`closePane`).
   - Switching the left pane to another list closes the right pane
     (`openInPane`): what was beside the old list does not carry over.
   - The toggle button lives in whichever top toolbar touches the window's
@@ -194,9 +196,9 @@ docs or memory.
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
   - Cmd-0 opens Today and Cmd-1 to Cmd-9 the projects in sidebar order
-    (`openListByNumber`). Cmd-Shift-L shows the Logbook in the right pane,
-    switching the pane on if it is off, and closes the pane when the
-    Logbook is already showing (`toggleInRightPane`).
+    (`openListByNumber`). Cmd-Shift-T and Cmd-Shift-L show Today and the
+    Logbook in the right pane, switching the pane on if it is off, and
+    close the pane when that view is already showing (`toggleInRightPane`).
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
     typing it out, so the label cannot drift from the binding.

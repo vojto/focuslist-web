@@ -14,7 +14,11 @@ import {
 } from "../store/operations/todos"
 import { editTodo } from "../store/ui-store"
 import { redo, undo } from "../store/operations/undo"
-import { LOGBOOK_VIEW, type Pane } from "../store/schema"
+import type { Pane } from "../store/schema"
+import {
+  RIGHT_PANE_OPTIONS,
+  type RightPaneOption,
+} from "../ui/right-pane-options"
 
 export interface CommandContext {
   db: Db
@@ -47,6 +51,23 @@ function openListCommand(number: number): Command {
   }
 }
 
+// Showing or hiding one of the right pane's options. It works whatever that
+// pane was doing — off, empty, or showing something else — and closes the
+// pane when the option is already showing. One command per option, so each
+// can be bound to a key like any other.
+function rightPaneCommand(id: RightPaneOption["id"]): Command {
+  const option = RIGHT_PANE_OPTIONS.find((candidate) => candidate.id === id)
+  if (option === undefined) {
+    throw new Error(`Unknown right pane option ${id}`)
+  }
+  return {
+    title: `Show or Hide ${option.label}`,
+    run: ({ db }) => {
+      toggleInRightPane(db, option.view)
+    },
+  }
+}
+
 export const COMMANDS = {
   "list.open0": openListCommand(0),
   "list.open1": openListCommand(1),
@@ -58,15 +79,8 @@ export const COMMANDS = {
   "list.open7": openListCommand(7),
   "list.open8": openListCommand(8),
   "list.open9": openListCommand(9),
-  // Shows the Logbook in the right pane, whatever that pane was doing — off,
-  // empty, or showing something else. Pressed with the Logbook already
-  // showing, it closes the pane.
-  "logbook.toggle": {
-    title: "Show or Hide Logbook",
-    run: ({ db }) => {
-      toggleInRightPane(db, LOGBOOK_VIEW)
-    },
-  },
+  "rightPane.today": rightPaneCommand("today"),
+  "rightPane.logbook": rightPaneCommand("logbook"),
   "task.create": {
     title: "New task",
     run: ({ db, panes }) => {

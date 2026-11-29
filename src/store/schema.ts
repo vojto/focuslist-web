@@ -39,6 +39,8 @@ export function listView(listId: ListId): ListView {
   return { kind: "list", listId }
 }
 
+export const TODAY_VIEW = listView(TODAY_LIST_ID)
+
 export const LOGBOOK_VIEW: LogbookView = { kind: "logbook" }
 
 // The list a view shows, for the views that show one.

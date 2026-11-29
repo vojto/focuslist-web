@@ -3,8 +3,7 @@ import { persist } from "zustand/middleware"
 import {
   isSameView,
   LEFT_PANE_ID,
-  listView,
-  TODAY_LIST_ID,
+  TODAY_VIEW,
   type ListId,
   type PaneId,
   type PaneView,
@@ -68,7 +67,7 @@ const INITIAL_UI_STATE: UiState = {
   sidebarWidth: 224,
   projectWidth: undefined,
   // A fresh app opens on Today rather than on an empty column.
-  leftView: listView(TODAY_LIST_ID),
+  leftView: TODAY_VIEW,
   rightView: undefined,
   isRightPaneOpen: false,
   activePaneId: undefined,
@@ -211,7 +210,7 @@ export function closeView(paneId: PaneId) {
 
 // Switches the right pane on with nothing in it, which is how it always
 // comes back: a pane switched off has had its view closed.
-export function showRightPaneEmpty() {
+export function showRightPane() {
   useUiStore.setState({ isRightPaneOpen: true, rightView: undefined })
 }
 

@@ -1,5 +1,7 @@
 import { useDb } from "../../store/hooks"
-import { hideRightPane, showRightPane } from "../../store/operations/panes"
+import { closePane } from "../../store/operations/panes"
+import { RIGHT_PANE_ID } from "../../store/schema"
+import { showRightPane } from "../../store/ui-store"
 import SfIcon from "../../ui/sf-icon"
 import ToolbarButton from "../../ui/toolbar-button"
 
@@ -14,7 +16,7 @@ export default function RightPaneToggle({ isOpen }: { isOpen: boolean }) {
 
   const handleClick = () => {
     if (isOpen) {
-      hideRightPane(db)
+      closePane(db, RIGHT_PANE_ID)
     } else {
       showRightPane()
     }
