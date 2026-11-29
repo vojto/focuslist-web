@@ -21,6 +21,9 @@ export default function UnusedPane({
         <SfIcon className="size-8 opacity-60" name={symbol} />
         <p className="text-sm">{message}</p>
       </div>
+      {/* An empty bottom bar, so the line the other columns draw there runs
+          the full width of the window. */}
+      <footer className="h-12 shrink-0 border-t border-neutral-200" />
     </section>
   )
 }
