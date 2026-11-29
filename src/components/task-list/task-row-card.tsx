@@ -173,7 +173,7 @@ function TaskEstimateBadge({
 // Which project a task came from — drawn only in Today, where rows from
 // different projects sit together and the question is worth answering. Only
 // asked for a task that has a project; a project whose own icon is missing or
-// unrecognized still resolves to the default folder. Its own component so
+// unrecognized still resolves to the default icon. Its own component so
 // resolving it stays out of the control's render.
 function TaskProjectIcon({ projectId }: { projectId: ListId }) {
   const icon = projectIcon(useCell("lists", projectId, "icon"))

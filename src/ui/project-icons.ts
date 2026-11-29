@@ -12,10 +12,10 @@ interface ProjectIconOption {
 // project already wearing it; add and retire icons instead. The labels are the
 // only name a screen reader gets for a tile.
 const ICONS = {
-  folder: { label: "Folder", symbol: "folder" },
+  checklist: { label: "Checklist", symbol: "checklist" },
   briefcase: { label: "Briefcase", symbol: "briefcase" },
   target: { label: "Target", symbol: "target" },
-  flag: { label: "Flag", symbol: "flag" },
+  folder: { label: "Folder", symbol: "folder" },
   lightbulb: { label: "Lightbulb", symbol: "lightbulb" },
   star: { label: "Star", symbol: "star" },
 
@@ -48,7 +48,7 @@ const ICONS = {
 export const PROJECT_ICONS: Record<string, ProjectIconOption> = ICONS
 
 // What a project with no icon of its own wears.
-export const DEFAULT_PROJECT_ICON: keyof typeof ICONS = "folder"
+export const DEFAULT_PROJECT_ICON: keyof typeof ICONS = "checklist"
 
 // Which icon a project is *actually* wearing, the counterpart of displayName()
 // for names: the `icon` cell is optional, and nothing stops a document written
