@@ -8,7 +8,7 @@ import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
 import SfIcon from "../../ui/sf-icon"
 
-// One task, opened in place of the Today pane: its title, its notes, and the
+// One task, opened in the right column: its title, its notes, and the
 // two ways out — keep what was typed, or throw it away.
 //
 // The fields are driven straight from TinyBase; every keystroke is a real

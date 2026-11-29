@@ -4,13 +4,10 @@ import { useIsProjectEditing } from "../../hooks/use-project-editing"
 import { useCell, useDb } from "../../store/hooks"
 import { deleteProject, renameProject } from "../../store/operations/lists"
 import type { ListId } from "../../store/schema"
-import {
-  editProject,
-  openIconPicker,
-  selectProject,
-} from "../../store/ui-store"
+import { editProject, openIconPicker, selectList } from "../../store/ui-store"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
+import { projectIcon } from "../../ui/project-icons"
 import InlineEditInput from "../../ui/inline-edit-input"
 import ProjectRowCard from "./project-row-card"
 
@@ -27,7 +24,7 @@ export default function ProjectRow({
 }) {
   const db = useDb()
   const name = useCell("lists", projectId, "name")
-  const iconName = useCell("lists", projectId, "icon")
+  const { symbol } = projectIcon(useCell("lists", projectId, "icon"))
   const { isPlaceholder, text } = displayName(name, PROJECT_PLACEHOLDER_NAME)
   const isEditing = useIsProjectEditing(projectId)
 
@@ -56,7 +53,7 @@ export default function ProjectRow({
 
   const handleDelete = () => {
     if (isSelected) {
-      selectProject(undefined)
+      selectList(undefined)
     }
     deleteProject(db, projectId)
   }
@@ -65,7 +62,7 @@ export default function ProjectRow({
     return (
       <div ref={ref} className="w-full">
         <ProjectRowCard
-          iconName={iconName}
+          symbol={symbol}
           isSelected={isSelected}
           label={name ?? ""}
         >
@@ -105,7 +102,7 @@ export default function ProjectRow({
           type="button"
         >
           <ProjectRowCard
-            iconName={iconName}
+            symbol={symbol}
             isPlaceholder={isPlaceholder}
             isSelected={isSelected}
             label={text}

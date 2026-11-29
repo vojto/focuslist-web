@@ -119,6 +119,14 @@ docs or memory.
     `static-components` flags it. Render it off the entry: `<icon.Icon />`.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
+- **The split view is a sidebar plus two columns** (`screens/main-screen.tsx`).
+  The left column shows the list selected in the sidebar — Today or a
+  project, `selectedListId` in the UI store. The right column shows the task
+  editor while a task is open and is otherwise unused. A column with nothing
+  to show renders `panes/unused-pane.tsx` (sidebar grey, icon, quiet
+  message). Only one task list is on screen for now, so the cross-pane
+  drags in `scripts/smoke-*.cjs` have no second pane to land on until the
+  right column can show a list again.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.

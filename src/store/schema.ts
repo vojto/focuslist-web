@@ -5,11 +5,9 @@ export const STORE_ID = "focuslist"
 
 export const TODAY_LIST_ID = "today"
 
-// Where each list sits on screen. Today is the one pane that is always
-// visible, which makes it where the keyboard enters the app; the project
-// pane is there only while a project is selected.
-export const PROJECT_PANE_ID = "left"
-export const TODAY_PANE_ID = "right"
+// The one task pane on screen today: the left column, showing whichever
+// list the sidebar has selected. The right column shows no list yet.
+export const LIST_PANE_ID = "left"
 
 export type TodoId = string
 export type ListId = string

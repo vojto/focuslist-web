@@ -59,8 +59,7 @@ function locate(db: Db, todoId: TodoId) {
 
 // With nothing selected the selection enters at the leftmost pane, from the
 // end it is heading for: forward lands on the first todo, backward on the
-// last. An empty pane is skipped rather than swallowing the move — with no
-// project selected, or an empty project, that lands on Today.
+// last. An empty pane is skipped rather than swallowing the move.
 function selectEdgeTodo(db: Db, panes: readonly Pane[], offset: number) {
   for (const pane of panes) {
     const todoIds = db.indexes.getSliceRowIds("todosByList", pane.listId)

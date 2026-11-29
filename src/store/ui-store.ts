@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import type { ListId, PaneId, TodoId } from "./schema"
+import { TODAY_LIST_ID, type ListId, type PaneId, type TodoId } from "./schema"
 
 // Everything about how the app currently looks, kept deliberately outside
 // TinyBase. The TinyBase store holds the document — two tables — and its
@@ -8,7 +8,7 @@ import type { ListId, PaneId, TodoId } from "./schema"
 // the whole reason undo can be six one-line functions: there is no selection
 // or column width in a checkpoint to travel back to.
 //
-// Two lifetimes live here. Layout and the open project are the app's chrome
+// Two lifetimes live here. Layout and the selected list are the app's chrome
 // and persist under their own key; the selection, the edit pair and the open
 // task are session state that simply is not persisted — reopening the app
 // should not restore a highlighted row, a half-typed title, or an editor.
@@ -23,7 +23,7 @@ interface UiState {
   // Chrome (persisted).
   sidebarWidth: number
   projectWidth: number | undefined
-  selectedProjectId: ListId | undefined
+  selectedListId: ListId | undefined
   // Session (not persisted).
   selectedTodoId: TodoId | undefined
   selectedTodoPaneId: PaneId | undefined
@@ -34,7 +34,7 @@ interface UiState {
   // is open at all. One id rather than a flag per row: the picker is a single
   // modal, and a row cannot own whether it is on screen.
   iconPickerProjectId: ListId | undefined
-  // The task the editor is showing, which takes over the Today pane while it
+  // The task the editor is showing, which fills the right column while it
   // is set. No pane id: there is one editor, and it always opens in that pane.
   openTodoId: TodoId | undefined
   // Where the document stood when that editor opened, so dismissing it can
@@ -47,7 +47,8 @@ interface UiState {
 const INITIAL_UI_STATE: UiState = {
   sidebarWidth: 224,
   projectWidth: undefined,
-  selectedProjectId: undefined,
+  // A fresh app opens on Today rather than on an empty column.
+  selectedListId: TODAY_LIST_ID,
   selectedTodoId: undefined,
   selectedTodoPaneId: undefined,
   editingTodoId: undefined,
@@ -61,10 +62,10 @@ const INITIAL_UI_STATE: UiState = {
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
-    partialize: ({ sidebarWidth, projectWidth, selectedProjectId }) => ({
+    partialize: ({ sidebarWidth, projectWidth, selectedListId }) => ({
       sidebarWidth,
       projectWidth,
-      selectedProjectId,
+      selectedListId,
     }),
   }),
 )
@@ -125,8 +126,8 @@ export function closeTodo() {
   })
 }
 
-export function selectProject(projectId: ListId | undefined) {
-  useUiStore.setState({ selectedProjectId: projectId })
+export function selectList(projectId: ListId | undefined) {
+  useUiStore.setState({ selectedListId: projectId })
 }
 
 export function editProject(projectId: ListId | undefined) {

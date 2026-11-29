@@ -1,44 +1,35 @@
 import { DragDropProvider } from "@dnd-kit/react"
-import NoProjectPane from "../components/panes/no-project-pane"
 import TaskEditorPane from "../components/panes/task-editor-pane"
 import TaskListPane from "../components/panes/task-list-pane"
+import UnusedPane from "../components/panes/unused-pane"
 import Sidebar from "../components/sidebar/sidebar"
 import { useTaskDnd } from "../components/task-list/use-task-dnd"
 import { useOpenTodoId } from "../hooks/use-open-todo"
-import { useSelectedProjectId } from "../hooks/use-selected-project"
+import { useSelectedListId } from "../hooks/use-selected-list"
 import { useKeyboard } from "../keyboard/use-keyboard"
-import { useCell } from "../store/hooks"
-import {
-  PROJECT_PANE_ID,
-  TODAY_LIST_ID,
-  TODAY_PANE_ID,
-  type Pane,
-} from "../store/schema"
+import { useHasRow } from "../store/hooks"
+import { LIST_PANE_ID, type Pane } from "../store/schema"
 import PaneSeparator from "../ui/pane-separator"
 import { usePaneWidths } from "./use-pane-widths"
 
+// The split view: a sidebar and two columns. The left column shows the list
+// picked in the sidebar. The right column shows the open task's editor and is
+// otherwise unused — what else may go there is still to come, so each column
+// below is simply "what it shows now, or the unused pane".
 export default function MainScreen() {
-  const { gridTemplateColumns, resizeSidebar, resizeToday } = usePaneWidths()
-  const selectedProjectId = useSelectedProjectId()
+  const { gridTemplateColumns, resizeSidebar, resizeRight } = usePaneWidths()
+  const selectedListId = useSelectedListId()
   const openTodoId = useOpenTodoId()
-  const selectedKind = useCell("lists", selectedProjectId ?? "", "kind")
-  const projectListId =
-    selectedKind === "project" ? selectedProjectId : undefined
+  // Resolved against the document like every stored id: a deleted list is
+  // no selection.
+  const hasList = useHasRow("lists", selectedListId ?? "")
+  const listId = hasList ? selectedListId : undefined
 
-  // What each of the two columns is showing, as a pane or as nothing: a
-  // column showing something other than a task list — no project selected, or
-  // the editor open — has no pane for the keyboard to arrow into or a drag to
-  // land on. What is left is the task panes in the order they appear on
-  // screen, which is what makes "the pane to the right" mean anything.
-  const projectPane: Pane | undefined =
-    projectListId === undefined
-      ? undefined
-      : { listId: projectListId, paneId: PROJECT_PANE_ID }
-  const todayPane: Pane | undefined =
-    openTodoId === undefined
-      ? { listId: TODAY_LIST_ID, paneId: TODAY_PANE_ID }
-      : undefined
-  const panes = [projectPane, todayPane].filter((pane) => pane !== undefined)
+  // The task panes in left-to-right order, which is what the keyboard arrows
+  // between and a drag can land on. A column showing anything else is not
+  // one of them.
+  const panes: Pane[] =
+    listId === undefined ? [] : [{ listId, paneId: LIST_PANE_ID }]
   useKeyboard(panes)
 
   const { handleDrag, handleDragEnd, handleDragStart } = useTaskDnd(
@@ -60,18 +51,18 @@ export default function MainScreen() {
 
         <PaneSeparator label="Resize sidebar" onResize={resizeSidebar} />
 
-        {projectListId !== undefined ? (
-          <TaskListPane listId={projectListId} paneId={PROJECT_PANE_ID} />
+        {listId !== undefined ? (
+          <TaskListPane listId={listId} paneId={LIST_PANE_ID} />
         ) : (
-          <NoProjectPane />
+          <UnusedPane message="No list selected" symbol="tray" />
         )}
 
-        <PaneSeparator label="Resize today pane" onResize={resizeToday} />
+        <PaneSeparator label="Resize right pane" onResize={resizeRight} />
 
         {openTodoId !== undefined ? (
           <TaskEditorPane todoId={openTodoId} />
         ) : (
-          <TaskListPane listId={TODAY_LIST_ID} paneId={TODAY_PANE_ID} />
+          <UnusedPane message="Nothing open here" symbol="square.dashed" />
         )}
       </main>
     </DragDropProvider>

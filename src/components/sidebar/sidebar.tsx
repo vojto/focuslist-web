@@ -3,11 +3,15 @@ import { createProject } from "../../store/operations/lists"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
+import { useSelectedListId } from "../../hooks/use-selected-list"
+import { TODAY_LIST_ID } from "../../store/schema"
 import ProjectList from "./project-list"
+import TodayRow from "./today-row"
 import SfIcon from "../../ui/sf-icon"
 
 export default function Sidebar() {
   const db = useDb()
+  const selectedListId = useSelectedListId()
 
   const handleNewProject = () => {
     createProject(db)
@@ -22,6 +26,7 @@ export default function Sidebar() {
       <ContextMenu
         trigger={
           <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
+            <TodayRow isSelected={selectedListId === TODAY_LIST_ID} />
             <ProjectList />
           </div>
         }
