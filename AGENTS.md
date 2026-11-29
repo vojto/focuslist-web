@@ -179,8 +179,10 @@ docs or memory.
   - **Logging.** Checking a task off leaves it in its list, crossed out.
     "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
     `loggedAt` on every completed task of that list; a logged task shows
-    only in the Logbook, which holds logged tasks from all lists, newest
-    first. It works through the indexes in `createAppIndexes`: a logged row
+    only in the Logbook. The Logbook is per list: the pane shows the one
+    for the list in the left pane and follows it (the view names no list).
+    A task is in the Logbook of the list it was logged from and of its
+    project, so a task finished from Today still shows under its project. It works through the indexes in `createAppIndexes`: a logged row
     is in no `todosByList` slice, so nothing that reads a list has to
     filter. Unchecking a task clears `loggedAt`, which puts it back where
     it was.

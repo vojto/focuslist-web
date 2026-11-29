@@ -19,8 +19,9 @@ export type PaneId = string
 
 // What a pane is looking at. A pane does not hold "a list id" — it holds a
 // view, and a list is just one kind of view. Today is a list like any other,
-// so it needs no kind of its own. The Logbook is the second kind: every
-// logged task, from all lists. The kinds still to come (snoozed tasks) are
+// so it needs no kind of its own. The Logbook is the second kind: the logged
+// tasks of the list in the left pane. It names no list of its own, so it
+// follows the left pane as that changes. The kinds still to come (snoozed tasks) are
 // new members of this union; adding one makes the compiler point at every
 // place that has to decide what it means.
 export interface ListView {
@@ -116,16 +117,16 @@ export type Schemas = [typeof TABLES_SCHEMA, typeof VALUES_SCHEMA]
 export const createAppStore = () =>
   createStore().setTablesSchema(TABLES_SCHEMA).setValuesSchema(VALUES_SCHEMA)
 
-// The one slice of the loggedTodos index.
-export const LOGGED_SLICE_ID = "logged"
-
 // The orders everything reads rows in.
 // - todosByList: the rows of a list, by fractional position. A logged task
 //   is in no slice, which is what takes it off every list at once: the
 //   screen, the keyboard, the drag and the CLI all read this index.
 // - completedByList: the tasks of a list that are checked off but not yet
 //   logged, which is what "Log Completed" would log.
-// - loggedTodos: every logged task, newest first, for the Logbook.
+// - loggedByList: the logged tasks of a list, newest first, for its Logbook.
+//   A task is in the Logbook of the list it was logged from and of the
+//   project it belongs to, so a book finished from Today still shows under
+//   Books.
 // - listsByKind: the lists of a kind, by fractional position.
 export const createAppIndexes = (store: Store<Schemas>) =>
   createIndexes(store)
@@ -146,9 +147,18 @@ export const createAppIndexes = (store: Store<Schemas>) =>
       "position",
     )
     .setIndexDefinition(
-      "loggedTodos",
+      "loggedByList",
       "todos",
-      (getCell) => (getCell("loggedAt") === undefined ? [] : LOGGED_SLICE_ID),
+      (getCell) =>
+        getCell("loggedAt") === undefined
+          ? []
+          : [
+              ...new Set(
+                [getCell("listId"), getCell("projectId")].filter(
+                  (listId) => listId !== undefined,
+                ),
+              ),
+            ],
       "loggedAt",
       undefined,
       (loggedAt1, loggedAt2) => Number(loggedAt2) - Number(loggedAt1),

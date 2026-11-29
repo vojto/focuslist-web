@@ -12,7 +12,8 @@ import PaneTopBar from "./pane-top-bar"
  * of them — those open from the sidebar ("Open in Secondary Pane").
  */
 
-// Everything the right pane can show besides a list. A new kind of view
+// Everything the right pane can show besides a list. The Logbook is the one
+// for the list in the left pane. A new kind of view
 // (snoozed tasks) is a new row here.
 const PANE_OPTIONS: { label: string; symbol: string; view: PaneView }[] = [
   { label: "Logbook", symbol: "archivebox", view: LOGBOOK_VIEW },
