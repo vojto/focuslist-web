@@ -37,6 +37,10 @@ interface UiState {
   leftView: PaneView | undefined
   rightView: PaneView | undefined
   // Session (not persisted).
+  // The pane last interacted with — clicked in, selected in, or opened into.
+  // It is where a command with no row to work on applies (New task, New
+  // section). Read it through activePane() in operations/selection.ts.
+  activePaneId: PaneId | undefined
   selectedTodoId: TodoId | undefined
   selectedTodoPaneId: PaneId | undefined
   editingTodoId: TodoId | undefined
@@ -62,6 +66,7 @@ const INITIAL_UI_STATE: UiState = {
   // A fresh app opens on Today rather than on an empty column.
   leftView: listView(TODAY_LIST_ID),
   rightView: undefined,
+  activePaneId: undefined,
   selectedTodoId: undefined,
   selectedTodoPaneId: undefined,
   editingTodoId: undefined,
@@ -92,8 +97,28 @@ export function uiState(): UiState {
 // The writers. Plain functions rather than state members: components reach
 // them without subscribing, and the operations layer without a hook.
 
+// Only the active pane shows a selection: moving to another pane drops the
+// row left highlighted in the one you came from.
+export function setActivePane(paneId: PaneId) {
+  useUiStore.setState(({ selectedTodoPaneId }) =>
+    selectedTodoPaneId === paneId
+      ? { activePaneId: paneId }
+      : {
+          activePaneId: paneId,
+          selectedTodoId: undefined,
+          selectedTodoPaneId: undefined,
+        },
+  )
+}
+
+// Selecting a row is interacting with its pane, so the pane becomes active
+// too — which is how arrowing sideways carries the active pane along.
 export function selectTodo(todoId: TodoId, paneId: PaneId) {
-  useUiStore.setState({ selectedTodoId: todoId, selectedTodoPaneId: paneId })
+  useUiStore.setState({
+    activePaneId: paneId,
+    selectedTodoId: todoId,
+    selectedTodoPaneId: paneId,
+  })
 }
 
 export function clearTodoSelection() {
@@ -109,6 +134,7 @@ export function clearTodoSelection() {
 // task was selected when it was created.
 export function editTodo(todoId: TodoId, paneId: PaneId) {
   useUiStore.setState({
+    activePaneId: paneId,
     selectedTodoId: todoId,
     selectedTodoPaneId: paneId,
     editingTodoId: todoId,
@@ -140,7 +166,7 @@ export function closeTodo() {
   })
 }
 
-// Shows a view in a pane. A view is on screen once: when the other pane is
+// Shows a view in a pane, which makes that pane the active one. A view is on screen once: when the other pane is
 // already showing it, the two panes trade places rather than showing the same
 // rows twice, which the drag between panes could not tell apart.
 export function openView(paneId: PaneId, view: PaneView) {
@@ -150,8 +176,8 @@ export function openView(paneId: PaneId, view: PaneView) {
     const other = isLeft ? rightView : leftView
     const nextOther = isSameView(other, view) ? replaced : other
     return isLeft
-      ? { leftView: view, rightView: nextOther }
-      : { leftView: nextOther, rightView: view }
+      ? { activePaneId: paneId, leftView: view, rightView: nextOther }
+      : { activePaneId: paneId, leftView: nextOther, rightView: view }
   })
 }
 

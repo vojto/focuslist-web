@@ -36,12 +36,11 @@ export function selectedTodo(db: Db): SelectedTodo | undefined {
   return { todoId, paneId }
 }
 
-// The pane a task action works in: the one holding the selection, or the
-// leftmost pane when nothing is selected — or when the selection sits in a
-// pane that is no longer on screen.
+// The pane a command works in: the one last interacted with, or the leftmost
+// pane when there is none yet — or when that pane is no longer on screen.
 export function activePane(panes: readonly Pane[]): Pane | undefined {
-  const { selectedTodoPaneId } = uiState()
-  return panes.find((pane) => pane.paneId === selectedTodoPaneId) ?? panes[0]
+  const { activePaneId } = uiState()
+  return panes.find((pane) => pane.paneId === activePaneId) ?? panes[0]
 }
 
 // Where a todo sits: the row order of the list holding it, and its place in

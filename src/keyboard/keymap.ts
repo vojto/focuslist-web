@@ -10,6 +10,7 @@ export const KEYMAP: Record<string, CommandId> = {
   c: "task.create",
   "Meta+n": "task.create",
   "Shift+c": "section.create",
+  "Meta+Shift+n": "section.create",
   Enter: "task.edit",
   Backspace: "task.delete",
   Delete: "task.delete",

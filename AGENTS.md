@@ -138,6 +138,10 @@ docs or memory.
     `usePaneViews` falls back to Today when the stored view is missing or
     its list is gone. Only the right pane can be unused
     (`panes/unused-pane.tsx`).
+  - One pane is the _active_ one: the pane last clicked in, selected in, or
+    opened into (`activePaneId`, session state). Commands with no row to
+    work on — New task, New section — go to `activePane()` in
+    `operations/selection.ts`, never to a pane picked some other way.
   - Cmd-0 opens Today and Cmd-1 to Cmd-9 the projects in sidebar order
     (`openListByNumber`).
   - The smoke scripts still expect the old layout (project left, Today
