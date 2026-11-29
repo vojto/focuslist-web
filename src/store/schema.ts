@@ -1,4 +1,5 @@
-import { createStore, type Content } from "tinybase/with-schemas"
+import { createIndexes } from "tinybase/indexes/with-schemas"
+import { createStore, type Content, type Store } from "tinybase/with-schemas"
 
 // Doubles as the localStorage key.
 export const STORE_ID = "focuslist"
@@ -95,13 +96,29 @@ export type Schemas = [typeof TABLES_SCHEMA, typeof VALUES_SCHEMA]
 export const createAppStore = () =>
   createStore().setTablesSchema(TABLES_SCHEMA).setValuesSchema(VALUES_SCHEMA)
 
+// The two orders everything reads rows in: the rows of a list, and the lists
+// of a kind, each by fractional position.
+export const createAppIndexes = (store: Store<Schemas>) =>
+  createIndexes(store)
+    .setIndexDefinition("todosByList", "todos", "listId", "position")
+    .setIndexDefinition("listsByKind", "lists", "kind", "position")
+
 // The Today list is a structural invariant: seeded on first run via
-// INITIAL_CONTENT and restored on load if missing (see store-provider.tsx).
-export const TODAY_LIST_ROW = {
+// INITIAL_CONTENT and restored on load if missing (restoreTodayList).
+const TODAY_LIST_ROW = {
   kind: "today",
   name: "Today",
   position: 0,
 } as const
+
+// Run after every load, by the app and the CLI alike: Today is not just
+// first-run seed data, so it comes back even if the persisted document was
+// damaged or predates it.
+export function restoreTodayList(store: Store<Schemas>) {
+  if (!store.hasRow("lists", TODAY_LIST_ID)) {
+    store.setRow("lists", TODAY_LIST_ID, TODAY_LIST_ROW)
+  }
+}
 
 // Used only when nothing has been persisted yet.
 export const INITIAL_CONTENT: Content<Schemas, true> = [

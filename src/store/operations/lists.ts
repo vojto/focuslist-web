@@ -8,9 +8,11 @@ import { asUndoStep } from "./undo"
 // dragover and seals the gesture itself. The rest are whole user actions and
 // seal one undo step each. See ./undo.
 
-// A new project starts unnamed — the caller drops the row straight into
-// inline rename. An empty name renders as the "New Project" placeholder.
-function addProject(db: Db): ListId {
+// A building block like addTodo: it seals no undo step. In the app a new
+// project starts unnamed — createProject drops the row straight into inline
+// rename, and an empty name renders as the "New Project" placeholder. The
+// CLI has no inline rename, so it passes the name.
+export function addProject(db: Db, name = ""): ListId {
   const id: ListId = `project-${crypto.randomUUID()}`
   const projectIds = db.indexes.getSliceRowIds("listsByKind", "project")
   const lastId = projectIds.at(-1)
@@ -18,7 +20,7 @@ function addProject(db: Db): ListId {
     lastId === undefined
       ? 1
       : (db.store.getCell("lists", lastId, "position") ?? 0) + 1
-  db.store.setRow("lists", id, { kind: "project", name: "", position })
+  db.store.setRow("lists", id, { kind: "project", name, position })
   return id
 }
 

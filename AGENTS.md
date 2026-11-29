@@ -44,6 +44,20 @@ code structure, helper extraction, naming, change scope, and verification.
   watches it and loads changes made elsewhere. In a plain browser
   (`npm run dev`) the document stays in localStorage. UI state (pane
   widths, open views) is still localStorage in both.
+- `fl` is the CLI (`src/cli/`): `fl lists`, `fl show books`,
+  `fl add Buy milk -l books`, `fl done 2`, `fl --help` for the rest. Each run
+  loads that data file, runs one command through the same
+  `store/operations/` the app uses, and saves. `npm run install:cli` bundles
+  it with esbuild into `dist-cli/fl.mjs` and links it at `~/.local/bin/fl`;
+  `npm run deploy` does that too.
+  - The CLI calls only operations that leave UI state alone (`addTodo`,
+    `addProject`, `moveTodo`, `deleteTodo`...). The ones that open an inline
+    editor or a pane (`createTodoInPane`, `createProject`) are for the app.
+  - To try it without touching real data, point it at another home:
+    `HOME=/some/scratch/dir fl lists`.
+  - What the app and the CLI both need to set up a store lives in
+    `store/schema.ts` (`createAppStore`, `createAppIndexes`,
+    `restoreTodayList`).
 - The Mac window has no title bar (`titleBarStyle: Overlay`). Every panel
   starts with `ui/window-drag-strip.tsx`, which clears the traffic lights and
   drags the window. A new top-level panel needs one too.
