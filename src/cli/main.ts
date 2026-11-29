@@ -5,6 +5,7 @@ import { addProject, deleteProject } from "../store/operations/lists"
 import {
   addTodo,
   deleteTodo,
+  logCompletedTodos,
   moveTodo,
   setTodoTitle,
   toggleTodoCompletion,
@@ -33,6 +34,7 @@ const USAGE = `Usage:
   fl add <title> [-l list]     Add a task (to Today unless -l is given)
   fl done <number> [-l list]   Check a task off, or uncheck it
   fl rm <number> [-l list]     Delete a task
+  fl log [-l list]             Move a list's completed tasks to the Logbook
   fl move <number> <to> [-l list]
                                Move a task to another list ("today" too)
   fl mklist <name>             Create a list
@@ -158,6 +160,12 @@ function run(db: Db, command: string, args: string[], sourceList: string) {
       console.log(`Deleted "${title}".`)
       return
     }
+    case "log":
+      logCompletedTodos(db, sourceListId)
+      console.log(
+        `Logged the completed tasks in ${listName(db, sourceListId)}.`,
+      )
+      return
     case "move": {
       const todoId = findTask(db, sourceListId, first)
       const targetListId = findList(db, required(second, "a list to move to"))

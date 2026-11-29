@@ -1,12 +1,12 @@
 import { useOpenTodoId } from "../../hooks/use-open-todo"
-import { useIsRightColumnOpen } from "../../hooks/use-pane-view"
 import { useIsPaneEditing } from "../../hooks/use-todo-editing"
-import { useCell, useDb } from "../../store/hooks"
+import { useCell, useDb, useSliceRowIds } from "../../store/hooks"
 import {
   createSectionInPane,
   createTodoInPane,
+  logCompletedTodos,
 } from "../../store/operations/todos"
-import { RIGHT_PANE_ID, type ListId, type PaneId } from "../../store/schema"
+import type { ListId, PaneId } from "../../store/schema"
 import { setActivePane } from "../../store/ui-store"
 import {
   ContextMenu,
@@ -15,8 +15,7 @@ import {
 } from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
-import TopBar from "../../ui/top-bar"
-import RightPaneToggle from "./right-pane-toggle"
+import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 import TaskList from "../task-list/task-list"
 import SfIcon from "../../ui/sf-icon"
 import BottomBar from "../../ui/bottom-bar"
@@ -41,10 +40,7 @@ export default function TaskListPane({
   // for both, so the two ways of editing a task read as one state.
   const isEditingTask = isPaneEditing || openTodoId !== undefined
   const isToday = kind === "today"
-  // The toggle sits in the window's upper right corner, which is this pane's
-  // toolbar when it is the right pane, or when there is no right column.
-  const isRightPane = paneId === RIGHT_PANE_ID
-  const isRightColumnOpen = useIsRightColumnOpen()
+  const hasCompletedTasks = useSliceRowIds("completedByList", listId).length > 0
   // An unnamed project shows the placeholder title in gray, matching its
   // sidebar row. Today always has its name.
   const { isPlaceholder, text: title } = displayName(
@@ -60,6 +56,10 @@ export default function TaskListPane({
     createSectionInPane(db, listId, paneId)
   }
 
+  const handleLogCompleted = () => {
+    logCompletedTodos(db, listId)
+  }
+
   return (
     <section
       className={`flex h-full min-h-0 min-w-0 flex-col transition-colors duration-100 ${
@@ -70,37 +70,18 @@ export default function TaskListPane({
         setActivePane(paneId)
       }}
     >
-      <TopBar>
-        {(isRightPane || !isRightColumnOpen) && (
-          <RightPaneToggle isOpen={isRightPane} />
-        )}
-      </TopBar>
+      <PaneTopBar paneId={paneId}>
+        <PaneTitle isPlaceholder={isPlaceholder}>
+          {isToday && (
+            <SfIcon className="size-3.5 text-amber-500" name="star.fill" />
+          )}
+          {title}
+        </PaneTitle>
+      </PaneTopBar>
       <ContextMenu
         trigger={
           <div className="flex min-h-0 flex-1 flex-col">
-            <TaskList
-              header={
-                // px-3 matches the task card's own padding, so the title
-                // text lines up with the checkboxes below it.
-                <header className="mb-8 flex items-center gap-2 px-3">
-                  {isToday && (
-                    <SfIcon
-                      className="size-5 text-amber-500"
-                      name="star.fill"
-                    />
-                  )}
-                  <h1
-                    className={`text-2xl font-semibold tracking-tight ${
-                      isPlaceholder ? "text-neutral-400" : ""
-                    }`}
-                  >
-                    {title}
-                  </h1>
-                </header>
-              }
-              listId={listId}
-              paneId={paneId}
-            />
+            <TaskList listId={listId} paneId={paneId} />
           </div>
         }
       >
@@ -121,6 +102,16 @@ export default function TaskListPane({
         <ToolbarButton onClick={handleNewTask}>
           <SfIcon className="size-3" name="plus" />
           New task
+        </ToolbarButton>
+        {/* Completed tasks stay in the list until this sends them to the
+            Logbook. Nothing to log, nothing to press. */}
+        <ToolbarButton
+          className="ml-auto"
+          disabled={!hasCompletedTasks}
+          onClick={handleLogCompleted}
+        >
+          <SfIcon className="size-3.5" name="archivebox" />
+          Log Completed
         </ToolbarButton>
       </BottomBar>
     </section>

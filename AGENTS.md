@@ -45,7 +45,8 @@ code structure, helper extraction, naming, change scope, and verification.
   (`npm run dev`) the document stays in localStorage. UI state (pane
   widths, open views) is still localStorage in both.
 - `fl` is the CLI (`src/cli/`): `fl lists`, `fl show books`,
-  `fl add Buy milk -l books`, `fl done 2`, `fl --help` for the rest. Each run
+  `fl add Buy milk -l books`, `fl done 2`, `fl log`, `fl --help` for the
+  rest. Each run
   loads that data file, runs one command through the same
   `store/operations/` the app uses, and saves. `npm run install:cli` bundles
   it with esbuild into `dist-cli/fl.mjs` and links it at `~/.local/bin/fl`;
@@ -145,11 +146,11 @@ docs or memory.
   app draws; where the keyboard is takes the same grey a hover does.
 - **The split view is a sidebar plus two panes** (`screens/main-screen.tsx`),
   and a pane shows a _view_, never a bare list id. `PaneView` in
-  `store/schema.ts` is a union tagged by `kind`; `"list"` is the only kind so
-  far and Today is just a list. A new kind (a list's finished tasks, snoozed
-  tasks) is a new union member plus a case in `panes/view-pane.tsx`, the one
-  place that turns a view into a component — let the compiler point at the
-  rest (`pane.view.listId` in selection, commands, drag).
+  `store/schema.ts` is a union tagged by `kind`: `"list"` (Today is just a
+  list) and `"logbook"`. A new kind (snoozed tasks) is a new union member, a
+  case in `panes/view-pane.tsx` — the one place that turns a view into a
+  component — and a row in `panes/empty-pane.tsx`. `Pane` (what the
+  keyboard and the drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
     through `usePaneViews` (`hooks/use-pane-view.ts`). Open and close through
     `operations/panes.ts`, not the store writers: the task editor sits over
@@ -164,14 +165,25 @@ docs or memory.
   - The right pane is off by default (`isRightPaneOpen`, persisted). The
     toggle button (`panes/right-pane-toggle.tsx`) switches it; opening a
     view in it switches it on, "Close Pane" clears the view and switches it
-    off. Switched on with nothing in it, it shows `panes/unused-pane.tsx`.
+    off. Switched on with nothing in it, it shows `panes/empty-pane.tsx`: a
+    short list of the views that can open there (the Logbook so far).
     The right _column_ is on screen while the pane is on or the task editor
     is up — ask `useIsRightColumnOpen`. Hiding it ends the editor first
     (`hideRightPane`).
   - The toggle button lives in whichever top toolbar touches the window's
     upper right corner: the left pane's while the right column is hidden,
-    the right column's otherwise. A new thing that can fill the right
-    column has to render it too.
+    the right column's otherwise. `panes/pane-top-bar.tsx` decides that, so
+    every pane and anything else filling the right column uses it for its
+    top toolbar. A pane's title goes in that toolbar too (`PaneTitle`), not
+    in the body.
+  - **Logging.** Checking a task off leaves it in its list, crossed out.
+    "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
+    `loggedAt` on every completed task of that list; a logged task shows
+    only in the Logbook, which holds logged tasks from all lists, newest
+    first. It works through the indexes in `createAppIndexes`: a logged row
+    is in no `todosByList` slice, so nothing that reads a list has to
+    filter. Unchecking a task clears `loggedAt`, which puts it back where
+    it was.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in

@@ -1,6 +1,6 @@
 import { CollisionPriority } from "@dnd-kit/abstract"
 import { useDroppable } from "@dnd-kit/react"
-import { useRef, type ReactNode } from "react"
+import { useRef } from "react"
 import { useFlipList } from "../../hooks/use-flip-list"
 import { useCell, useSliceRowIds } from "../../store/hooks"
 import { clearTodoSelection } from "../../store/ui-store"
@@ -13,11 +13,9 @@ import ListRow from "./list-row"
 // the pane's rectangle comes from. The low priority keeps a hovered row
 // reported as the current target, so dragover still fires row by row.
 export default function TaskList({
-  header,
   listId,
   paneId,
 }: {
-  header?: ReactNode
   listId: ListId
   paneId: PaneId
 }) {
@@ -47,7 +45,6 @@ export default function TaskList({
         }
       }}
     >
-      {header}
       <ul aria-label={name} ref={listRef} role="listbox">
         {todoIds.map((todoId, index) => (
           <ListRow

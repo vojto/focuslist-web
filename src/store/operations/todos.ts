@@ -6,7 +6,7 @@ import {
   moveSelectionOffSpan,
   selectedTodo,
 } from "./selection"
-import { editTodo } from "../ui-store"
+import { clearTodoSelection, editTodo } from "../ui-store"
 import { asUndoStep } from "./undo"
 
 // addTodo and moveTodo are building blocks: a drag calls moveTodo on every
@@ -180,14 +180,36 @@ export function setTodoEstimate(db: Db, todoId: TodoId, estimate: string) {
   })
 }
 
+// Unchecking a task also takes it out of the Logbook: a task that is not
+// done has nothing to be logged for, so it goes back to its place in its
+// list. That is how the Logbook's own checkbox restores a task.
 export function toggleTodoCompletion(db: Db, todoId: TodoId) {
   asUndoStep(db, "Complete task", () => {
-    db.store.setCell(
-      "todos",
-      todoId,
-      "isCompleted",
-      (wasCompleted) => wasCompleted !== true,
-    )
+    if (db.store.getCell("todos", todoId, "isCompleted")) {
+      db.store.setCell("todos", todoId, "isCompleted", false)
+      db.store.delCell("todos", todoId, "loggedAt")
+    } else {
+      db.store.setCell("todos", todoId, "isCompleted", true)
+    }
+  })
+}
+
+// A completed task stays in its list, crossed off, until the list is tidied:
+// this moves every completed task of one list into the Logbook in one step.
+// The rows keep their place in the list, so undo, or unchecking one in the
+// Logbook, puts it back where it was. A selection sitting on one of them is
+// dropped rather than left pointing at a row no longer on screen.
+export function logCompletedTodos(db: Db, listId: ListId) {
+  const todoIds = db.indexes.getSliceRowIds("completedByList", listId)
+  const selected = selectedTodo(db)
+  const loggedAt = Date.now()
+  asUndoStep(db, "Log Completed", () => {
+    if (selected !== undefined && todoIds.includes(selected.todoId)) {
+      clearTodoSelection()
+    }
+    todoIds.forEach((todoId) => {
+      db.store.setCell("todos", todoId, "loggedAt", loggedAt)
+    })
   })
 }
 

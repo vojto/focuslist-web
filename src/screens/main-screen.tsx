@@ -1,6 +1,6 @@
 import { DragDropProvider } from "@dnd-kit/react"
 import TaskEditorPane from "../components/panes/task-editor-pane"
-import UnusedPane from "../components/panes/unused-pane"
+import EmptyPane from "../components/panes/empty-pane"
 import ViewPane from "../components/panes/view-pane"
 import Sidebar from "../components/sidebar/sidebar"
 import { useTaskDnd } from "../components/task-list/use-task-dnd"
@@ -9,7 +9,12 @@ import { useIsRightColumnOpen, usePaneViews } from "../hooks/use-pane-view"
 import { useKeyboard } from "../keyboard/use-keyboard"
 import { useDb } from "../store/hooks"
 import { closePane } from "../store/operations/panes"
-import { LEFT_PANE_ID, RIGHT_PANE_ID, type Pane } from "../store/schema"
+import {
+  LEFT_PANE_ID,
+  RIGHT_PANE_ID,
+  type Pane,
+  type PaneView,
+} from "../store/schema"
 import PaneSeparator from "../ui/pane-separator"
 import { usePaneWidths } from "./use-pane-widths"
 
@@ -27,14 +32,14 @@ export default function MainScreen() {
   const { gridTemplateColumns, resizeSidebar, resizeRight } =
     usePaneWidths(isRightOpen)
 
-  // The panes showing a view right now, in left-to-right order — what the
-  // keyboard arrows between and a drag can land on. The right pane is not one of
-  // them while it is off, empty, or covered by the editor.
+  // The panes showing a list right now, in left-to-right order — what the
+  // keyboard arrows between and a drag can land on. The right pane is one of
+  // them only while it is on, showing a list, and not covered by the editor.
   const leftPane: Pane = { paneId: LEFT_PANE_ID, view: leftView }
   const rightPane: Pane | undefined =
-    !isRightOpen || rightView === undefined || openTodoId !== undefined
-      ? undefined
-      : { paneId: RIGHT_PANE_ID, view: rightView }
+    isRightOpen && rightView?.kind === "list" && openTodoId === undefined
+      ? { paneId: RIGHT_PANE_ID, view: rightView }
+      : undefined
   const panes = [leftPane, rightPane].filter((pane) => pane !== undefined)
   useKeyboard(panes)
 
@@ -69,7 +74,7 @@ export default function MainScreen() {
             <RightColumn
               onClose={handleCloseRight}
               openTodoId={openTodoId}
-              pane={rightPane}
+              view={rightView}
             />
           </>
         )}
@@ -79,21 +84,22 @@ export default function MainScreen() {
 }
 
 // The right column's three states, in the order they win: the editor for an
-// open task, then the secondary pane's view, then nothing.
+// open task, then the secondary pane's view, then the list of things that
+// could be opened there.
 function RightColumn({
   onClose,
   openTodoId,
-  pane,
+  view,
 }: {
   onClose: () => void
   openTodoId: string | undefined
-  pane: Pane | undefined
+  view: PaneView | undefined
 }) {
   if (openTodoId !== undefined) {
     return <TaskEditorPane todoId={openTodoId} />
   }
-  if (pane === undefined) {
-    return <UnusedPane message="Nothing open here" symbol="square.dashed" />
+  if (view === undefined) {
+    return <EmptyPane />
   }
-  return <ViewPane onClose={onClose} paneId={pane.paneId} view={pane.view} />
+  return <ViewPane onClose={onClose} paneId={RIGHT_PANE_ID} view={view} />
 }
