@@ -7,12 +7,12 @@ import {
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView } from "../ui-store"
+import { closeView, openView, setRightPaneOpen } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
- * Opening and closing what the two panes show, for the sidebar and the pane
- * menus. ui-store.ts holds the two views; this module owns the one rule that
+ * Opening and closing what the two panes show, for the sidebar, the pane
+ * menus and the right pane's toggle button. ui-store.ts holds the two views; this module owns the one rule that
  * involves the document: the task editor sits over the right pane, so
  * changing what that pane shows first ends the editor, keeping what was
  * typed, rather than changing a pane you cannot see.
@@ -41,4 +41,16 @@ export function closePane(db: Db, paneId: PaneId) {
     commitEditor(db)
   }
   closeView(paneId)
+}
+
+// The toggle button's two halves. Showing the right pane needs nothing from
+// the document. Hiding it hides whatever the right column holds, so an open
+// task editor ends first, keeping what was typed.
+export function showRightPane() {
+  setRightPaneOpen(true)
+}
+
+export function hideRightPane(db: Db) {
+  commitEditor(db)
+  setRightPaneOpen(false)
 }

@@ -62,7 +62,7 @@ code structure, helper extraction, naming, change scope, and verification.
   panel starts with something that drags the window: the sidebar with
   `ui/window-drag-strip.tsx`, which also clears the traffic lights, and each
   pane with its top toolbar, `ui/top-bar.tsx` (the twin of
-  `ui/bottom-bar.tsx`, empty for now). A new top-level panel needs one too.
+  `ui/bottom-bar.tsx`). A new top-level panel needs one too.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.
@@ -161,10 +161,17 @@ docs or memory.
   - The left pane always shows a list — there is no "nothing selected".
     `usePaneViews` falls back to Today when the stored view is missing or
     its list is gone.
-  - The right pane is closed by default. Its column exists only while it
-    has something to show (a view opened in it, or the task editor); the
-    left pane takes the full width otherwise. There is no empty-pane
-    placeholder.
+  - The right pane is off by default (`isRightPaneOpen`, persisted). The
+    toggle button (`panes/right-pane-toggle.tsx`) switches it; opening a
+    view in it switches it on, "Close Pane" clears the view and switches it
+    off. Switched on with nothing in it, it shows `panes/unused-pane.tsx`.
+    The right _column_ is on screen while the pane is on or the task editor
+    is up — ask `useIsRightColumnOpen`. Hiding it ends the editor first
+    (`hideRightPane`).
+  - The toggle button lives in whichever top toolbar touches the window's
+    upper right corner: the left pane's while the right column is hidden,
+    the right column's otherwise. A new thing that can fill the right
+    column has to render it too.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in

@@ -6,6 +6,7 @@ import {
   type PaneView,
 } from "../store/schema"
 import { useUiStore } from "../store/ui-store"
+import { useOpenTodoId } from "./use-open-todo"
 
 const TODAY_VIEW = listView(TODAY_LIST_ID)
 
@@ -32,4 +33,12 @@ export function usePaneViews(): {
   const right =
     hasRightList && !isSameView(rightView, left) ? rightView : undefined
   return { left, right }
+}
+
+// Whether the right column is on screen: the right pane is switched on, or
+// the task editor is up, which borrows the column either way.
+export function useIsRightColumnOpen(): boolean {
+  const isRightPaneOpen = useUiStore((ui) => ui.isRightPaneOpen)
+  const openTodoId = useOpenTodoId()
+  return isRightPaneOpen || openTodoId !== undefined
 }

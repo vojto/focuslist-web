@@ -36,6 +36,10 @@ interface UiState {
   // which is where "the left pane always shows something" is decided.
   leftView: PaneView | undefined
   rightView: PaneView | undefined
+  // Whether the right pane is switched on. It can be on with nothing to
+  // show. The right column is also on screen while the task editor is up,
+  // so read it through useIsRightColumnOpen.
+  isRightPaneOpen: boolean
   // Session (not persisted).
   // The pane last interacted with — clicked in, selected in, or opened into.
   // It is where a command with no row to work on applies (New task, New
@@ -66,6 +70,7 @@ const INITIAL_UI_STATE: UiState = {
   // A fresh app opens on Today rather than on an empty column.
   leftView: listView(TODAY_LIST_ID),
   rightView: undefined,
+  isRightPaneOpen: false,
   activePaneId: undefined,
   selectedTodoId: undefined,
   selectedTodoPaneId: undefined,
@@ -80,11 +85,18 @@ const INITIAL_UI_STATE: UiState = {
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
-    partialize: ({ sidebarWidth, projectWidth, leftView, rightView }) => ({
+    partialize: ({
       sidebarWidth,
       projectWidth,
       leftView,
       rightView,
+      isRightPaneOpen,
+    }) => ({
+      sidebarWidth,
+      projectWidth,
+      leftView,
+      rightView,
+      isRightPaneOpen,
     }),
   }),
 )
@@ -166,9 +178,10 @@ export function closeTodo() {
   })
 }
 
-// Shows a view in a pane, which makes that pane the active one. A view is on screen once: when the other pane is
-// already showing it, the two panes trade places rather than showing the same
-// rows twice, which the drag between panes could not tell apart.
+// Shows a view in a pane, which makes that pane the active one and, for the
+// right pane, switches it on. A view is on screen once: when the other pane
+// is already showing it, the two panes trade places rather than showing the
+// same rows twice, which the drag between panes could not tell apart.
 export function openView(paneId: PaneId, view: PaneView) {
   useUiStore.setState(({ leftView, rightView }) => {
     const isLeft = paneId === LEFT_PANE_ID
@@ -177,16 +190,29 @@ export function openView(paneId: PaneId, view: PaneView) {
     const nextOther = isSameView(other, view) ? replaced : other
     return isLeft
       ? { activePaneId: paneId, leftView: view, rightView: nextOther }
-      : { activePaneId: paneId, leftView: nextOther, rightView: view }
+      : {
+          activePaneId: paneId,
+          isRightPaneOpen: true,
+          leftView: nextOther,
+          rightView: view,
+        }
   })
 }
 
+// Closing the right pane's view also switches the pane off: an emptied pane
+// is not worth the room.
 export function closeView(paneId: PaneId) {
   useUiStore.setState(
     paneId === LEFT_PANE_ID
       ? { leftView: undefined }
-      : { rightView: undefined },
+      : { isRightPaneOpen: false, rightView: undefined },
   )
+}
+
+// Switching the right pane off keeps its view, so switching it back on
+// shows what was there.
+export function setRightPaneOpen(isOpen: boolean) {
+  useUiStore.setState({ isRightPaneOpen: isOpen })
 }
 
 export function editProject(projectId: ListId | undefined) {

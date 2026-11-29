@@ -1,11 +1,12 @@
 import { useOpenTodoId } from "../../hooks/use-open-todo"
+import { useIsRightColumnOpen } from "../../hooks/use-pane-view"
 import { useIsPaneEditing } from "../../hooks/use-todo-editing"
 import { useCell, useDb } from "../../store/hooks"
 import {
   createSectionInPane,
   createTodoInPane,
 } from "../../store/operations/todos"
-import type { ListId, PaneId } from "../../store/schema"
+import { RIGHT_PANE_ID, type ListId, type PaneId } from "../../store/schema"
 import { setActivePane } from "../../store/ui-store"
 import {
   ContextMenu,
@@ -15,6 +16,7 @@ import {
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import TopBar from "../../ui/top-bar"
+import RightPaneToggle from "./right-pane-toggle"
 import TaskList from "../task-list/task-list"
 import SfIcon from "../../ui/sf-icon"
 import BottomBar from "../../ui/bottom-bar"
@@ -39,6 +41,10 @@ export default function TaskListPane({
   // for both, so the two ways of editing a task read as one state.
   const isEditingTask = isPaneEditing || openTodoId !== undefined
   const isToday = kind === "today"
+  // The toggle sits in the window's upper right corner, which is this pane's
+  // toolbar when it is the right pane, or when there is no right column.
+  const isRightPane = paneId === RIGHT_PANE_ID
+  const isRightColumnOpen = useIsRightColumnOpen()
   // An unnamed project shows the placeholder title in gray, matching its
   // sidebar row. Today always has its name.
   const { isPlaceholder, text: title } = displayName(
@@ -64,7 +70,11 @@ export default function TaskListPane({
         setActivePane(paneId)
       }}
     >
-      <TopBar />
+      <TopBar>
+        {(isRightPane || !isRightColumnOpen) && (
+          <RightPaneToggle isOpen={isRightPane} />
+        )}
+      </TopBar>
       <ContextMenu
         trigger={
           <div className="flex min-h-0 flex-1 flex-col">
