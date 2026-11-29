@@ -171,6 +171,8 @@ docs or memory.
     The right _column_ is on screen while the pane is on or the task editor
     is up — ask `useIsRightColumnOpen`. Hiding it ends the editor first
     (`hideRightPane`).
+  - Switching the left pane to another list closes the right pane
+    (`openInPane`): what was beside the old list does not carry over.
   - The toggle button lives in whichever top toolbar touches the window's
     upper right corner: the left pane's while the right column is hidden,
     the right column's otherwise. `panes/pane-top-bar.tsx` decides that, so
@@ -181,7 +183,7 @@ docs or memory.
     "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
     `loggedAt` on every completed task of that list; a logged task shows
     only in the Logbook. The Logbook is per list: the pane shows the one
-    for the list in the left pane and follows it (the view names no list).
+    for the list in the left pane (the view names no list).
     A task is in the Logbook of the list it was logged from and of its
     project, so a task finished from Today still shows under its project. It works through the indexes in `createAppIndexes`: a logged row
     is in no `todosByList` slice, so nothing that reads a list has to

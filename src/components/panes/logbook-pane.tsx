@@ -9,8 +9,9 @@ import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 
 /*
  * The Logbook: the logged tasks of the list in the left pane, newest first.
- * It follows that pane, so picking another list in the sidebar shows that
- * list's Logbook. A task gets here through "Log Completed" in a list's
+ * It names no list of its own; picking another list closes the right pane
+ * (see operations/panes.ts), so it is always opened for the list on screen.
+ * A task gets here through "Log Completed" in a list's
  * bottom bar. The rows are the same cards a list draws, without selection or
  * dragging; unchecking one puts the task back where it was in its list (see
  * toggleTodoCompletion).

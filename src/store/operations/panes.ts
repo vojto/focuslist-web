@@ -13,14 +13,20 @@ import { commitEditor } from "./editor"
 
 /*
  * Opening and closing what the two panes show, for the sidebar, the pane
- * menus and the right pane's toggle button. ui-store.ts holds the two views; this module owns the one rule that
- * involves the document: the task editor sits over the right pane, so
- * changing what that pane shows first ends the editor, keeping what was
- * typed, rather than changing a pane you cannot see.
+ * menus and the right pane's toggle button. ui-store.ts holds the two views;
+ * this module owns the rules:
+ * - The task editor sits over the right pane, so changing what that pane
+ *   shows first ends the editor, keeping what was typed, rather than
+ *   changing a pane you cannot see.
+ * - Switching the left pane to another list closes the right pane. What was
+ *   beside the old list (its Logbook, a task being edited) does not carry
+ *   over to the new one.
  */
 export function openInPane(db: Db, paneId: PaneId, view: PaneView) {
   if (paneId === RIGHT_PANE_ID) {
     commitEditor(db)
+  } else if (!isSameView(uiState().leftView, view)) {
+    closePane(db, RIGHT_PANE_ID)
   }
   openView(paneId, view)
 }
