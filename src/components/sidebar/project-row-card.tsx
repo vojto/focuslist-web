@@ -24,7 +24,7 @@ export default function ProjectRowCard({
 
   return (
     <span
-      className={`flex w-full touch-none items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-[50ms] ${stateClass}`}
+      className={`flex w-full touch-none items-center gap-2 rounded-lg px-3 py-1 text-left text-sm font-medium transition-colors duration-[50ms] ${stateClass}`}
     >
       <SfIcon className="size-4 shrink-0 opacity-60" name={symbol} />
 
