@@ -36,6 +36,9 @@ code structure, helper extraction, naming, change scope, and verification.
 - The app ships as a Tauri v2 Mac app (`src-tauri/`). `npm run deploy`
   builds it, replaces `/Applications/FocusList.app` and opens it. The Rust
   side is an empty shell; data stays in the webview's localStorage.
+- The Mac window has no title bar (`titleBarStyle: Overlay`). Every panel
+  starts with `ui/window-drag-strip.tsx`, which clears the traffic lights and
+  drags the window. A new top-level panel needs one too.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.

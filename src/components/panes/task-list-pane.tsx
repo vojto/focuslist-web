@@ -9,6 +9,7 @@ import type { ListId, PaneId } from "../../store/schema"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
+import WindowDragStrip from "../../ui/window-drag-strip"
 import TaskList from "../task-list/task-list"
 
 export default function TaskListPane({
@@ -49,6 +50,7 @@ export default function TaskListPane({
         isEditingTask ? "bg-neutral-50" : "bg-white"
       }`}
     >
+      <WindowDragStrip />
       <ContextMenu
         trigger={
           <div className="flex min-h-0 flex-1 flex-col">

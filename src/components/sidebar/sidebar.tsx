@@ -2,6 +2,7 @@ import { useDb } from "../../store/hooks"
 import { createProject } from "../../store/operations/lists"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import ToolbarButton from "../../ui/toolbar-button"
+import WindowDragStrip from "../../ui/window-drag-strip"
 import ProjectList from "./project-list"
 
 export default function Sidebar() {
@@ -13,12 +14,13 @@ export default function Sidebar() {
 
   return (
     <aside className="flex h-full min-h-0 min-w-0 flex-col bg-neutral-100">
+      <WindowDragStrip />
       {/* The pane's counterpart: right-clicking the empty space around the
           list offers what the footer button does. A project row right-clicked
           opens its own menu instead and stops the event there. */}
       <ContextMenu
         trigger={
-          <div className="flex-1 overflow-y-auto px-3 pb-3 pt-6">
+          <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
             <ProjectList />
           </div>
         }

@@ -6,6 +6,7 @@ import { setTodoNotes, setTodoTitle } from "../../store/operations/todos"
 import type { TodoId } from "../../store/schema"
 import { TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
+import WindowDragStrip from "../../ui/window-drag-strip"
 
 // One task, opened in place of the Today pane: its title, its notes, and the
 // two ways out — keep what was typed, or throw it away.
@@ -32,9 +33,10 @@ export default function TaskEditorPane({ todoId }: { todoId: TodoId }) {
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
+      <WindowDragStrip />
       {/* px-8 puts the title where a pane's own title sits: the list's px-5
           padding plus the px-3 of the card the rows draw. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 px-8 py-8">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 px-8 pb-8 pt-4">
         <div className="flex items-start gap-3">
           <textarea
             aria-label="Task title"
