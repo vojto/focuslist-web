@@ -158,8 +158,11 @@ docs or memory.
     once — opening it where the other pane already has it swaps the two.
   - The left pane always shows a list — there is no "nothing selected".
     `usePaneViews` falls back to Today when the stored view is missing or
-    its list is gone. Only the right pane can be unused
-    (`panes/unused-pane.tsx`).
+    its list is gone.
+  - The right pane is closed by default. Its column exists only while it
+    has something to show (a view opened in it, or the task editor); the
+    left pane takes the full width otherwise. There is no empty-pane
+    placeholder.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in

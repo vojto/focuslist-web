@@ -1,6 +1,5 @@
 import { DragDropProvider } from "@dnd-kit/react"
 import TaskEditorPane from "../components/panes/task-editor-pane"
-import UnusedPane from "../components/panes/unused-pane"
 import ViewPane from "../components/panes/view-pane"
 import Sidebar from "../components/sidebar/sidebar"
 import { useTaskDnd } from "../components/task-list/use-task-dnd"
@@ -15,17 +14,20 @@ import { usePaneWidths } from "./use-pane-widths"
 
 // The split view: a sidebar and two panes. The left pane is the primary one,
 // where a list picked in the sidebar opens, and it always shows something.
-// The right pane is the secondary one and may be unused. The task editor, while a task
-// is open, sits over the right pane whatever that pane was showing.
+// The right pane is the secondary one and is closed by default: its column is
+// only there while it has something to show — a view opened in it, or the
+// task editor, which sits over it whatever it was showing.
 export default function MainScreen() {
   const db = useDb()
-  const { gridTemplateColumns, resizeSidebar, resizeRight } = usePaneWidths()
   const { left: leftView, right: rightView } = usePaneViews()
   const openTodoId = useOpenTodoId()
+  const isRightOpen = rightView !== undefined || openTodoId !== undefined
+  const { gridTemplateColumns, resizeSidebar, resizeRight } =
+    usePaneWidths(isRightOpen)
 
   // The panes showing a view right now, in left-to-right order — what the
   // keyboard arrows between and a drag can land on. The right pane is not one of
-  // them while it is unused or covered by the editor.
+  // them while it is closed or covered by the editor.
   const leftPane: Pane = { paneId: LEFT_PANE_ID, view: leftView }
   const rightPane: Pane | undefined =
     rightView === undefined || openTodoId !== undefined
@@ -59,20 +61,23 @@ export default function MainScreen() {
 
         <ViewPane paneId={leftPane.paneId} view={leftPane.view} />
 
-        <PaneSeparator label="Resize right pane" onResize={resizeRight} />
-
-        <RightColumn
-          onClose={handleCloseRight}
-          openTodoId={openTodoId}
-          pane={rightPane}
-        />
+        {isRightOpen && (
+          <>
+            <PaneSeparator label="Resize right pane" onResize={resizeRight} />
+            <RightColumn
+              onClose={handleCloseRight}
+              openTodoId={openTodoId}
+              pane={rightPane}
+            />
+          </>
+        )}
       </main>
     </DragDropProvider>
   )
 }
 
-// The right column's three states, in the order they win: the editor for an
-// open task, then the secondary pane's view, then nothing.
+// What the right column shows while it is open: the editor for an open task
+// wins over the secondary pane's view.
 function RightColumn({
   onClose,
   openTodoId,
@@ -86,7 +91,7 @@ function RightColumn({
     return <TaskEditorPane todoId={openTodoId} />
   }
   if (pane === undefined) {
-    return <UnusedPane message="Nothing open here" symbol="square.dashed" />
+    return null
   }
   return <ViewPane onClose={onClose} paneId={pane.paneId} view={pane.view} />
 }
