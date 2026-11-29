@@ -68,8 +68,9 @@ export function addTodo(db: Db, listId: ListId, index?: number): TodoId {
 // are the rows between it and the next heading. So it carries no membership
 // of its own — no projectId to keep in step, and nothing to update when a
 // task is dragged across it. It starts unnamed like every other row the app
-// creates, and the caller drops it straight into inline rename.
-export function addSection(db: Db, listId: ListId): TodoId {
+// creates, and the caller drops it straight into inline rename. Like a task,
+// it lands at `index`, or at the end of the list when no index is given.
+export function addSection(db: Db, listId: ListId, index?: number): TodoId {
   if (db.store.getCell("lists", listId, "kind") === undefined) {
     throw new Error(`Cannot add a section to unknown list ${listId}`)
   }
@@ -78,7 +79,7 @@ export function addSection(db: Db, listId: ListId): TodoId {
     type: "section",
     title: "",
     listId,
-    position: insertPosition(db, listId),
+    position: insertPosition(db, listId, index),
   })
   return id
 }
@@ -136,10 +137,11 @@ export function createTodoInPane(db: Db, listId: ListId, paneId: PaneId) {
 }
 
 // The section counterpart, and the same bargain: one step, so the heading's
-// first render is already in inline rename.
+// first render is already in inline rename. It lands below the selection
+// too, so the rows under the selected one become the new section's.
 export function createSectionInPane(db: Db, listId: ListId, paneId: PaneId) {
   asUndoStep(db, "New section", () => {
-    editTodo(addSection(db, listId), paneId)
+    editTodo(addSection(db, listId, indexBelowSelection(db, listId)), paneId)
   })
 }
 
