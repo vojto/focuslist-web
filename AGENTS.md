@@ -187,6 +187,9 @@ docs or memory.
   Need one that isn't there? Export it with `npm run icon -- trash`
   (`scripts/export-sf-symbols.sh`, needs the `sfsym` CLI) and commit the
   file. No icon libraries, no inline `<svg>`, no glyph characters like ★.
+  - An icon next to a text label is small (`size-3` to `size-3.5`). An icon
+    that is the whole button, with no label, is larger (`size-5`) so it
+    reads as a button and is easy to hit.
 - **Components** are grouped by feature under `src/components/`
   (`sidebar/`, `panes/`, `task-list/`). Default exports, kebab-case
   filenames. Generic presentational primitives live in `src/ui/`.

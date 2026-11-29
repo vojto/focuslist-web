@@ -26,7 +26,8 @@ export default function RightPaneToggle({ isOpen }: { isOpen: boolean }) {
       className="ml-auto"
       onClick={handleClick}
     >
-      <SfIcon className="size-4" name="sidebar.right" />
+      {/* Larger than an icon beside a label: here the icon is the button. */}
+      <SfIcon className="size-5" name="sidebar.right" />
     </ToolbarButton>
   )
 }
