@@ -193,7 +193,8 @@ docs or memory.
     `operations/selection.ts`, never to a pane picked some other way.
   - Cmd-0 opens Today and Cmd-1 to Cmd-9 the projects in sidebar order
     (`openListByNumber`). Cmd-Shift-L shows the Logbook in the right pane,
-    switching the pane on if it is off.
+    switching the pane on if it is off, and closes the pane when the
+    Logbook is already showing (`toggleInRightPane`).
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
     typing it out, so the label cannot drift from the binding.

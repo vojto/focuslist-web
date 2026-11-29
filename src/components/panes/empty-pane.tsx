@@ -26,7 +26,7 @@ const PANE_OPTIONS: {
   view: PaneView
 }[] = [
   {
-    commandId: "logbook.open",
+    commandId: "logbook.toggle",
     label: "Logbook",
     symbol: "archivebox",
     view: LOGBOOK_VIEW,

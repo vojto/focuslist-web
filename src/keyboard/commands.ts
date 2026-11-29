@@ -1,6 +1,6 @@
 import type { Db } from "../store/hooks"
 import { discardEditor } from "../store/operations/editor"
-import { openInPane, openListByNumber } from "../store/operations/panes"
+import { openListByNumber, toggleInRightPane } from "../store/operations/panes"
 import {
   activePane,
   moveSelection,
@@ -14,7 +14,7 @@ import {
 } from "../store/operations/todos"
 import { editTodo } from "../store/ui-store"
 import { redo, undo } from "../store/operations/undo"
-import { LOGBOOK_VIEW, RIGHT_PANE_ID, type Pane } from "../store/schema"
+import { LOGBOOK_VIEW, type Pane } from "../store/schema"
 
 export interface CommandContext {
   db: Db
@@ -58,12 +58,13 @@ export const COMMANDS = {
   "list.open7": openListCommand(7),
   "list.open8": openListCommand(8),
   "list.open9": openListCommand(9),
-  // Opens in the right pane whether or not that pane is showing: opening a
-  // view there switches the pane on.
-  "logbook.open": {
-    title: "Show Logbook",
+  // Shows the Logbook in the right pane, whatever that pane was doing — off,
+  // empty, or showing something else. Pressed with the Logbook already
+  // showing, it closes the pane.
+  "logbook.toggle": {
+    title: "Show or Hide Logbook",
     run: ({ db }) => {
-      openInPane(db, RIGHT_PANE_ID, LOGBOOK_VIEW)
+      toggleInRightPane(db, LOGBOOK_VIEW)
     },
   },
   "task.create": {

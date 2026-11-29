@@ -1,5 +1,6 @@
 import type { Db } from "../hooks"
 import {
+  isSameView,
   LEFT_PANE_ID,
   listView,
   RIGHT_PANE_ID,
@@ -7,7 +8,7 @@ import {
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView, showRightPaneEmpty } from "../ui-store"
+import { closeView, openView, showRightPaneEmpty, uiState } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
@@ -53,4 +54,18 @@ export function showRightPane() {
 
 export function hideRightPane(db: Db) {
   closePane(db, RIGHT_PANE_ID)
+}
+
+// What a view's keyboard shortcut does: show the view in the right pane, or
+// close the pane when that view is already what is on screen there. A view
+// hidden under the task editor is not on screen, so the shortcut shows it.
+export function toggleInRightPane(db: Db, view: PaneView) {
+  const { isRightPaneOpen, openTodoId, rightView } = uiState()
+  const isShowing =
+    isRightPaneOpen && openTodoId === undefined && isSameView(rightView, view)
+  if (isShowing) {
+    closePane(db, RIGHT_PANE_ID)
+  } else {
+    openInPane(db, RIGHT_PANE_ID, view)
+  }
 }
