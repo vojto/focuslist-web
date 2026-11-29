@@ -33,6 +33,9 @@ code structure, helper extraction, naming, change scope, and verification.
   pushed, and anything they want different afterwards is a follow-up commit.
 - The user edits the tree while you work. When `git status` shows files you
   did not touch, stage your own paths explicitly instead of `git add -A`.
+- The app ships as a Tauri v2 Mac app (`src-tauri/`). `npm run deploy`
+  builds it, replaces `/Applications/FocusList.app` and opens it. The Rust
+  side is an empty shell; data stays in the webview's localStorage.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.
