@@ -1,5 +1,6 @@
 import SfIcon from "../../ui/sf-icon"
 import WindowDragStrip from "../../ui/window-drag-strip"
+import BottomBar from "../../ui/bottom-bar"
 
 /*
  * Fills a column of the split view that has nothing to show: the left one
@@ -23,7 +24,7 @@ export default function UnusedPane({
       </div>
       {/* An empty bottom bar, so the line the other columns draw there runs
           the full width of the window. */}
-      <footer className="h-12 shrink-0 border-t border-neutral-200" />
+      <BottomBar />
     </section>
   )
 }

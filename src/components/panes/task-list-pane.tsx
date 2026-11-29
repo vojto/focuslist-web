@@ -12,6 +12,7 @@ import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
 import TaskList from "../task-list/task-list"
 import SfIcon from "../../ui/sf-icon"
+import BottomBar from "../../ui/bottom-bar"
 
 export default function TaskListPane({
   listId,
@@ -88,12 +89,12 @@ export default function TaskListPane({
       </ContextMenu>
 
       {/* No own background so the pane's edit-mode tint covers it too. */}
-      <footer className="h-12 shrink-0 border-t border-neutral-200 p-2">
+      <BottomBar>
         <ToolbarButton onClick={handleNewTask}>
           <SfIcon className="size-3" name="plus" />
           New task
         </ToolbarButton>
-      </footer>
+      </BottomBar>
     </section>
   )
 }

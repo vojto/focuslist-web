@@ -7,6 +7,7 @@ import { TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
 import SfIcon from "../../ui/sf-icon"
+import BottomBar from "../../ui/bottom-bar"
 
 // One task, opened in the right column: its title, its notes, and the
 // two ways out — keep what was typed, or throw it away.
@@ -70,7 +71,7 @@ export default function TaskEditorPane({ todoId }: { todoId: TodoId }) {
 
       {/* Same shape as a list pane's footer, so the two columns keep one
           bottom border between them. */}
-      <footer className="h-12 shrink-0 border-t border-neutral-200 p-2">
+      <BottomBar>
         <ToolbarButton
           onClick={() => {
             discardEditor(db)
@@ -79,7 +80,7 @@ export default function TaskEditorPane({ todoId }: { todoId: TodoId }) {
           <SfIcon className="size-3.5" name="xmark" />
           Cancel
         </ToolbarButton>
-      </footer>
+      </BottomBar>
     </section>
   )
 }

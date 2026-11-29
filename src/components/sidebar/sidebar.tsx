@@ -8,6 +8,7 @@ import { TODAY_LIST_ID } from "../../store/schema"
 import ProjectList from "./project-list"
 import TodayRow from "./today-row"
 import SfIcon from "../../ui/sf-icon"
+import BottomBar from "../../ui/bottom-bar"
 
 export default function Sidebar() {
   const db = useDb()
@@ -36,12 +37,12 @@ export default function Sidebar() {
         </ContextMenuItem>
       </ContextMenu>
 
-      <footer className="h-12 shrink-0 border-t border-neutral-200 bg-neutral-100 p-2">
+      <BottomBar>
         <ToolbarButton onClick={handleNewProject}>
           <SfIcon className="size-3" name="plus" />
           New project
         </ToolbarButton>
-      </footer>
+      </BottomBar>
     </aside>
   )
 }
