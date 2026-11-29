@@ -5,7 +5,7 @@ import ViewPane from "../components/panes/view-pane"
 import Sidebar from "../components/sidebar/sidebar"
 import { useTaskDnd } from "../components/task-list/use-task-dnd"
 import { useOpenTodoId } from "../hooks/use-open-todo"
-import { usePaneView } from "../hooks/use-pane-view"
+import { usePaneViews } from "../hooks/use-pane-view"
 import { useKeyboard } from "../keyboard/use-keyboard"
 import { useDb } from "../store/hooks"
 import { closePane } from "../store/operations/panes"
@@ -13,24 +13,20 @@ import { LEFT_PANE_ID, RIGHT_PANE_ID, type Pane } from "../store/schema"
 import PaneSeparator from "../ui/pane-separator"
 import { usePaneWidths } from "./use-pane-widths"
 
-// The split view: a sidebar and two panes, each showing a view or nothing.
-// The left pane is the primary one, where a list picked in the sidebar
-// opens; the right pane is the secondary one. The task editor, while a task
+// The split view: a sidebar and two panes. The left pane is the primary one,
+// where a list picked in the sidebar opens, and it always shows something.
+// The right pane is the secondary one and may be unused. The task editor, while a task
 // is open, sits over the right pane whatever that pane was showing.
 export default function MainScreen() {
   const db = useDb()
   const { gridTemplateColumns, resizeSidebar, resizeRight } = usePaneWidths()
-  const leftView = usePaneView(LEFT_PANE_ID)
-  const rightView = usePaneView(RIGHT_PANE_ID)
+  const { left: leftView, right: rightView } = usePaneViews()
   const openTodoId = useOpenTodoId()
 
   // The panes showing a view right now, in left-to-right order — what the
-  // keyboard arrows between and a drag can land on. A pane that is unused, or
-  // covered by the editor, is not one of them.
-  const leftPane: Pane | undefined =
-    leftView === undefined
-      ? undefined
-      : { paneId: LEFT_PANE_ID, view: leftView }
+  // keyboard arrows between and a drag can land on. The right pane is not one of
+  // them while it is unused or covered by the editor.
+  const leftPane: Pane = { paneId: LEFT_PANE_ID, view: leftView }
   const rightPane: Pane | undefined =
     rightView === undefined || openTodoId !== undefined
       ? undefined
@@ -61,11 +57,7 @@ export default function MainScreen() {
 
         <PaneSeparator label="Resize sidebar" onResize={resizeSidebar} />
 
-        {leftPane === undefined ? (
-          <UnusedPane message="No list selected" symbol="tray" />
-        ) : (
-          <ViewPane paneId={leftPane.paneId} view={leftPane.view} />
-        )}
+        <ViewPane paneId={leftPane.paneId} view={leftPane.view} />
 
         <PaneSeparator label="Resize right pane" onResize={resizeRight} />
 

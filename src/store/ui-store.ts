@@ -32,7 +32,8 @@ interface UiState {
   // Chrome (persisted).
   sidebarWidth: number
   projectWidth: number | undefined
-  // What each pane of the split view shows; undefined is an unused pane.
+  // What each pane of the split view shows. Read them through usePaneViews,
+  // which is where "the left pane always shows something" is decided.
   leftView: PaneView | undefined
   rightView: PaneView | undefined
   // Session (not persisted).

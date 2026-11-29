@@ -1,5 +1,12 @@
 import type { Db } from "../hooks"
-import { RIGHT_PANE_ID, type PaneId, type PaneView } from "../schema"
+import {
+  LEFT_PANE_ID,
+  listView,
+  RIGHT_PANE_ID,
+  TODAY_LIST_ID,
+  type PaneId,
+  type PaneView,
+} from "../schema"
 import { closeView, openView } from "../ui-store"
 import { commitEditor } from "./editor"
 
@@ -15,6 +22,18 @@ export function openInPane(db: Db, paneId: PaneId, view: PaneView) {
     commitEditor(db)
   }
   openView(paneId, view)
+}
+
+// The lists by number, as the keyboard opens them: 0 is Today, and 1 to 9
+// are the projects in sidebar order. A number with no project does nothing.
+export function openListByNumber(db: Db, number: number) {
+  const listId =
+    number === 0
+      ? TODAY_LIST_ID
+      : db.indexes.getSliceRowIds("listsByKind", "project")[number - 1]
+  if (listId !== undefined) {
+    openInPane(db, LEFT_PANE_ID, listView(listId))
+  }
 }
 
 export function closePane(db: Db, paneId: PaneId) {

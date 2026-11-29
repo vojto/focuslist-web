@@ -1,5 +1,6 @@
 import type { Db } from "../store/hooks"
 import { discardEditor } from "../store/operations/editor"
+import { openListByNumber } from "../store/operations/panes"
 import {
   activePane,
   moveSelection,
@@ -34,7 +35,29 @@ export interface Command {
   run: (context: CommandContext) => void
 }
 
+// Opening a list by its number: 0 is Today, 1 to 9 the projects in sidebar
+// order. Ten commands rather than one with an argument, so each can be bound
+// to a key like any other.
+function openListCommand(number: number): Command {
+  return {
+    title: number === 0 ? "Open Today" : `Open project ${String(number)}`,
+    run: ({ db }) => {
+      openListByNumber(db, number)
+    },
+  }
+}
+
 export const COMMANDS = {
+  "list.open0": openListCommand(0),
+  "list.open1": openListCommand(1),
+  "list.open2": openListCommand(2),
+  "list.open3": openListCommand(3),
+  "list.open4": openListCommand(4),
+  "list.open5": openListCommand(5),
+  "list.open6": openListCommand(6),
+  "list.open7": openListCommand(7),
+  "list.open8": openListCommand(8),
+  "list.open9": openListCommand(9),
   "task.create": {
     title: "New task",
     run: ({ db, panes }) => {

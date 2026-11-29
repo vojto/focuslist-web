@@ -3,8 +3,8 @@ import { createProject } from "../../store/operations/lists"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
-import { usePaneListId } from "../../hooks/use-pane-view"
-import { closePane, openInPane } from "../../store/operations/panes"
+import { usePaneViews } from "../../hooks/use-pane-view"
+import { openInPane } from "../../store/operations/panes"
 import {
   LEFT_PANE_ID,
   listView,
@@ -19,7 +19,7 @@ import BottomBar from "../../ui/bottom-bar"
 export default function Sidebar() {
   const db = useDb()
   // The row that reads as selected is the list in the primary pane.
-  const selectedListId = usePaneListId(LEFT_PANE_ID)
+  const selectedListId = usePaneViews().left.listId
 
   const handleSelect = (listId: ListId) => {
     openInPane(db, LEFT_PANE_ID, listView(listId))
@@ -37,18 +37,7 @@ export default function Sidebar() {
           opens its own menu instead and stops the event there. */}
       <ContextMenu
         trigger={
-          <div
-            className="flex-1 overflow-y-auto px-3 pb-3 pt-3"
-            // A plain click on the empty space deselects, as it does in a
-            // task list: no row is selected and the primary pane empties.
-            onPointerDown={(event) => {
-              const isOnRow =
-                (event.target as Element).closest("button, input") !== null
-              if (event.button === 0 && !isOnRow) {
-                closePane(db, LEFT_PANE_ID)
-              }
-            }}
-          >
+          <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
             <TodayRow
               isSelected={selectedListId === TODAY_LIST_ID}
               onSelect={handleSelect}

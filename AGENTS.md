@@ -127,14 +127,19 @@ docs or memory.
   place that turns a view into a component — let the compiler point at the
   rest (`pane.view.listId` in selection, commands, drag).
   - `leftView` / `rightView` live in the UI store and are read resolved
-    through `hooks/use-pane-view.ts`. Open and close through
+    through `usePaneViews` (`hooks/use-pane-view.ts`). Open and close through
     `operations/panes.ts`, not the store writers: the task editor sits over
     the right pane, so changing that pane commits the editor first.
   - The left pane is the primary one: a sidebar click opens there, and its
     list is the row that reads as selected. "Open in Secondary Pane" and
     the pane's own "Close Pane" drive the right one. A view is on screen
     once — opening it where the other pane already has it swaps the two.
-  - A pane with nothing to show renders `panes/unused-pane.tsx`.
+  - The left pane always shows a list — there is no "nothing selected".
+    `usePaneViews` falls back to Today when the stored view is missing or
+    its list is gone. Only the right pane can be unused
+    (`panes/unused-pane.tsx`).
+  - Cmd-0 opens Today and Cmd-1 to Cmd-9 the projects in sidebar order
+    (`openListByNumber`).
   - The smoke scripts still expect the old layout (project left, Today
     always right). Their setup needs to open Today in the secondary pane
     first; what they assert is unchanged.
