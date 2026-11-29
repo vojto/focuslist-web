@@ -191,7 +191,11 @@ docs or memory.
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
   - Cmd-0 opens Today and Cmd-1 to Cmd-9 the projects in sidebar order
-    (`openListByNumber`).
+    (`openListByNumber`). Cmd-Shift-L shows the Logbook in the right pane,
+    switching the pane on if it is off.
+  - Where a shortcut is shown on screen, get the text from
+    `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
+    typing it out, so the label cannot drift from the binding.
   - The smoke scripts still expect the old layout (project left, Today
     always right). Their setup needs to open Today in the secondary pane
     first; what they assert is unchanged.

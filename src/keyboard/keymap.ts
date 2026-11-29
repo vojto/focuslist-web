@@ -25,6 +25,7 @@ export const KEYMAP: Record<string, CommandId> = {
   "Meta+7": "list.open7",
   "Meta+8": "list.open8",
   "Meta+9": "list.open9",
+  "Meta+Shift+l": "logbook.open",
   "Meta+z": "edit.undo",
   "Meta+Shift+z": "edit.redo",
 }
@@ -54,4 +55,31 @@ export function keyStringOf(event: KeyboardEvent): string {
     modifiers.push("Shift")
   }
   return [...modifiers, key].join("+")
+}
+
+// The glyph macOS draws for each modifier, in the order macOS lists them.
+const MODIFIER_GLYPHS = [
+  ["Ctrl", "⌃"],
+  ["Alt", "⌥"],
+  ["Shift", "⇧"],
+  ["Meta", "⌘"],
+] as const
+
+// A command's shortcut the way a Mac menu shows it — "⇧⌘L" — so a button or
+// a menu row can show the key without repeating it. Reads the first binding
+// with a Command key, which is the one a menu would list; a command with
+// none has nothing to show.
+export function shortcutLabel(commandId: CommandId): string | undefined {
+  const keyString = Object.keys(KEYMAP).find(
+    (candidate) =>
+      KEYMAP[candidate] === commandId && candidate.startsWith("Meta"),
+  )
+  if (keyString === undefined) {
+    return undefined
+  }
+  const parts = keyString.split("+")
+  const glyphs = MODIFIER_GLYPHS.filter(([modifier]) =>
+    parts.includes(modifier),
+  ).map(([, glyph]) => glyph)
+  return [...glyphs, (parts.at(-1) ?? "").toUpperCase()].join("")
 }
