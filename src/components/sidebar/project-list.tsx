@@ -3,17 +3,21 @@ import { DragDropProvider } from "@dnd-kit/react"
 import type { DragEndEvent, DragOverEvent } from "@dnd-kit/react"
 import { useRef } from "react"
 import { useDb, useSliceRowIds } from "../../store/hooks"
-import { useSelectedListId } from "../../hooks/use-selected-list"
 import { reorderProjects } from "../../store/operations/lists"
+import type { ListId } from "../../store/schema"
 import { sealUndoStep } from "../../store/operations/undo"
-import { selectList } from "../../store/ui-store"
 import ProjectIconDialog from "./project-icon-dialog"
 import ProjectRow from "./project-row"
 
-export default function ProjectList() {
+export default function ProjectList({
+  onSelect,
+  selectedListId,
+}: {
+  onSelect: (listId: ListId) => void
+  selectedListId: ListId | undefined
+}) {
   const db = useDb()
   const projectIds = useSliceRowIds("listsByKind", "project")
-  const selectedListId = useSelectedListId()
   // The store is the source of truth during the drag too: every reorder is
   // committed as it happens, and a canceled drag restores this snapshot.
   const preDragOrderRef = useRef<readonly string[] | null>(null)
@@ -52,7 +56,7 @@ export default function ProjectList() {
               index={index}
               isSelected={projectId === selectedListId}
               key={projectId}
-              onSelect={selectList}
+              onSelect={onSelect}
               projectId={projectId}
             />
           ))}

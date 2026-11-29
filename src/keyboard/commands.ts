@@ -40,7 +40,7 @@ export const COMMANDS = {
     run: ({ db, panes }) => {
       const pane = activePane(panes)
       if (pane !== undefined) {
-        createTodoInPane(db, pane.listId, pane.paneId)
+        createTodoInPane(db, pane.view.listId, pane.paneId)
       }
     },
   },
@@ -49,7 +49,7 @@ export const COMMANDS = {
     run: ({ db, panes }) => {
       const pane = activePane(panes)
       if (pane !== undefined) {
-        createSectionInPane(db, pane.listId, pane.paneId)
+        createSectionInPane(db, pane.view.listId, pane.paneId)
       }
     },
   },

@@ -4,11 +4,16 @@ import { useIsProjectEditing } from "../../hooks/use-project-editing"
 import { useCell, useDb } from "../../store/hooks"
 import { deleteProject, renameProject } from "../../store/operations/lists"
 import type { ListId } from "../../store/schema"
-import { editProject, openIconPicker, selectList } from "../../store/ui-store"
-import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
+import { editProject, openIconPicker } from "../../store/ui-store"
+import {
+  ContextMenu,
+  ContextMenuItem,
+  ContextMenuSeparator,
+} from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import { projectIcon } from "../../ui/project-icons"
 import InlineEditInput from "../../ui/inline-edit-input"
+import OpenListMenuItems from "./open-list-menu-items"
 import ProjectRowCard from "./project-row-card"
 
 export default function ProjectRow({
@@ -51,10 +56,9 @@ export default function ProjectRow({
     openIconPicker(projectId)
   }
 
+  // A pane showing this project needs no telling: its view resolves against
+  // the document, so it reads as unused the moment the list is gone.
   const handleDelete = () => {
-    if (isSelected) {
-      selectList(undefined)
-    }
     deleteProject(db, projectId)
   }
 
@@ -110,6 +114,8 @@ export default function ProjectRow({
         </button>
       }
     >
+      <OpenListMenuItems listId={projectId} />
+      <ContextMenuSeparator />
       <ContextMenuItem onClick={handleChangeIcon}>Change Icon…</ContextMenuItem>
       <ContextMenuItem danger onClick={handleDelete}>
         Delete

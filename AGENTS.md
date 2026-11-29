@@ -119,14 +119,25 @@ docs or memory.
     `static-components` flags it. Render it off the entry: `<icon.Icon />`.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
-- **The split view is a sidebar plus two columns** (`screens/main-screen.tsx`).
-  The left column shows the list selected in the sidebar — Today or a
-  project, `selectedListId` in the UI store. The right column shows the task
-  editor while a task is open and is otherwise unused. A column with nothing
-  to show renders `panes/unused-pane.tsx` (sidebar grey, icon, quiet
-  message). Only one task list is on screen for now, so the cross-pane
-  drags in `scripts/smoke-*.cjs` have no second pane to land on until the
-  right column can show a list again.
+- **The split view is a sidebar plus two panes** (`screens/main-screen.tsx`),
+  and a pane shows a _view_, never a bare list id. `PaneView` in
+  `store/schema.ts` is a union tagged by `kind`; `"list"` is the only kind so
+  far and Today is just a list. A new kind (a list's finished tasks, snoozed
+  tasks) is a new union member plus a case in `panes/view-pane.tsx`, the one
+  place that turns a view into a component — let the compiler point at the
+  rest (`pane.view.listId` in selection, commands, drag).
+  - `leftView` / `rightView` live in the UI store and are read resolved
+    through `hooks/use-pane-view.ts`. Open and close through
+    `operations/panes.ts`, not the store writers: the task editor sits over
+    the right pane, so changing that pane commits the editor first.
+  - The left pane is the primary one: a sidebar click opens there, and its
+    list is the row that reads as selected. "Open in Secondary Pane" and
+    the pane's own "Close Pane" drive the right one. A view is on screen
+    once — opening it where the other pane already has it swaps the two.
+  - A pane with nothing to show renders `panes/unused-pane.tsx`.
+  - The smoke scripts still expect the old layout (project left, Today
+    always right). Their setup needs to open Today in the secondary pane
+    first; what they assert is unchanged.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.

@@ -62,7 +62,7 @@ function locate(db: Db, todoId: TodoId) {
 // last. An empty pane is skipped rather than swallowing the move.
 function selectEdgeTodo(db: Db, panes: readonly Pane[], offset: number) {
   for (const pane of panes) {
-    const todoIds = db.indexes.getSliceRowIds("todosByList", pane.listId)
+    const todoIds = db.indexes.getSliceRowIds("todosByList", pane.view.listId)
     const todoId = offset > 0 ? todoIds[0] : todoIds.at(-1)
     if (todoId !== undefined) {
       selectTodo(todoId, pane.paneId)
@@ -104,7 +104,10 @@ export function moveSelectionToPane(
   if (targetPane === undefined) {
     return
   }
-  const todoIds = db.indexes.getSliceRowIds("todosByList", targetPane.listId)
+  const todoIds = db.indexes.getSliceRowIds(
+    "todosByList",
+    targetPane.view.listId,
+  )
   const rowIndex = locate(db, selected.todoId)?.index ?? 0
   const nextTodoId = todoIds[Math.min(rowIndex, todoIds.length - 1)]
   if (nextTodoId !== undefined) {

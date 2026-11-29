@@ -1,6 +1,15 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { TODAY_LIST_ID, type ListId, type PaneId, type TodoId } from "./schema"
+import {
+  isSameView,
+  LEFT_PANE_ID,
+  listView,
+  TODAY_LIST_ID,
+  type ListId,
+  type PaneId,
+  type PaneView,
+  type TodoId,
+} from "./schema"
 
 // Everything about how the app currently looks, kept deliberately outside
 // TinyBase. The TinyBase store holds the document — two tables — and its
@@ -8,7 +17,7 @@ import { TODAY_LIST_ID, type ListId, type PaneId, type TodoId } from "./schema"
 // the whole reason undo can be six one-line functions: there is no selection
 // or column width in a checkpoint to travel back to.
 //
-// Two lifetimes live here. Layout and the selected list are the app's chrome
+// Two lifetimes live here. Layout and what the two panes show are the app's chrome
 // and persist under their own key; the selection, the edit pair and the open
 // task are session state that simply is not persisted — reopening the app
 // should not restore a highlighted row, a half-typed title, or an editor.
@@ -23,7 +32,9 @@ interface UiState {
   // Chrome (persisted).
   sidebarWidth: number
   projectWidth: number | undefined
-  selectedListId: ListId | undefined
+  // What each pane of the split view shows; undefined is an unused pane.
+  leftView: PaneView | undefined
+  rightView: PaneView | undefined
   // Session (not persisted).
   selectedTodoId: TodoId | undefined
   selectedTodoPaneId: PaneId | undefined
@@ -48,7 +59,8 @@ const INITIAL_UI_STATE: UiState = {
   sidebarWidth: 224,
   projectWidth: undefined,
   // A fresh app opens on Today rather than on an empty column.
-  selectedListId: TODAY_LIST_ID,
+  leftView: listView(TODAY_LIST_ID),
+  rightView: undefined,
   selectedTodoId: undefined,
   selectedTodoPaneId: undefined,
   editingTodoId: undefined,
@@ -62,10 +74,11 @@ const INITIAL_UI_STATE: UiState = {
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
-    partialize: ({ sidebarWidth, projectWidth, selectedListId }) => ({
+    partialize: ({ sidebarWidth, projectWidth, leftView, rightView }) => ({
       sidebarWidth,
       projectWidth,
-      selectedListId,
+      leftView,
+      rightView,
     }),
   }),
 )
@@ -126,8 +139,27 @@ export function closeTodo() {
   })
 }
 
-export function selectList(projectId: ListId | undefined) {
-  useUiStore.setState({ selectedListId: projectId })
+// Shows a view in a pane. A view is on screen once: when the other pane is
+// already showing it, the two panes trade places rather than showing the same
+// rows twice, which the drag between panes could not tell apart.
+export function openView(paneId: PaneId, view: PaneView) {
+  useUiStore.setState(({ leftView, rightView }) => {
+    const isLeft = paneId === LEFT_PANE_ID
+    const replaced = isLeft ? leftView : rightView
+    const other = isLeft ? rightView : leftView
+    const nextOther = isSameView(other, view) ? replaced : other
+    return isLeft
+      ? { leftView: view, rightView: nextOther }
+      : { leftView: nextOther, rightView: view }
+  })
+}
+
+export function closeView(paneId: PaneId) {
+  useUiStore.setState(
+    paneId === LEFT_PANE_ID
+      ? { leftView: undefined }
+      : { rightView: undefined },
+  )
 }
 
 export function editProject(projectId: ListId | undefined) {

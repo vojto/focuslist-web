@@ -61,6 +61,12 @@ export function ContextMenuItem({
   )
 }
 
+// A hairline between groups of items, the way a Mac menu sets apart what
+// opens something from what changes it.
+export function ContextMenuSeparator() {
+  return <BaseContextMenu.Separator className="mx-3 my-1 h-px bg-neutral-200" />
+}
+
 // An item that opens a menu of its own. It stays grey while its submenu is
 // open (data-popup-open), so it's clear which row the second menu belongs to.
 export function ContextMenuSubmenu({

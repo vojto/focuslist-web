@@ -1,6 +1,7 @@
 import type { Db } from "../hooks"
 import type { ListId } from "../schema"
-import { editProject, selectList } from "../ui-store"
+import { LEFT_PANE_ID, listView } from "../schema"
+import { editProject, openView } from "../ui-store"
 import { asUndoStep } from "./undo"
 
 // reorderProjects is a building block — the sidebar drag calls it on every
@@ -26,7 +27,7 @@ function addProject(db: Db): ListId {
 export function createProject(db: Db) {
   asUndoStep(db, "New project", () => {
     const projectId = addProject(db)
-    selectList(projectId)
+    openView(LEFT_PANE_ID, listView(projectId))
     editProject(projectId)
   })
 }

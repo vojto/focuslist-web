@@ -6,7 +6,11 @@ import {
   createTodoInPane,
 } from "../../store/operations/todos"
 import type { ListId, PaneId } from "../../store/schema"
-import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
+import {
+  ContextMenu,
+  ContextMenuItem,
+  ContextMenuSeparator,
+} from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
@@ -16,9 +20,12 @@ import BottomBar from "../../ui/bottom-bar"
 
 export default function TaskListPane({
   listId,
+  onClose,
   paneId,
 }: {
   listId: ListId
+  // Given only to a pane that can be closed, which adds the menu item.
+  onClose?: () => void
   paneId: PaneId
 }) {
   const db = useDb()
@@ -86,6 +93,12 @@ export default function TaskListPane({
         <ContextMenuItem onClick={handleNewSection}>
           New section
         </ContextMenuItem>
+        {onClose !== undefined && (
+          <>
+            <ContextMenuSeparator />
+            <ContextMenuItem onClick={onClose}>Close Pane</ContextMenuItem>
+          </>
+        )}
       </ContextMenu>
 
       {/* No own background so the pane's edit-mode tint covers it too. */}

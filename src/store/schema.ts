@@ -5,9 +5,10 @@ export const STORE_ID = "focuslist"
 
 export const TODAY_LIST_ID = "today"
 
-// The one task pane on screen today: the left column, showing whichever
-// list the sidebar has selected. The right column shows no list yet.
-export const LIST_PANE_ID = "left"
+// The two panes of the split view. The left one is the primary pane, where
+// a list picked in the sidebar opens; the right one is the secondary pane.
+export const LEFT_PANE_ID = "left"
+export const RIGHT_PANE_ID = "right"
 
 export type TodoId = string
 export type ListId = string
@@ -15,12 +16,31 @@ export type ListId = string
 // shows — two panes may show the same list someday.
 export type PaneId = string
 
-// A task pane on screen. Callers pass them in left-to-right order, which is
-// the only thing that makes "the pane to the right" mean anything. It is the
-// one part of the layout the store cannot answer for itself.
-export interface Pane {
+// What a pane is looking at. A pane does not hold "a list id" — it holds a
+// view, and a list is just the first kind of view. Today is a list like any
+// other, so it needs no kind of its own. The kinds still to come (a list's
+// finished tasks, snoozed tasks) are new members of this union; adding one
+// makes the compiler point at every place that has to decide what it means.
+export interface PaneView {
+  kind: "list"
   listId: ListId
+}
+
+export function listView(listId: ListId): PaneView {
+  return { kind: "list", listId }
+}
+
+export function isSameView(a: PaneView | undefined, b: PaneView): boolean {
+  return a?.kind === b.kind && a.listId === b.listId
+}
+
+// A pane on screen and the view it shows. Callers pass them in left-to-right
+// order, which is the only thing that makes "the pane to the right" mean
+// anything. It is the one part of the layout the store cannot answer for
+// itself.
+export interface Pane {
   paneId: PaneId
+  view: PaneView
 }
 
 // Two tables, SQL-style. A todo *shows* in exactly one list (`listId`,
