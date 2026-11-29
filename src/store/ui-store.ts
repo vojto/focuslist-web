@@ -200,7 +200,7 @@ export function openView(paneId: PaneId, view: PaneView) {
 }
 
 // Closing the right pane's view also switches the pane off: an emptied pane
-// is not worth the room.
+// is not worth the room. The toggle button hides the pane this way too.
 export function closeView(paneId: PaneId) {
   useUiStore.setState(
     paneId === LEFT_PANE_ID
@@ -209,10 +209,10 @@ export function closeView(paneId: PaneId) {
   )
 }
 
-// Switching the right pane off keeps its view, so switching it back on
-// shows what was there.
-export function setRightPaneOpen(isOpen: boolean) {
-  useUiStore.setState({ isRightPaneOpen: isOpen })
+// Switches the right pane on with nothing in it, which is how it always
+// comes back: a pane switched off has had its view closed.
+export function showRightPaneEmpty() {
+  useUiStore.setState({ isRightPaneOpen: true, rightView: undefined })
 }
 
 export function editProject(projectId: ListId | undefined) {

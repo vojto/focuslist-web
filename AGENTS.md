@@ -164,8 +164,9 @@ docs or memory.
     its list is gone.
   - The right pane is off by default (`isRightPaneOpen`, persisted). The
     toggle button (`panes/right-pane-toggle.tsx`) switches it; opening a
-    view in it switches it on, "Close Pane" clears the view and switches it
-    off. Switched on with nothing in it, it shows `panes/empty-pane.tsx`: a
+    view in it switches it on. Hiding it and "Close Pane" are the same
+    thing: both clear the view and switch it off, so it always comes back
+    empty. Switched on with nothing in it, it shows `panes/empty-pane.tsx`: a
     short list of the views that can open there (the Logbook so far).
     The right _column_ is on screen while the pane is on or the task editor
     is up — ask `useIsRightColumnOpen`. Hiding it ends the editor first

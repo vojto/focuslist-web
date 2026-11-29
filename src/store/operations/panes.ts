@@ -7,7 +7,7 @@ import {
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView, setRightPaneOpen } from "../ui-store"
+import { closeView, openView, showRightPaneEmpty } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
@@ -43,14 +43,14 @@ export function closePane(db: Db, paneId: PaneId) {
   closeView(paneId)
 }
 
-// The toggle button's two halves. Showing the right pane needs nothing from
-// the document. Hiding it hides whatever the right column holds, so an open
-// task editor ends first, keeping what was typed.
+// The toggle button's two halves. Hiding the right pane is closing it: its
+// view is forgotten, so showing it again starts from the list of things to
+// open rather than jumping back to what was there. An open task editor ends
+// first, keeping what was typed.
 export function showRightPane() {
-  setRightPaneOpen(true)
+  showRightPaneEmpty()
 }
 
 export function hideRightPane(db: Db) {
-  commitEditor(db)
-  setRightPaneOpen(false)
+  closePane(db, RIGHT_PANE_ID)
 }
