@@ -163,7 +163,8 @@ docs or memory.
     `usePaneViews` falls back to Today when the stored view is missing or
     its list is gone.
   - The right pane is off by default (`isRightPaneOpen`, persisted). The
-    toggle button (`panes/right-pane-toggle.tsx`) switches it; opening a
+    toggle button (`panes/right-pane-toggle.tsx`) and Cmd-Period switch it
+    (`toggleRightPane`); opening a
     view in it switches it on. Hiding it and "Close Pane" are the same
     thing: both clear the view and switch it off, so it always comes back
     empty. Switched on with nothing in it, it shows `panes/empty-pane.tsx`: a
@@ -187,10 +188,14 @@ docs or memory.
     only in the Logbook. The Logbook is per list: the pane shows the one
     for the list in the left pane (the view names no list).
     A task is in the Logbook of the list it was logged from and of its
-    project, so a task finished from Today still shows under its project. It works through the indexes in `createAppIndexes`: a logged row
+    project, so a task finished from Today still shows under its project.
+    Checking a task off stamps `completedAt`, and the Logbook is grouped by
+    the month of it (`store/logbook.ts` names the index slices, one per
+    list and month, so an empty month is never drawn). It works through
+    the indexes in `createAppIndexes`: a logged row
     is in no `todosByList` slice, so nothing that reads a list has to
-    filter. Unchecking a task clears `loggedAt`, which puts it back where
-    it was.
+    filter. Unchecking a task clears `completedAt` and `loggedAt`, which
+    puts it back where it was.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in

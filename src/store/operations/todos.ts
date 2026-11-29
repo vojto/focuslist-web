@@ -187,9 +187,11 @@ export function toggleTodoCompletion(db: Db, todoId: TodoId) {
   asUndoStep(db, "Complete task", () => {
     if (db.store.getCell("todos", todoId, "isCompleted")) {
       db.store.setCell("todos", todoId, "isCompleted", false)
+      db.store.delCell("todos", todoId, "completedAt")
       db.store.delCell("todos", todoId, "loggedAt")
     } else {
       db.store.setCell("todos", todoId, "isCompleted", true)
+      db.store.setCell("todos", todoId, "completedAt", Date.now())
     }
   })
 }

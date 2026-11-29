@@ -1,6 +1,10 @@
 import type { Db } from "../store/hooks"
 import { discardEditor } from "../store/operations/editor"
-import { openListByNumber, toggleInRightPane } from "../store/operations/panes"
+import {
+  openListByNumber,
+  toggleInRightPane,
+  toggleRightPane,
+} from "../store/operations/panes"
 import {
   activePane,
   moveSelection,
@@ -79,6 +83,12 @@ export const COMMANDS = {
   "list.open7": openListCommand(7),
   "list.open8": openListCommand(8),
   "list.open9": openListCommand(9),
+  "rightPane.toggle": {
+    title: "Show or Hide Secondary Pane",
+    run: ({ db }) => {
+      toggleRightPane(db)
+    },
+  },
   "rightPane.today": rightPaneCommand("today"),
   "rightPane.logbook": rightPaneCommand("logbook"),
   "task.create": {

@@ -210,7 +210,7 @@ export function closeView(paneId: PaneId) {
 
 // Switches the right pane on with nothing in it, which is how it always
 // comes back: a pane switched off has had its view closed.
-export function showRightPane() {
+export function showRightPaneEmpty() {
   useUiStore.setState({ isRightPaneOpen: true, rightView: undefined })
 }
 

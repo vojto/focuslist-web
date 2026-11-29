@@ -23,6 +23,7 @@ export const {
   useCreateStore,
   useHasRow,
   useIndexes,
+  useSliceIds,
   useSliceRowIds,
   useStore,
 } = UiReact

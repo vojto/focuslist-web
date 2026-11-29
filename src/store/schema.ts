@@ -1,5 +1,6 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import { createStore, type Content, type Store } from "tinybase/with-schemas"
+import { logbookMonthOf, logbookSliceId } from "./logbook"
 
 // Doubles as the localStorage key.
 export const STORE_ID = "focuslist"
@@ -91,6 +92,11 @@ export const TABLES_SCHEMA = {
     // optional so the schema fills it in for todos written before it existed.
     notes: { type: "string", default: "" },
     isCompleted: { type: "boolean", default: false },
+    // When the task was checked off, in milliseconds; gone again when it is
+    // unchecked. It is what the Logbook groups and orders by. A task
+    // completed before this cell existed has none, and the Logbook falls
+    // back to when it was logged.
+    completedAt: { type: "number" },
     // Estimate key from ui/task-estimates.ts. Undefaulted like a project's
     // icon: a task nobody has estimated has no cell at all, and
     // taskEstimate() resolves the absence.
@@ -125,10 +131,10 @@ export const createAppStore = () =>
 //   screen, the keyboard, the drag and the CLI all read this index.
 // - completedByList: the tasks of a list that are checked off but not yet
 //   logged, which is what "Log Completed" would log.
-// - loggedByList: the logged tasks of a list, newest first, for its Logbook.
-//   A task is in the Logbook of the list it was logged from and of the
-//   project it belongs to, so a book finished from Today still shows under
-//   Books.
+// - loggedByListAndMonth: the logged tasks of a list completed in one
+//   month, newest first, for its Logbook (slice names in ./logbook.ts). A
+//   task is in the Logbook of the list it was logged from and of the project
+//   it belongs to, so a book finished from Today still shows under Books.
 // - listsByKind: the lists of a kind, by fractional position.
 export const createAppIndexes = (store: Store<Schemas>) =>
   createIndexes(store)
@@ -149,21 +155,25 @@ export const createAppIndexes = (store: Store<Schemas>) =>
       "position",
     )
     .setIndexDefinition(
-      "loggedByList",
+      "loggedByListAndMonth",
       "todos",
-      (getCell) =>
-        getCell("loggedAt") === undefined
-          ? []
-          : [
-              ...new Set(
-                [getCell("listId"), getCell("projectId")].filter(
-                  (listId) => listId !== undefined,
-                ),
-              ),
-            ],
-      "loggedAt",
+      (getCell) => {
+        const loggedAt = getCell("loggedAt")
+        if (loggedAt === undefined) {
+          return []
+        }
+        const month = logbookMonthOf(getCell("completedAt") ?? loggedAt)
+        const listIds = new Set(
+          [getCell("listId"), getCell("projectId")].filter(
+            (listId) => listId !== undefined,
+          ),
+        )
+        return [...listIds].map((listId) => logbookSliceId(listId, month))
+      },
+      (getCell) => getCell("completedAt") ?? getCell("loggedAt") ?? 0,
       undefined,
-      (loggedAt1, loggedAt2) => Number(loggedAt2) - Number(loggedAt1),
+      (completedAt1, completedAt2) =>
+        Number(completedAt2) - Number(completedAt1),
     )
     .setIndexDefinition("listsByKind", "lists", "kind", "position")
 

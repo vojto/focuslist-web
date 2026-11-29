@@ -9,7 +9,7 @@ import {
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView, uiState } from "../ui-store"
+import { closeView, openView, showRightPaneEmpty, uiState } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
@@ -53,6 +53,18 @@ export function closePane(db: Db, paneId: PaneId) {
     commitEditor(db)
   }
   closeView(paneId)
+}
+
+// The toggle button and Cmd-Period: hide the right column when there is one
+// (the pane, or the task editor borrowing its place), show the pane empty
+// when there is not.
+export function toggleRightPane(db: Db) {
+  const { isRightPaneOpen, openTodoId } = uiState()
+  if (isRightPaneOpen || openTodoId !== undefined) {
+    closePane(db, RIGHT_PANE_ID)
+  } else {
+    showRightPaneEmpty()
+  }
 }
 
 // What a right pane option does, from its shortcut or its row in the empty
