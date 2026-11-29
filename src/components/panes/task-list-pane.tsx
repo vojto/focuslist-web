@@ -14,7 +14,7 @@ import {
 } from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
-import WindowDragStrip from "../../ui/window-drag-strip"
+import TopBar from "../../ui/top-bar"
 import TaskList from "../task-list/task-list"
 import SfIcon from "../../ui/sf-icon"
 import BottomBar from "../../ui/bottom-bar"
@@ -64,7 +64,7 @@ export default function TaskListPane({
         setActivePane(paneId)
       }}
     >
-      <WindowDragStrip />
+      <TopBar />
       <ContextMenu
         trigger={
           <div className="flex min-h-0 flex-1 flex-col">

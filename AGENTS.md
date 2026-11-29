@@ -58,9 +58,11 @@ code structure, helper extraction, naming, change scope, and verification.
   - What the app and the CLI both need to set up a store lives in
     `store/schema.ts` (`createAppStore`, `createAppIndexes`,
     `restoreTodayList`).
-- The Mac window has no title bar (`titleBarStyle: Overlay`). Every panel
-  starts with `ui/window-drag-strip.tsx`, which clears the traffic lights and
-  drags the window. A new top-level panel needs one too.
+- The Mac window has no title bar (`titleBarStyle: Overlay`), so every
+  panel starts with something that drags the window: the sidebar with
+  `ui/window-drag-strip.tsx`, which also clears the traffic lights, and each
+  pane with its top toolbar, `ui/top-bar.tsx` (the twin of
+  `ui/bottom-bar.tsx`, empty for now). A new top-level panel needs one too.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.
