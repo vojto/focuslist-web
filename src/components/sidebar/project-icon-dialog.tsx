@@ -1,12 +1,12 @@
 import { Dialog } from "@base-ui/react/dialog"
 import { Toggle } from "@base-ui/react/toggle"
 import { ToggleGroup } from "@base-ui/react/toggle-group"
-import { X } from "lucide-react"
 import { useIconPickerProjectId } from "../../hooks/use-icon-picker"
 import { useCell, useDb } from "../../store/hooks"
 import { setProjectIcon } from "../../store/operations/lists"
 import { openIconPicker } from "../../store/ui-store"
 import { PROJECT_ICONS, projectIconName } from "../../ui/project-icons"
+import SfIcon from "../../ui/sf-icon"
 
 // One picker for the whole app, mounted by the project list and pointed at a
 // project by the store — which is also what says it is open. Picking an icon
@@ -51,7 +51,7 @@ export default function ProjectIconDialog() {
               aria-label="Close"
               className="-mr-1 rounded-md p-1 text-neutral-400 outline-none transition-colors hover:bg-neutral-100 hover:text-neutral-600 focus-visible:bg-neutral-100 focus-visible:text-neutral-600"
             >
-              <X aria-hidden="true" className="size-4" />
+              <SfIcon className="size-3.5" name="xmark" />
             </Dialog.Close>
           </div>
 
@@ -63,14 +63,14 @@ export default function ProjectIconDialog() {
             onValueChange={handlePick}
             value={[projectIconName(iconName)]}
           >
-            {Object.entries(PROJECT_ICONS).map(([name, { Icon, label }]) => (
+            {Object.entries(PROJECT_ICONS).map(([name, { label, symbol }]) => (
               <Toggle
                 aria-label={label}
                 className="flex size-10 items-center justify-center rounded-lg text-neutral-600 outline-none transition-colors hover:bg-neutral-100 focus-visible:bg-neutral-100 data-[pressed]:bg-neutral-900 data-[pressed]:text-white"
                 key={name}
                 value={name}
               >
-                <Icon aria-hidden="true" className="size-5" />
+                <SfIcon className="size-5" name={symbol} />
               </Toggle>
             ))}
           </ToggleGroup>

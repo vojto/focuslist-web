@@ -4,6 +4,7 @@ import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
 import ProjectList from "./project-list"
+import SfIcon from "../../ui/sf-icon"
 
 export default function Sidebar() {
   const db = useDb()
@@ -32,7 +33,7 @@ export default function Sidebar() {
 
       <footer className="h-12 shrink-0 border-t border-neutral-200 bg-neutral-100 p-2">
         <ToolbarButton onClick={handleNewProject}>
-          <span aria-hidden="true">＋</span>
+          <SfIcon className="size-3" name="plus" />
           New project
         </ToolbarButton>
       </footer>

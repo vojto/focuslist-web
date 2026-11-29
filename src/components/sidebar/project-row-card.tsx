@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { projectIcon } from "../../ui/project-icons"
+import SfIcon from "../../ui/sf-icon"
 
 // The row's visual card, the sidebar counterpart of TaskRowCard. Children
 // replace the label (the edit input slots in there) so the row keeps
@@ -26,7 +27,7 @@ export default function ProjectRowCard({
     <span
       className={`flex w-full touch-none items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-[50ms] ${stateClass}`}
     >
-      <icon.Icon aria-hidden="true" className="size-4 shrink-0 opacity-60" />
+      <SfIcon className="size-4 shrink-0 opacity-60" name={icon.symbol} />
 
       {children ?? (
         <span

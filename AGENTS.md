@@ -119,6 +119,12 @@ docs or memory.
     `static-components` flags it. Render it off the entry: `<icon.Icon />`.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
+- **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
+  `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
+  symbols are SVG files in `src/icons/`, named exactly as Apple names them.
+  Need one that isn't there? Export it with `npm run icon -- trash`
+  (`scripts/export-sf-symbols.sh`, needs the `sfsym` CLI) and commit the
+  file. No icon libraries, no inline `<svg>`, no glyph characters like ★.
 - **Components** are grouped by feature under `src/components/`
   (`sidebar/`, `panes/`, `task-list/`). Default exports, kebab-case
   filenames. Generic presentational primitives live in `src/ui/`.

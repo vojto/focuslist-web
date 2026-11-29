@@ -1,4 +1,3 @@
-import { Check, X } from "lucide-react"
 import type { KeyboardEvent } from "react"
 import { useCell, useDb } from "../../store/hooks"
 import { commitEditor, discardEditor } from "../../store/operations/editor"
@@ -7,6 +6,7 @@ import type { TodoId } from "../../store/schema"
 import { TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
+import SfIcon from "../../ui/sf-icon"
 
 // One task, opened in place of the Today pane: its title, its notes, and the
 // two ways out — keep what was typed, or throw it away.
@@ -76,7 +76,7 @@ export default function TaskEditorPane({ todoId }: { todoId: TodoId }) {
             discardEditor(db)
           }}
         >
-          <X aria-hidden="true" className="size-4" />
+          <SfIcon className="size-3.5" name="xmark" />
           Cancel
         </ToolbarButton>
       </footer>
@@ -92,7 +92,7 @@ function DoneButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       type="button"
     >
-      <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+      <SfIcon className="size-4" name="checkmark" />
     </button>
   )
 }

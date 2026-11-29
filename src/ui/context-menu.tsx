@@ -1,6 +1,6 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu"
-import { Check, ChevronRight } from "lucide-react"
 import type { ReactElement, ReactNode } from "react"
+import SfIcon from "./sf-icon"
 
 // Styled wrapper over Base UI's context menu; each entity composes its own
 // items. The popup appears instantly (no data-starting-style rule) but fades
@@ -76,10 +76,7 @@ export function ContextMenuSubmenu({
         className={`${ITEM_CLASS} flex items-center justify-between gap-6 text-neutral-700 data-[highlighted]:bg-neutral-100 data-[popup-open]:bg-neutral-100`}
       >
         {label}
-        <ChevronRight
-          aria-hidden="true"
-          className="size-3.5 text-neutral-400"
-        />
+        <SfIcon className="size-3 text-neutral-400" name="chevron.right" />
       </BaseContextMenu.SubmenuTrigger>
       <BaseContextMenu.Portal>
         <BaseContextMenu.Positioner
@@ -138,7 +135,7 @@ export function ContextMenuRadioItem({
     >
       <span className="w-3.5 shrink-0">
         <BaseContextMenu.RadioItemIndicator>
-          <Check aria-hidden="true" className="size-3.5" />
+          <SfIcon className="size-3" name="checkmark" />
         </BaseContextMenu.RadioItemIndicator>
       </span>
       {children}

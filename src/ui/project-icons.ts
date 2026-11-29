@@ -1,34 +1,7 @@
-import {
-  BookOpen,
-  Briefcase,
-  Camera,
-  Car,
-  Code,
-  Dog,
-  Dumbbell,
-  Folder,
-  GraduationCap,
-  Heart,
-  House,
-  Leaf,
-  Lightbulb,
-  Music,
-  Palette,
-  PenTool,
-  Plane,
-  Rocket,
-  ShoppingCart,
-  Star,
-  Target,
-  Users,
-  Utensils,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react"
-
 interface ProjectIconOption {
-  Icon: LucideIcon
   label: string
+  // The SF Symbol to draw, by Apple's name: <SfIcon name={icon.symbol} />.
+  symbol: string
 }
 
 // The icons a project can wear, in the order the picker shows them (loosely
@@ -39,33 +12,33 @@ interface ProjectIconOption {
 // project already wearing it; add and retire icons instead. The labels are the
 // only name a screen reader gets for a tile.
 const ICONS = {
-  folder: { Icon: Folder, label: "Folder" },
-  briefcase: { Icon: Briefcase, label: "Briefcase" },
-  target: { Icon: Target, label: "Target" },
-  rocket: { Icon: Rocket, label: "Rocket" },
-  lightbulb: { Icon: Lightbulb, label: "Lightbulb" },
-  star: { Icon: Star, label: "Star" },
+  folder: { label: "Folder", symbol: "folder" },
+  briefcase: { label: "Briefcase", symbol: "briefcase" },
+  target: { label: "Target", symbol: "target" },
+  flag: { label: "Flag", symbol: "flag" },
+  lightbulb: { label: "Lightbulb", symbol: "lightbulb" },
+  star: { label: "Star", symbol: "star" },
 
-  book: { Icon: BookOpen, label: "Book" },
-  graduation: { Icon: GraduationCap, label: "Graduation cap" },
-  code: { Icon: Code, label: "Code" },
-  palette: { Icon: Palette, label: "Palette" },
-  pen: { Icon: PenTool, label: "Pen" },
-  camera: { Icon: Camera, label: "Camera" },
+  book: { label: "Book", symbol: "book" },
+  graduation: { label: "Graduation cap", symbol: "graduationcap" },
+  code: { label: "Code", symbol: "chevron.left.forwardslash.chevron.right" },
+  palette: { label: "Palette", symbol: "paintpalette" },
+  pen: { label: "Pen", symbol: "pencil" },
+  camera: { label: "Camera", symbol: "camera" },
 
-  music: { Icon: Music, label: "Music" },
-  house: { Icon: House, label: "House" },
-  cart: { Icon: ShoppingCart, label: "Shopping cart" },
-  utensils: { Icon: Utensils, label: "Utensils" },
-  wallet: { Icon: Wallet, label: "Wallet" },
-  plane: { Icon: Plane, label: "Plane" },
+  music: { label: "Music", symbol: "music.note" },
+  house: { label: "House", symbol: "house" },
+  cart: { label: "Shopping cart", symbol: "cart" },
+  utensils: { label: "Utensils", symbol: "fork.knife" },
+  wallet: { label: "Wallet", symbol: "wallet.bifold" },
+  plane: { label: "Plane", symbol: "airplane" },
 
-  car: { Icon: Car, label: "Car" },
-  dumbbell: { Icon: Dumbbell, label: "Dumbbell" },
-  heart: { Icon: Heart, label: "Heart" },
-  leaf: { Icon: Leaf, label: "Leaf" },
-  dog: { Icon: Dog, label: "Dog" },
-  users: { Icon: Users, label: "People" },
+  car: { label: "Car", symbol: "car" },
+  dumbbell: { label: "Dumbbell", symbol: "dumbbell" },
+  heart: { label: "Heart", symbol: "heart" },
+  leaf: { label: "Leaf", symbol: "leaf" },
+  dog: { label: "Dog", symbol: "dog" },
+  users: { label: "People", symbol: "person.2" },
 } satisfies Record<string, ProjectIconOption>
 
 // The same table for reading, keyed by anything: an `icon` cell holds whatever
@@ -87,8 +60,6 @@ export function projectIconName(iconName: string = DEFAULT_PROJECT_ICON) {
   return iconName in PROJECT_ICONS ? iconName : DEFAULT_PROJECT_ICON
 }
 
-// Render `option.Icon` straight from the entry rather than hoisting it into a
-// local of its own — that is what the static-components lint rule stops.
 export function projectIcon(iconName?: string): ProjectIconOption {
   return PROJECT_ICONS[projectIconName(iconName)] ?? ICONS[DEFAULT_PROJECT_ICON]
 }

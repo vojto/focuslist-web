@@ -1,5 +1,6 @@
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
+import SfIcon from "../../ui/sf-icon"
 
 // Stands in for the project pane while no project is selected. It keeps the
 // footer so the column's height and border line up with the pane beside it.
@@ -12,7 +13,7 @@ export default function NoProjectPane() {
       </div>
       <footer className="h-12 shrink-0 border-t border-neutral-200 bg-white p-2">
         <ToolbarButton disabled>
-          <span aria-hidden="true">＋</span>
+          <SfIcon className="size-3" name="plus" />
           New task
         </ToolbarButton>
       </footer>

@@ -1,4 +1,3 @@
-import { StickyNote } from "lucide-react"
 import type { ReactNode } from "react"
 import { useCell } from "../../store/hooks"
 import type { ListId, TodoId } from "../../store/schema"
@@ -6,6 +5,7 @@ import { displayName, TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
 import { projectIcon } from "../../ui/project-icons"
 import { taskEstimate } from "../../ui/task-estimates"
 import { useTodoCompletion } from "./use-todo-completion"
+import SfIcon from "../../ui/sf-icon"
 
 // The row's visual card, the task-list counterpart of ProjectRowCard. It
 // reads by id, so every rendering stays in sync. Children replace the title
@@ -64,10 +64,10 @@ export default function TaskRowCard({
           {/* Rides inside the title, so the inline rename — which replaces
               this whole span — takes it off screen for as long as it lasts. */}
           {hasNotes && (
-            <StickyNote
-              aria-label="Has notes"
-              className="ml-1.5 inline size-3 align-middle text-neutral-400"
-              role="img"
+            <SfIcon
+              className="ml-1.5 size-3 align-middle text-neutral-400"
+              label="Has notes"
+              name="note.text"
             />
           )}
         </span>
@@ -178,5 +178,5 @@ function TaskEstimateBadge({
 function TaskProjectIcon({ projectId }: { projectId: ListId }) {
   const icon = projectIcon(useCell("lists", projectId, "icon"))
 
-  return <icon.Icon aria-hidden="true" className="size-3.5" />
+  return <SfIcon className="size-3.5" name={icon.symbol} />
 }

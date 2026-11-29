@@ -11,6 +11,7 @@ import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import WindowDragStrip from "../../ui/window-drag-strip"
 import TaskList from "../task-list/task-list"
+import SfIcon from "../../ui/sf-icon"
 
 export default function TaskListPane({
   listId,
@@ -60,9 +61,10 @@ export default function TaskListPane({
                 // text lines up with the checkboxes below it.
                 <header className="mb-8 flex items-center gap-2 px-3">
                   {isToday && (
-                    <span aria-hidden="true" className="text-xl text-amber-500">
-                      ★
-                    </span>
+                    <SfIcon
+                      className="size-5 text-amber-500"
+                      name="star.fill"
+                    />
                   )}
                   <h1
                     className={`text-2xl font-semibold tracking-tight ${
@@ -88,7 +90,7 @@ export default function TaskListPane({
       {/* No own background so the pane's edit-mode tint covers it too. */}
       <footer className="h-12 shrink-0 border-t border-neutral-200 p-2">
         <ToolbarButton onClick={handleNewTask}>
-          <span aria-hidden="true">＋</span>
+          <SfIcon className="size-3" name="plus" />
           New task
         </ToolbarButton>
       </footer>
