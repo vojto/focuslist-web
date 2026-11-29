@@ -1,7 +1,9 @@
+import { isTauri } from "@tauri-apps/api/core"
 import { useState, type ReactNode } from "react"
 import { createCheckpoints } from "tinybase/checkpoints/with-schemas"
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import { createLocalPersister } from "tinybase/persisters/persister-browser/with-schemas"
+import { createDataFilePersister } from "./file-persister"
 import {
   Provider,
   useCreateCheckpoints,
@@ -20,7 +22,8 @@ import {
 // Creates the store, its indexes, and persistence, and provides them to the
 // app. Children render only once persisted data has loaded — loading must
 // finish before auto-save starts so in-memory defaults never overwrite
-// persisted data.
+// persisted data. The Mac app keeps the document in a file on disk; in a
+// plain browser (npm run dev) it stays in localStorage.
 export default function StoreProvider({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false)
   const store = useCreateStore(createAppStore)
@@ -33,10 +36,15 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
 
   useCreatePersister(
     store,
-    (persistedStore) => createLocalPersister(persistedStore, STORE_ID),
+    (persistedStore) =>
+      isTauri()
+        ? createDataFilePersister(persistedStore)
+        : createLocalPersister(persistedStore, STORE_ID),
     [],
     async (persister) => {
-      await persister.load(INITIAL_CONTENT)
+      // Auto-load keeps listening after the first load, so a change another
+      // program makes to the file shows up here.
+      await persister.startAutoLoad(INITIAL_CONTENT)
       // The Today list is a structural invariant, not just first-run seed
       // data — restore it even if persisted data was damaged or predates it.
       if (!persister.getStore().hasRow("lists", TODAY_LIST_ID)) {

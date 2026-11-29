@@ -35,7 +35,15 @@ code structure, helper extraction, naming, change scope, and verification.
   did not touch, stage your own paths explicitly instead of `git add -A`.
 - The app ships as a Tauri v2 Mac app (`src-tauri/`). `npm run deploy`
   builds it, replaces `/Applications/FocusList.app` and opens it. The Rust
-  side is an empty shell; data stays in the webview's localStorage.
+  side is a shell that only registers the file plugin.
+- In the Mac app the document is a JSON file:
+  `~/Library/Application Support/net.rinik.focuslist/data.json`, written by
+  `store/file-persister.ts` (a TinyBase custom persister over
+  `@tauri-apps/plugin-fs`). It is the same format TinyBase's Node
+  `persister-file` writes, so outside tools can share the file. The app
+  watches it and loads changes made elsewhere. In a plain browser
+  (`npm run dev`) the document stays in localStorage. UI state (pane
+  widths, open views) is still localStorage in both.
 - The Mac window has no title bar (`titleBarStyle: Overlay`). Every panel
   starts with `ui/window-drag-strip.tsx`, which clears the traffic lights and
   drags the window. A new top-level panel needs one too.
