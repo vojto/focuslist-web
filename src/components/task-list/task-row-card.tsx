@@ -41,7 +41,7 @@ export default function TaskRowCard({
   const cardClass = isEditing
     ? "bg-white shadow-md transition-[background-color,box-shadow] duration-300"
     : isSelected
-      ? "bg-indigo-50"
+      ? "bg-blue-100"
       : ""
 
   const titleClass = isCompleted

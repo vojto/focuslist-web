@@ -1,25 +1,13 @@
-import {
-  LOGBOOK_VIEW,
-  NEXT_VIEW,
-  WEEK_VIEW,
-  type PaneView,
-} from "../store/schema"
+import { LOGBOOK_VIEW, WEEK_VIEW, type PaneView } from "../store/schema"
 
 /*
- * The fixed things a pane can show, above the projects: the one table behind
- * the sidebar's top rows (sidebar/sidebar.tsx) and the keyboard
- * commands that open each one in the active pane (keyboard/commands.ts,
- * "view.<id>"). A new view (snoozed tasks) is a new row here, a command for
- * it there, and a key in keyboard/keymap.ts. The projects follow these in
- * the sidebar, each on its own Cmd-number.
+ * The fixed views the keyboard opens in the active pane
+ * (keyboard/commands.ts, "view.<id>"). A new view (snoozed tasks) is a new
+ * row here, a command for it there, and a key in keyboard/keymap.ts. The
+ * sidebar does not list these: its Dashboard opens Next and This Week
+ * together, and a project opens with its Logbook.
  */
 export const VIEW_OPTIONS = [
-  {
-    id: "next",
-    label: "Next",
-    symbol: "star.fill",
-    view: NEXT_VIEW,
-  },
   {
     id: "week",
     label: "This Week",

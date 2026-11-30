@@ -168,14 +168,15 @@ docs or memory.
     through `operations/panes.ts`, not the store writers: the task editor
     sits over the right pane, so changing that pane commits the editor
     first.
-  - The sidebar (`sidebar/sidebar.tsx`) lists the rows of
-    `ui/view-options.ts` (Next, This Week, Logbook), then the projects
-    (`sidebar/project-list.tsx`), each with its shortcut. A click opens the
-    row in the **left pane only**; the row for what the left pane shows is
-    highlighted. "Open in Right Pane" in a row's right-click menu is the
-    way to fill the right pane (or click it and use a shortcut). Projects
-    are created, renamed (double-click), reordered (drag), re-iconed and
-    deleted there.
+  - The sidebar (`sidebar/sidebar.tsx`) lists the **Dashboard**, then the
+    projects (`sidebar/project-list.tsx`). Each row fills both panes
+    (`openDashboard` / `openProject` in `operations/panes.ts`): the
+    Dashboard puts Next on the left and This Week on the right; a project
+    goes on the left with its own Logbook on the right. The row for what
+    the left pane shows is highlighted. A row's shortcut shows only while
+    the pointer is over it. "Open in Right Pane" in a project's right-click
+    menu puts just that list on the right. Projects are created, renamed
+    (double-click), reordered (drag), re-iconed and deleted there.
   - A pane with nothing in it is a plain grey area (`panes/idle-pane.tsx`),
     no menu. Both panes start empty. Clicking one makes it active.
   - Each pane's top toolbar (`panes/pane-top-bar.tsx`) has a close button
@@ -209,15 +210,17 @@ docs or memory.
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
-  - Shortcuts open a view in the active pane (`openInActivePane`): Cmd-0
-    Next, Cmd-T This Week, Cmd-Shift-L the Logbook (`view.<id>`
-    commands), Cmd-1 to Cmd-9 the projects in order (`openListByNumber`).
+  - Cmd-0 opens the Dashboard and Cmd-1 to Cmd-9 the projects in order
+    (`openProjectByNumber`), exactly as their sidebar rows do. Cmd-T This
+    Week and Cmd-Shift-L the Logbook open in the active pane
+    (`openInActivePane`, the `view.<id>` commands of `ui/view-options.ts`).
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
     typing it out, so the label cannot drift from the binding.
   - The smoke scripts still expect an old layout (Today always on the
     right). Their setup needs to open a project and Next in the two panes
-    (sidebar click, then "Open in Right Pane") first; what they assert is
+    (the Dashboard row, then "Open in Right Pane" on a project) first;
+    what they assert is
     unchanged.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The

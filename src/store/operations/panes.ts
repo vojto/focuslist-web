@@ -2,7 +2,11 @@ import type { Db } from "../hooks"
 import {
   LEFT_PANE_ID,
   listView,
+  LOGBOOK_VIEW,
+  NEXT_VIEW,
   RIGHT_PANE_ID,
+  WEEK_VIEW,
+  type ListId,
   type PaneId,
   type PaneView,
 } from "../schema"
@@ -55,12 +59,28 @@ export function openInActivePane(db: Db, view: PaneView) {
   openInPane(db, activePaneId(), view)
 }
 
-// The lists by number, as the keyboard opens them: 1 to 9 are the projects
-// in order. A number with no project does nothing.
-export function openListByNumber(db: Db, number: number) {
+// The sidebar's two kinds of row fill both panes at once. The right pane
+// goes first so the left one, opened last, ends up the active pane.
+
+// The Dashboard: Next on the left, This Week on the right.
+export function openDashboard(db: Db) {
+  openInPane(db, RIGHT_PANE_ID, WEEK_VIEW)
+  openInPane(db, LEFT_PANE_ID, NEXT_VIEW)
+}
+
+// A project on the left and, on the right, the Logbook, which shows the
+// list in the other pane: this project's own.
+export function openProject(db: Db, listId: ListId) {
+  openInPane(db, RIGHT_PANE_ID, LOGBOOK_VIEW)
+  openInPane(db, LEFT_PANE_ID, listView(listId))
+}
+
+// The projects by number, as the keyboard opens them: 1 to 9 in order, the
+// same as clicking the row. A number with no project does nothing.
+export function openProjectByNumber(db: Db, number: number) {
   const listId = db.indexes.getSliceRowIds("listsByKind", "project")[number - 1]
   if (listId !== undefined) {
-    openInActivePane(db, listView(listId))
+    openProject(db, listId)
   }
 }
 

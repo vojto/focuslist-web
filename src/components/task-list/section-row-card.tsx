@@ -38,7 +38,7 @@ export default function SectionRowCard({
   return (
     <div
       className={`flex cursor-default select-none items-center rounded-lg px-3 py-1.5 text-sm font-semibold ${
-        isSelected ? "bg-indigo-50" : ""
+        isSelected ? "bg-blue-100" : ""
       }`}
     >
       {children ?? <span className={`flex-1 ${labelClass}`}>{text}</span>}

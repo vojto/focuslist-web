@@ -4,8 +4,9 @@ import {
   activePaneId,
   goBack,
   goForward,
+  openDashboard,
   openInActivePane,
-  openListByNumber,
+  openProjectByNumber,
 } from "../store/operations/panes"
 import {
   activePane,
@@ -42,13 +43,14 @@ export interface Command {
   run: (context: CommandContext) => void
 }
 
-// Opening a project by its number, 1 to 9 in order. Nine commands rather
-// than one with an argument, so each can be bound to a key like any other.
+// Opening a project by its number, 1 to 9 in order, as its sidebar row
+// does. Nine commands rather than one with an argument, so each can be bound
+// to a key like any other.
 function openListCommand(number: number): Command {
   return {
     title: `Open project ${String(number)}`,
     run: ({ db }) => {
-      openListByNumber(db, number)
+      openProjectByNumber(db, number)
     },
   }
 }
@@ -90,7 +92,12 @@ export const COMMANDS = {
       goForward(db, activePaneId())
     },
   },
-  "view.next": viewCommand("next"),
+  "dashboard.open": {
+    title: "Open Dashboard",
+    run: ({ db }) => {
+      openDashboard(db)
+    },
+  },
   "view.week": viewCommand("week"),
   "view.logbook": viewCommand("logbook"),
   "task.create": {

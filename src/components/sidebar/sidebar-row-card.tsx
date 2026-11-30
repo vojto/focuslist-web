@@ -2,9 +2,9 @@ import type { ReactNode } from "react"
 import SfIcon from "../../ui/sf-icon"
 
 /*
- * One sidebar row: an icon, a name and the keyboard shortcut that opens the
- * same thing. Next, This Week, the Logbook and every project are drawn with
- * it. Children replace the label (a project's rename input slots in there)
+ * One sidebar row: an icon, a name and, while the pointer is over the row,
+ * the keyboard shortcut that opens the same thing. The Dashboard and every
+ * project are drawn with it. Children replace the label (a project's rename input slots in there)
  * so the row keeps identical dimensions in both modes.
  */
 export default function SidebarRowCard({
@@ -30,7 +30,7 @@ export default function SidebarRowCard({
 
   return (
     <span
-      className={`flex w-full touch-none items-center gap-2 rounded-lg px-3 py-1 text-left text-sm font-medium transition-colors duration-[50ms] ${stateClass}`}
+      className={`group flex w-full touch-none items-center gap-2 rounded-lg px-3 py-1 text-left text-sm font-medium transition-colors duration-[50ms] ${stateClass}`}
     >
       <SfIcon className="size-4 shrink-0 opacity-60" name={symbol} />
 
@@ -42,7 +42,7 @@ export default function SidebarRowCard({
         </span>
       )}
       {shortcut !== undefined && (
-        <span className="ml-auto text-xs font-normal text-neutral-400">
+        <span className="ml-auto text-xs font-normal text-neutral-400 opacity-0 group-hover:opacity-100">
           {shortcut}
         </span>
       )}

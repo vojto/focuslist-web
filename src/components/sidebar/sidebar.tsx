@@ -2,28 +2,21 @@ import { usePaneViews } from "../../hooks/use-pane-view"
 import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb } from "../../store/hooks"
 import { createProject } from "../../store/operations/lists"
-import { openInPane } from "../../store/operations/panes"
-import {
-  isSameView,
-  LEFT_PANE_ID,
-  listView,
-  viewListId,
-} from "../../store/schema"
+import { openDashboard, openProject } from "../../store/operations/panes"
+import { isSameView, NEXT_VIEW, viewListId } from "../../store/schema"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import SfIcon from "../../ui/sf-icon"
 import ToolbarButton from "../../ui/toolbar-button"
-import { VIEW_OPTIONS } from "../../ui/view-options"
-import OpenInRightPaneItem from "./open-in-right-pane-item"
 import ProjectList from "./project-list"
 import SidebarRowCard from "./sidebar-row-card"
 
 /*
- * The column on the left: the fixed views of ui/view-options.ts, then the
- * projects, each with the shortcut that opens it. A click opens the row in
- * the left pane, and the row for what that pane shows reads as selected.
- * The right pane is filled from a row's right-click menu or the keyboard.
- * Projects are made, renamed, reordered and deleted here.
+ * The column on the left: the Dashboard, then the projects. Each row fills
+ * both panes: the Dashboard puts Next on the left and This Week on the
+ * right, a project goes on the left with its Logbook on the right. The row
+ * for what the left pane shows reads as selected, and hovering a row shows
+ * its shortcut. Projects are made, renamed, reordered and deleted here.
  */
 export default function Sidebar() {
   const db = useDb()
@@ -43,38 +36,23 @@ export default function Sidebar() {
       <ContextMenu
         trigger={
           <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
-            <ul className="mb-4 space-y-0.5">
-              {VIEW_OPTIONS.map((option) => (
-                <li key={option.id}>
-                  <ContextMenu
-                    trigger={
-                      <button
-                        className="block w-full outline-none"
-                        onClick={() => {
-                          openInPane(db, LEFT_PANE_ID, option.view)
-                        }}
-                        onContextMenu={(event) => {
-                          event.stopPropagation()
-                        }}
-                        type="button"
-                      >
-                        <SidebarRowCard
-                          isSelected={isSameView(leftView, option.view)}
-                          label={option.label}
-                          shortcut={shortcutLabel(`view.${option.id}`)}
-                          symbol={option.symbol}
-                        />
-                      </button>
-                    }
-                  >
-                    <OpenInRightPaneItem view={option.view} />
-                  </ContextMenu>
-                </li>
-              ))}
-            </ul>
+            <button
+              className="mb-4 block w-full outline-none"
+              onClick={() => {
+                openDashboard(db)
+              }}
+              type="button"
+            >
+              <SidebarRowCard
+                isSelected={isSameView(leftView, NEXT_VIEW)}
+                label="Dashboard"
+                shortcut={shortcutLabel("dashboard.open")}
+                symbol="star.fill"
+              />
+            </button>
             <ProjectList
               onOpen={(listId) => {
-                openInPane(db, LEFT_PANE_ID, listView(listId))
+                openProject(db, listId)
               }}
               selectedListId={viewListId(leftView)}
             />
