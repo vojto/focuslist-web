@@ -23,9 +23,9 @@ export type PaneId = string
 // What a pane is looking at. A pane does not hold "a list id" — it holds a
 // view, and a list is just one kind of view. Next is a list like any other,
 // so it needs no kind of its own. The Logbook is the second kind: the logged
-// tasks of the list in the left pane. It names no list of its own: it is
-// always the one for the list on screen. This Week is the third: the days of
-// the current week, opened in the right pane. The kinds still to come (snoozed tasks) are
+// tasks of the list in the other pane. It names no list of its own: it is
+// always the one for the list beside it. This Week is the third: the days of
+// the current week. Either pane can show any of them. The kinds still to come (snoozed tasks) are
 // new members of this union; adding one makes the compiler point at every
 // place that has to decide what it means.
 export interface ListView {

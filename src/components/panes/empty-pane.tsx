@@ -1,8 +1,11 @@
 import { usePaneViews } from "../../hooks/use-pane-view"
 import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb } from "../../store/hooks"
-import { toggleInRightPane } from "../../store/operations/panes"
-import { isSameView, RIGHT_PANE_ID } from "../../store/schema"
+import {
+  isOfferedBeside,
+  toggleInRightPane,
+} from "../../store/operations/panes"
+import { RIGHT_PANE_ID } from "../../store/schema"
 import BottomBar from "../../ui/bottom-bar"
 import { RIGHT_PANE_OPTIONS } from "../../ui/right-pane-options"
 import SfIcon from "../../ui/sf-icon"
@@ -17,10 +20,8 @@ import PaneTopBar from "./pane-top-bar"
 export default function EmptyPane() {
   const db = useDb()
   const leftView = usePaneViews().left
-  // A view is on screen once, so the one the left pane is showing is not
-  // on offer.
-  const options = RIGHT_PANE_OPTIONS.filter(
-    (option) => !isSameView(leftView, option.view),
+  const options = RIGHT_PANE_OPTIONS.filter((option) =>
+    isOfferedBeside(option.view, leftView),
   )
 
   return (

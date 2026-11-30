@@ -18,8 +18,9 @@ import {
 import PaneSeparator from "../ui/pane-separator"
 import { usePaneWidths } from "./use-pane-widths"
 
-// The split view: a sidebar and two panes. The left pane is the primary one,
-// where a list picked in the sidebar opens, and it always shows something.
+// The split view: a sidebar and two panes. Either pane can show any view.
+// The left pane is the primary one, where a row picked in the sidebar opens,
+// and it always shows something.
 // The right pane is the secondary one and is off by default. Its column is
 // there while the pane is switched on (the toggle button, or opening a view
 // in it) or while the task editor is up, which sits over it whatever it was
@@ -35,7 +36,10 @@ export default function MainScreen() {
   // The panes showing a list right now, in left-to-right order — what the
   // keyboard arrows between and a drag can land on. The right pane is one of
   // them only while it is on, showing a list, and not covered by the editor.
-  const leftPane: Pane = { paneId: LEFT_PANE_ID, view: leftView }
+  const leftPane: Pane | undefined =
+    leftView.kind === "list"
+      ? { paneId: LEFT_PANE_ID, view: leftView }
+      : undefined
   const rightPane: Pane | undefined =
     isRightOpen && rightView?.kind === "list" && openTodoId === undefined
       ? { paneId: RIGHT_PANE_ID, view: rightView }
@@ -66,7 +70,7 @@ export default function MainScreen() {
 
         <PaneSeparator label="Resize sidebar" onResize={resizeSidebar} />
 
-        <ViewPane paneId={leftPane.paneId} view={leftPane.view} />
+        <ViewPane paneId={LEFT_PANE_ID} view={leftView} />
 
         {isRightOpen && (
           <>

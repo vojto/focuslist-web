@@ -34,6 +34,10 @@ code structure, helper extraction, naming, change scope, and verification.
   unrelated edits pile up uncommitted. Do not wait for the user to look at
   the change first — a finished, clean-verifying task gets committed and
   pushed, and anything they want different afterwards is a follow-up commit.
+- Deploy after every change. Once a change is committed and pushed, run
+  `npm run deploy` so `/Applications/FocusList.app` always has the latest
+  work — don't wait to be asked. The user tests in that app, not only in
+  the dev server.
 - The user edits the tree while you work. When `git status` shows files you
   did not touch, stage your own paths explicitly instead of `git add -A`.
 - The app ships as a Tauri v2 Mac app (`src-tauri/`). `npm run deploy`
@@ -153,8 +157,7 @@ docs or memory.
   and a pane shows a _view_, never a bare list id. `PaneView` in
   `store/schema.ts` is a union tagged by `kind`: `"list"` (Next is just a
   list), `"logbook"` and `"week"` (This Week, the days of the current
-  week; its sidebar row shows it in the right pane, since the left pane
-  only shows lists). A new kind (snoozed tasks) is a new union member, a
+  week). **Either pane can show any view.** A new kind (snoozed tasks) is a new union member, a
   case in `panes/view-pane.tsx` — the one place that turns a view into a
   component — and a row in `ui/right-pane-options.ts`. `Pane` (what the
   keyboard and the drag work on) is narrower: only a pane showing a list.
@@ -163,10 +166,11 @@ docs or memory.
     `operations/panes.ts`, not the store writers: the task editor sits over
     the right pane, so changing that pane commits the editor first.
   - The left pane is the primary one: a sidebar click opens there, and its
-    list is the row that reads as selected. "Open in Secondary Pane" and
+    view is the row that reads as selected. Next and This Week are fixed
+    sidebar rows (`sidebar/view-row.tsx`) above the projects. "Open in Secondary Pane" and
     the pane's own "Close Pane" drive the right one. A view is on screen
     once — opening it where the other pane already has it swaps the two.
-  - The left pane always shows a list — there is no "nothing selected".
+  - The left pane always shows something — there is no "nothing selected".
     `usePaneViews` falls back to Next when the stored view is missing or
     its list is gone.
   - The right pane is off by default (`isRightPaneOpen`, persisted). The
@@ -181,8 +185,8 @@ docs or memory.
     The right _column_ is on screen while the pane is on or the task editor
     is up — ask `useIsRightColumnOpen`. Closing it ends the editor first
     (`closePane`).
-  - Switching the left pane to another list closes the right pane
-    (`openInPane`): what was beside the old list does not carry over.
+  - Switching the left pane to another view closes the right pane
+    (`openInPane`): what was beside the old view does not carry over.
   - The toggle button lives in whichever top toolbar touches the window's
     upper right corner: the left pane's while the right column is hidden,
     the right column's otherwise. `panes/pane-top-bar.tsx` decides that, so
@@ -193,7 +197,8 @@ docs or memory.
     "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
     `loggedAt` on every completed task of that list; a logged task shows
     only in the Logbook. The Logbook is per list: the pane shows the one
-    for the list in the left pane (the view names no list).
+    for the list in the other pane (the view names no list), so it is only
+    offered beside a list (`isOfferedBeside`).
     A task is in the Logbook of the list it was logged from and of its
     project, so a task finished from Next still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by

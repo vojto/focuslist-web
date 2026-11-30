@@ -8,19 +8,20 @@ import { openInPane } from "../../store/operations/panes"
 import {
   LEFT_PANE_ID,
   listView,
-  NEXT_LIST_ID,
+  NEXT_VIEW,
+  viewListId,
+  WEEK_VIEW,
   type ListId,
 } from "../../store/schema"
 import ProjectList from "./project-list"
-import NextRow from "./next-row"
-import WeekRow from "./week-row"
+import ViewRow from "./view-row"
 import SfIcon from "../../ui/sf-icon"
 import BottomBar from "../../ui/bottom-bar"
 
 export default function Sidebar() {
   const db = useDb()
-  // The row that reads as selected is the list in the primary pane.
-  const selectedListId = usePaneViews().left.listId
+  // The row that reads as selected is the view in the primary pane.
+  const selectedListId = viewListId(usePaneViews().left)
 
   const handleSelect = (listId: ListId) => {
     openInPane(db, LEFT_PANE_ID, listView(listId))
@@ -40,11 +41,8 @@ export default function Sidebar() {
         trigger={
           <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
             <div className="mb-4">
-              <NextRow
-                isSelected={selectedListId === NEXT_LIST_ID}
-                onSelect={handleSelect}
-              />
-              <WeekRow />
+              <ViewRow label="Next" symbol="star.fill" view={NEXT_VIEW} />
+              <ViewRow label="This Week" symbol="calendar" view={WEEK_VIEW} />
             </div>
             <ProjectList
               onSelect={handleSelect}

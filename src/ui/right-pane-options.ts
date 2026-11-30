@@ -26,7 +26,7 @@ export const RIGHT_PANE_OPTIONS = [
     symbol: "calendar",
     view: WEEK_VIEW,
   },
-  // The Logbook of the list in the left pane.
+  // The Logbook of the list in the left pane, offered only beside a list.
   {
     id: "logbook",
     label: "Logbook",

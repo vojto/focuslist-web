@@ -1,4 +1,4 @@
-import { usePaneViews } from "../../hooks/use-pane-view"
+import { useLogbookListId } from "../../hooks/use-pane-view"
 import { useCell, useSliceIds, useSliceRowIds } from "../../store/hooks"
 import {
   logbookMonthLabel,
@@ -14,10 +14,10 @@ import TaskRowCard from "../task-list/task-row-card"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 
 /*
- * The Logbook: the logged tasks of the list in the left pane, grouped by the
- * month they were completed in, newest first. It names no list of its own;
- * picking another list closes the right pane (see operations/panes.ts), so
- * it is always opened for the list on screen. A task gets here through "Log
+ * The Logbook: the logged tasks of the list in the other pane, grouped by
+ * the month they were completed in, newest first. It names no list of its
+ * own; it is only offered beside a list (see operations/panes.ts), and
+ * picking another list for the left pane closes the right one. A task gets here through "Log
  * Completed" in a list's bottom bar. The rows are the same cards a list
  * draws, without selection or dragging; unchecking one puts the task back
  * where it was in its list (see toggleTodoCompletion).
@@ -30,7 +30,7 @@ export default function LogbookPane({
   onClose?: () => void
   paneId: PaneId
 }) {
-  const listId = usePaneViews().left.listId
+  const listId = useLogbookListId(paneId)
   const listName = displayName(
     useCell("lists", listId, "name"),
     PROJECT_PLACEHOLDER_NAME,
