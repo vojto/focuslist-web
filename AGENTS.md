@@ -205,7 +205,7 @@ docs or memory.
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
   - Shortcuts open a view in the active pane (`openInActivePane`): Cmd-0
-    Next, Cmd-Shift-W This Week, Cmd-Shift-L the Logbook (`view.<id>`
+    Next, Cmd-T This Week, Cmd-Shift-L the Logbook (`view.<id>`
     commands), Cmd-1 to Cmd-9 the projects in order (`openListByNumber`).
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than

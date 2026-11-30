@@ -27,7 +27,7 @@ export const KEYMAP: Record<string, CommandId> = {
   "Meta+9": "list.open9",
   "Meta+[": "pane.back",
   "Meta+]": "pane.forward",
-  "Meta+Shift+w": "view.week",
+  "Meta+t": "view.week",
   "Meta+Shift+l": "view.logbook",
   "Meta+z": "edit.undo",
   "Meta+Shift+z": "edit.redo",
