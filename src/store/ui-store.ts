@@ -3,7 +3,6 @@ import { persist } from "zustand/middleware"
 import {
   isSameView,
   LEFT_PANE_ID,
-  NEXT_VIEW,
   type ListId,
   type PaneId,
   type PaneView,
@@ -29,16 +28,13 @@ import {
 
 interface UiState {
   // Chrome (persisted).
-  sidebarWidth: number
-  projectWidth: number | undefined
-  // What each pane of the split view shows. Read them through usePaneViews,
-  // which is where "the left pane always shows something" is decided.
+  // The right pane's width; unset, the two panes split the window evenly.
+  rightPaneWidth: number | undefined
+  // What each pane of the split view shows, or nothing, in which case the
+  // pane offers what it could show. Read them through usePaneViews, which
+  // resolves a view that can no longer be drawn to nothing.
   leftView: PaneView | undefined
   rightView: PaneView | undefined
-  // Whether the right pane is switched on. It can be on with nothing to
-  // show. The right column is also on screen while the task editor is up,
-  // so read it through useIsRightColumnOpen.
-  isRightPaneOpen: boolean
   // Session (not persisted).
   // The pane last interacted with — clicked in, selected in, or opened into.
   // It is where a command with no row to work on applies (New task, New
@@ -64,12 +60,10 @@ interface UiState {
 }
 
 const INITIAL_UI_STATE: UiState = {
-  sidebarWidth: 224,
-  projectWidth: undefined,
-  // A fresh app opens on Next rather than on an empty column.
-  leftView: NEXT_VIEW,
+  rightPaneWidth: undefined,
+  // A fresh app opens on two empty panes, each offering what it can show.
+  leftView: undefined,
   rightView: undefined,
-  isRightPaneOpen: false,
   activePaneId: undefined,
   selectedTodoId: undefined,
   selectedTodoPaneId: undefined,
@@ -84,18 +78,10 @@ const INITIAL_UI_STATE: UiState = {
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
-    partialize: ({
-      sidebarWidth,
-      projectWidth,
+    partialize: ({ rightPaneWidth, leftView, rightView }) => ({
+      rightPaneWidth,
       leftView,
       rightView,
-      isRightPaneOpen,
-    }) => ({
-      sidebarWidth,
-      projectWidth,
-      leftView,
-      rightView,
-      isRightPaneOpen,
     }),
   }),
 )
@@ -177,8 +163,7 @@ export function closeTodo() {
   })
 }
 
-// Shows a view in a pane, which makes that pane the active one and, for the
-// right pane, switches it on. A view is on screen once: when the other pane
+// Shows a view in a pane, which makes that pane the active one. A view is on screen once: when the other pane
 // is already showing it, the two panes trade places rather than showing the
 // same rows twice, which the drag between panes could not tell apart.
 export function openView(paneId: PaneId, view: PaneView) {
@@ -189,29 +174,17 @@ export function openView(paneId: PaneId, view: PaneView) {
     const nextOther = isSameView(other, view) ? replaced : other
     return isLeft
       ? { activePaneId: paneId, leftView: view, rightView: nextOther }
-      : {
-          activePaneId: paneId,
-          isRightPaneOpen: true,
-          leftView: nextOther,
-          rightView: view,
-        }
+      : { activePaneId: paneId, leftView: nextOther, rightView: view }
   })
 }
 
-// Closing the right pane's view also switches the pane off: an emptied pane
-// is not worth the room. The toggle button hides the pane this way too.
+// Empties a pane, which then offers what it could show.
 export function closeView(paneId: PaneId) {
   useUiStore.setState(
     paneId === LEFT_PANE_ID
       ? { leftView: undefined }
-      : { isRightPaneOpen: false, rightView: undefined },
+      : { rightView: undefined },
   )
-}
-
-// Switches the right pane on with nothing in it, which is how it always
-// comes back: a pane switched off has had its view closed.
-export function showRightPaneEmpty() {
-  useUiStore.setState({ isRightPaneOpen: true, rightView: undefined })
 }
 
 export function editProject(projectId: ListId | undefined) {
@@ -224,10 +197,6 @@ export function openIconPicker(projectId: ListId | undefined) {
   useUiStore.setState({ iconPickerProjectId: projectId })
 }
 
-export function setSidebarWidth(width: number) {
-  useUiStore.setState({ sidebarWidth: width })
-}
-
-export function setProjectWidth(width: number) {
-  useUiStore.setState({ projectWidth: width })
+export function setRightPaneWidth(width: number) {
+  useUiStore.setState({ rightPaneWidth: width })
 }

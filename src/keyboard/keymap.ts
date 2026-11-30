@@ -15,7 +15,7 @@ export const KEYMAP: Record<string, CommandId> = {
   Backspace: "task.delete",
   Delete: "task.delete",
   Escape: "editor.discard",
-  "Meta+0": "list.open0",
+  "Meta+0": "view.next",
   "Meta+1": "list.open1",
   "Meta+2": "list.open2",
   "Meta+3": "list.open3",
@@ -25,10 +25,8 @@ export const KEYMAP: Record<string, CommandId> = {
   "Meta+7": "list.open7",
   "Meta+8": "list.open8",
   "Meta+9": "list.open9",
-  "Meta+.": "rightPane.toggle",
-  "Meta+Shift+t": "rightPane.next",
-  "Meta+Shift+w": "rightPane.week",
-  "Meta+Shift+l": "rightPane.logbook",
+  "Meta+Shift+w": "view.week",
+  "Meta+Shift+l": "view.logbook",
   "Meta+z": "edit.undo",
   "Meta+Shift+z": "edit.redo",
 }
@@ -72,7 +70,9 @@ const MODIFIER_GLYPHS = [
 // a menu row can show the key without repeating it. Reads the first binding
 // with a Command key, which is the one a menu would list; a command with
 // none has nothing to show.
-export function shortcutLabel(commandId: CommandId): string | undefined {
+// Takes any string so a caller can build the id ("list.open3"); one that
+// names no command simply has no shortcut.
+export function shortcutLabel(commandId: string): string | undefined {
   const keyString = Object.keys(KEYMAP).find(
     (candidate) =>
       KEYMAP[candidate] === commandId && candidate.startsWith("Meta"),

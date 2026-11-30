@@ -1,10 +1,6 @@
 import type { Db } from "../store/hooks"
 import { discardEditor } from "../store/operations/editor"
-import {
-  openListByNumber,
-  toggleInRightPane,
-  toggleRightPane,
-} from "../store/operations/panes"
+import { openInActivePane, openListByNumber } from "../store/operations/panes"
 import {
   activePane,
   moveSelection,
@@ -19,10 +15,7 @@ import {
 import { editTodo } from "../store/ui-store"
 import { redo, undo } from "../store/operations/undo"
 import type { Pane } from "../store/schema"
-import {
-  RIGHT_PANE_OPTIONS,
-  type RightPaneOption,
-} from "../ui/right-pane-options"
+import { VIEW_OPTIONS, type ViewOption } from "../ui/view-options"
 
 export interface CommandContext {
   db: Db
@@ -43,37 +36,33 @@ export interface Command {
   run: (context: CommandContext) => void
 }
 
-// Opening a list by its number: 0 is Next, 1 to 9 the projects in sidebar
-// order. Ten commands rather than one with an argument, so each can be bound
-// to a key like any other.
+// Opening a project by its number, 1 to 9 in order. Nine commands rather
+// than one with an argument, so each can be bound to a key like any other.
 function openListCommand(number: number): Command {
   return {
-    title: number === 0 ? "Open Next" : `Open project ${String(number)}`,
+    title: `Open project ${String(number)}`,
     run: ({ db }) => {
       openListByNumber(db, number)
     },
   }
 }
 
-// Showing or hiding one of the right pane's options. It works whatever that
-// pane was doing — off, empty, or showing something else — and closes the
-// pane when the option is already showing. One command per option, so each
-// can be bound to a key like any other.
-function rightPaneCommand(id: RightPaneOption["id"]): Command {
-  const option = RIGHT_PANE_OPTIONS.find((candidate) => candidate.id === id)
+// Opening one of the fixed views in the active pane. One command per view,
+// so each can be bound to a key like any other.
+function viewCommand(id: ViewOption["id"]): Command {
+  const option = VIEW_OPTIONS.find((candidate) => candidate.id === id)
   if (option === undefined) {
-    throw new Error(`Unknown right pane option ${id}`)
+    throw new Error(`Unknown view ${id}`)
   }
   return {
-    title: `Show or Hide ${option.label}`,
+    title: `Open ${option.label}`,
     run: ({ db }) => {
-      toggleInRightPane(db, option.view)
+      openInActivePane(db, option.view)
     },
   }
 }
 
 export const COMMANDS = {
-  "list.open0": openListCommand(0),
   "list.open1": openListCommand(1),
   "list.open2": openListCommand(2),
   "list.open3": openListCommand(3),
@@ -83,15 +72,9 @@ export const COMMANDS = {
   "list.open7": openListCommand(7),
   "list.open8": openListCommand(8),
   "list.open9": openListCommand(9),
-  "rightPane.toggle": {
-    title: "Show or Hide Secondary Pane",
-    run: ({ db }) => {
-      toggleRightPane(db)
-    },
-  },
-  "rightPane.next": rightPaneCommand("next"),
-  "rightPane.week": rightPaneCommand("week"),
-  "rightPane.logbook": rightPaneCommand("logbook"),
+  "view.next": viewCommand("next"),
+  "view.week": viewCommand("week"),
+  "view.logbook": viewCommand("logbook"),
   "task.create": {
     title: "New task",
     run: ({ db, panes }) => {

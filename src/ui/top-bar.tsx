@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
  * The toolbar along the top of every pane, the twin of ./bottom-bar.tsx: the
  * same height, with a line under it. It sits where the window's title bar
  * would be (the Tauri shell hides the real one), so it also drags the
- * window — a pane uses it instead of ./window-drag-strip.tsx.
+ * window.
  */
 export default function TopBar({ children }: { children?: ReactNode }) {
   return (

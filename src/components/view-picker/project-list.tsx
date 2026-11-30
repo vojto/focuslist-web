@@ -2,19 +2,22 @@ import { move } from "@dnd-kit/helpers"
 import { DragDropProvider } from "@dnd-kit/react"
 import type { DragEndEvent, DragOverEvent } from "@dnd-kit/react"
 import { useRef } from "react"
+import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb, useSliceRowIds } from "../../store/hooks"
 import { reorderProjects } from "../../store/operations/lists"
 import type { ListId } from "../../store/schema"
 import { sealUndoStep } from "../../store/operations/undo"
-import ProjectIconDialog from "./project-icon-dialog"
 import ProjectRow from "./project-row"
 
+/*
+ * The projects in an empty pane's menu, in order, each with the Cmd-number
+ * that opens it (the first nine have one). Drag a row to reorder, double-
+ * click to rename, right-click to change the icon or delete.
+ */
 export default function ProjectList({
-  onSelect,
-  selectedListId,
+  onOpen,
 }: {
-  onSelect: (listId: ListId) => void
-  selectedListId: ListId | undefined
+  onOpen: (listId: ListId) => void
 }) {
   const db = useDb()
   const projectIds = useSliceRowIds("listsByKind", "project")
@@ -54,17 +57,18 @@ export default function ProjectList({
           {projectIds.map((projectId, index) => (
             <ProjectRow
               index={index}
-              isSelected={projectId === selectedListId}
               key={projectId}
-              onSelect={onSelect}
+              onOpen={onOpen}
               projectId={projectId}
+              shortcut={
+                index < 9
+                  ? shortcutLabel(`list.open${String(index + 1)}`)
+                  : undefined
+              }
             />
           ))}
         </nav>
       </DragDropProvider>
-
-      {/* One picker for every row, pointed at a project by the store. */}
-      <ProjectIconDialog />
     </section>
   )
 }

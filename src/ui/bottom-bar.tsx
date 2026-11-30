@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 /*
- * The bar along the bottom of the sidebar and of every pane. One component
+ * The bar along the bottom of every pane. One component
  * so all of them share a height and a top line that runs unbroken across the
  * window. Whatever goes inside is centered top to bottom; an empty bar still
  * draws its line.

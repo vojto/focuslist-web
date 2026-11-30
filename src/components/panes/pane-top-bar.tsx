@@ -1,32 +1,41 @@
 import type { ReactNode } from "react"
-import { useIsRightColumnOpen } from "../../hooks/use-pane-view"
-import { RIGHT_PANE_ID, type PaneId } from "../../store/schema"
+import { LEFT_PANE_ID, type PaneId } from "../../store/schema"
+import SfIcon from "../../ui/sf-icon"
+import ToolbarButton from "../../ui/toolbar-button"
 import TopBar from "../../ui/top-bar"
-import RightPaneToggle from "./right-pane-toggle"
 
 /*
- * The top toolbar of a pane: its title on the left and, when this toolbar
- * touches the window's upper right corner, the button that shows or hides
- * the right pane. Every pane and everything else that fills the right column
- * uses it, so the button is always in the corner, exactly once.
+ * The top toolbar of a pane: its title on the left and, for a pane showing
+ * something, a button on the right that closes it back to its menu. The left
+ * pane's toolbar starts after the window's traffic lights, which sit over it
+ * now that there is no sidebar.
  */
 export default function PaneTopBar({
   children,
+  onClose,
   paneId,
 }: {
   children?: ReactNode
+  onClose?: (() => void) | undefined
   paneId: PaneId
 }) {
-  // The corner belongs to the right pane's toolbar, or to the left pane's
-  // when there is no right column.
-  const isRightPane = paneId === RIGHT_PANE_ID
-  const isRightColumnOpen = useIsRightColumnOpen()
-
   return (
     <TopBar>
+      {/* Room for the traffic lights, which drags the window like the rest
+          of the bar. */}
+      {paneId === LEFT_PANE_ID && (
+        <div className="w-16 shrink-0 self-stretch" data-tauri-drag-region />
+      )}
       {children}
-      {(isRightPane || !isRightColumnOpen) && (
-        <RightPaneToggle isOpen={isRightPane} />
+      {onClose !== undefined && (
+        <ToolbarButton
+          aria-label="Close Pane"
+          className="ml-auto"
+          onClick={onClose}
+        >
+          {/* Larger than an icon beside a label: here the icon is the button. */}
+          <SfIcon className="size-5" name="xmark" />
+        </ToolbarButton>
       )}
     </TopBar>
   )

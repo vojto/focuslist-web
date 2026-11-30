@@ -88,7 +88,7 @@ function paneOverlapRatio(card: CardRectangle, pane: DOMRect): number {
 }
 
 // Which list the card should live in right now, or null to leave the last
-// committed placement alone (card over neither pane, e.g. the sidebar).
+// committed placement alone (card over neither list pane, e.g. an empty one).
 function placementListId(
   manager: DragDropManager,
   event: DragMoveEvent | DragOverEvent,

@@ -67,10 +67,9 @@ code structure, helper extraction, naming, change scope, and verification.
     `store/schema.ts` (`createAppStore`, `createAppIndexes`,
     `restoreNextList`).
 - The Mac window has no title bar (`titleBarStyle: Overlay`), so every
-  panel starts with something that drags the window: the sidebar with
-  `ui/window-drag-strip.tsx`, which also clears the traffic lights, and each
-  pane with its top toolbar, `ui/top-bar.tsx` (the twin of
-  `ui/bottom-bar.tsx`). A new top-level panel needs one too.
+  pane starts with its top toolbar, `ui/top-bar.tsx` (the twin of
+  `ui/bottom-bar.tsx`), which drags the window. The left pane's also keeps
+  clear of the traffic lights. A new top-level panel needs one too.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.
@@ -153,52 +152,40 @@ docs or memory.
   app draws; where the keyboard is takes the same grey a hover does.
 - **Next was called Today.** Its list id is still `"today"` in stored
   data, so existing tasks keep pointing at it. Everything else says Next.
-- **The split view is a sidebar plus two panes** (`screens/main-screen.tsx`),
-  and a pane shows a _view_, never a bare list id. `PaneView` in
-  `store/schema.ts` is a union tagged by `kind`: `"list"` (Next is just a
-  list), `"logbook"` and `"week"` (This Week, the days of the current
-  week). **Either pane can show any view.** A new kind (snoozed tasks) is a new union member, a
-  case in `panes/view-pane.tsx` — the one place that turns a view into a
-  component — and a row in `ui/right-pane-options.ts`. `Pane` (what the
-  keyboard and the drag work on) is narrower: only a pane showing a list.
+- **The split view is two equal panes and nothing else**
+  (`screens/main-screen.tsx`). There is no sidebar. A pane shows a _view_,
+  never a bare list id. `PaneView` in `store/schema.ts` is a union tagged by
+  `kind`: `"list"` (Next is just a list), `"logbook"` and `"week"` (This
+  Week, the days of the current week). Either pane can show any view. A new
+  kind (snoozed tasks) is a new union member, a case in
+  `panes/view-pane.tsx` — the one place that turns a view into a component
+  — and a row in `ui/view-options.ts`. `Pane` (what the keyboard and the
+  drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
-    through `usePaneViews` (`hooks/use-pane-view.ts`). Open and close through
-    `operations/panes.ts`, not the store writers: the task editor sits over
-    the right pane, so changing that pane commits the editor first.
-  - The left pane is the primary one: a sidebar click opens there, and its
-    view is the row that reads as selected. Next and This Week are fixed
-    sidebar rows (`sidebar/view-row.tsx`) above the projects. "Open in Secondary Pane" and
-    the pane's own "Close Pane" drive the right one. A view is on screen
-    once — opening it where the other pane already has it swaps the two.
-  - The left pane always shows something — there is no "nothing selected".
-    `usePaneViews` falls back to Next when the stored view is missing or
-    its list is gone.
-  - The right pane is off by default (`isRightPaneOpen`, persisted). The
-    toggle button (`panes/right-pane-toggle.tsx`) and Cmd-Period switch it
-    (`toggleRightPane`); opening a
-    view in it switches it on. Hiding it and "Close Pane" are the same
-    thing: both clear the view and switch it off, so it always comes back
-    empty. Switched on with nothing in it, it shows `panes/empty-pane.tsx`: a
-    menu of what can open there. The menu and the shortcut commands both
-    come from one table, `ui/right-pane-options.ts` — add a row there, a
-    `rightPane.<id>` command and a key, nothing else.
-    The right _column_ is on screen while the pane is on or the task editor
-    is up — ask `useIsRightColumnOpen`. Closing it ends the editor first
-    (`closePane`).
-  - Switching the left pane to another view closes the right pane
-    (`openInPane`): what was beside the old view does not carry over.
-  - The toggle button lives in whichever top toolbar touches the window's
-    upper right corner: the left pane's while the right column is hidden,
-    the right column's otherwise. `panes/pane-top-bar.tsx` decides that, so
-    every pane and anything else filling the right column uses it for its
-    top toolbar. A pane's title goes in that toolbar too (`PaneTitle`), not
-    in the body.
+    through `usePaneViews` (`hooks/use-pane-view.ts`): a gone list, or a
+    Logbook with no list beside it, resolves to nothing. Open and close
+    through `operations/panes.ts`, not the store writers: the task editor
+    sits over the right pane, so changing that pane commits the editor
+    first.
+  - A pane with nothing in it shows `panes/empty-pane.tsx`: a menu of what
+    it can show — the rows of `ui/view-options.ts` (Next, This Week,
+    Logbook), then the projects (`view-picker/project-list.tsx`), each with
+    its shortcut. Picking one opens it in that pane. Projects are created,
+    renamed (double-click), reordered (drag), re-iconed and deleted there.
+    Both panes start empty.
+  - Each pane's top toolbar (`panes/pane-top-bar.tsx`) has a close button
+    that empties the pane back to its menu ("Close Pane" in the right-click
+    menu does the same). The left pane's toolbar leaves room for the
+    traffic lights. A pane's title goes in that toolbar too (`PaneTitle`),
+    not in the body.
+  - A view is on screen once — opening it where the other pane already has
+    it swaps the two.
   - **Logging.** Checking a task off leaves it in its list, crossed out.
     "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
     `loggedAt` on every completed task of that list; a logged task shows
     only in the Logbook. The Logbook is per list: the pane shows the one
     for the list in the other pane (the view names no list), so it is only
-    offered beside a list (`isOfferedBeside`).
+    offered beside a list (`canOpenBeside`).
     A task is in the Logbook of the list it was logged from and of its
     project, so a task finished from Next still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by
@@ -212,16 +199,16 @@ docs or memory.
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
-  - Cmd-0 opens Next and Cmd-1 to Cmd-9 the projects in sidebar order
-    (`openListByNumber`). Cmd-Shift-T, Cmd-Shift-W and Cmd-Shift-L show
-    Next, This Week and the Logbook in the right pane, switching the pane on if it is off, and
-    close the pane when that view is already showing (`toggleInRightPane`).
+  - Shortcuts open a view in the active pane (`openInActivePane`): Cmd-0
+    Next, Cmd-Shift-W This Week, Cmd-Shift-L the Logbook (`view.<id>`
+    commands), Cmd-1 to Cmd-9 the projects in order (`openListByNumber`).
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
     typing it out, so the label cannot drift from the binding.
-  - The smoke scripts still expect the old layout (project left, Today
-    always right; Today is now Next). Their setup needs to open Next in the secondary pane
-    first; what they assert is unchanged.
+  - The smoke scripts still expect an old layout (a sidebar, Today always
+    on the right). Their setup needs to open a project and Next in the two
+    panes through the empty panes' menus first; what they assert is
+    unchanged.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.
@@ -232,7 +219,7 @@ docs or memory.
     that is the whole button, with no label, is larger (`size-5`) so it
     reads as a button and is easy to hit.
 - **Components** are grouped by feature under `src/components/`
-  (`sidebar/`, `panes/`, `task-list/`). Default exports, kebab-case
+  (`view-picker/`, `panes/`, `task-list/`). Default exports, kebab-case
   filenames. Generic presentational primitives live in `src/ui/`.
 - **Domain hooks are co-located with their component.** A hook specific to
   one component lives in that component's feature folder; only generic hooks

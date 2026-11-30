@@ -42,7 +42,7 @@ export default function TaskListPane({
   const isNext = kind === "next"
   const hasCompletedTasks = useSliceRowIds("completedByList", listId).length > 0
   // An unnamed project shows the placeholder title in gray, matching its
-  // sidebar row. Next always has its name.
+  // row in an empty pane's menu. Next always has its name.
   const { isPlaceholder, text: title } = displayName(
     name,
     PROJECT_PLACEHOLDER_NAME,
@@ -70,7 +70,7 @@ export default function TaskListPane({
         setActivePane(paneId)
       }}
     >
-      <PaneTopBar paneId={paneId}>
+      <PaneTopBar onClose={onClose} paneId={paneId}>
         <PaneTitle isPlaceholder={isPlaceholder}>
           {isNext && (
             <SfIcon className="size-3.5 text-amber-500" name="star.fill" />

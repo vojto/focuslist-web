@@ -1,57 +1,97 @@
 import { usePaneViews } from "../../hooks/use-pane-view"
 import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb } from "../../store/hooks"
+import { createProject } from "../../store/operations/lists"
+import { canOpenBeside, openInPane } from "../../store/operations/panes"
 import {
-  isOfferedBeside,
-  toggleInRightPane,
-} from "../../store/operations/panes"
-import { RIGHT_PANE_ID } from "../../store/schema"
+  LEFT_PANE_ID,
+  listView,
+  type PaneId,
+  type PaneView,
+} from "../../store/schema"
+import { setActivePane } from "../../store/ui-store"
 import BottomBar from "../../ui/bottom-bar"
-import { RIGHT_PANE_OPTIONS } from "../../ui/right-pane-options"
+import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import SfIcon from "../../ui/sf-icon"
+import ToolbarButton from "../../ui/toolbar-button"
+import { VIEW_OPTIONS } from "../../ui/view-options"
+import OptionRowCard from "../view-picker/option-row-card"
+import ProjectList from "../view-picker/project-list"
 import PaneTopBar from "./pane-top-bar"
 
 /*
- * Fills the right column while the right pane is switched on with nothing
- * opened in it. Rather than saying so, it offers what can go there: the rows
- * of ui/right-pane-options.ts, each with its keyboard shortcut. Picking one
- * does what its shortcut does.
+ * A pane with nothing in it. Rather than saying so, it offers what it can
+ * show: the fixed views of ui/view-options.ts, then the projects, each with
+ * the shortcut that opens it. Picking one opens it in this pane. It is also
+ * where projects are made, renamed, reordered and deleted.
  */
-export default function EmptyPane() {
+export default function EmptyPane({ paneId }: { paneId: PaneId }) {
   const db = useDb()
-  const leftView = usePaneViews().left
-  const options = RIGHT_PANE_OPTIONS.filter((option) =>
-    isOfferedBeside(option.view, leftView),
+  const { left, right } = usePaneViews()
+  const beside = paneId === LEFT_PANE_ID ? right : left
+  const options = VIEW_OPTIONS.filter((option) =>
+    canOpenBeside(option.view, beside),
   )
 
+  const open = (view: PaneView) => {
+    openInPane(db, paneId, view)
+  }
+
+  const handleNewProject = () => {
+    createProject(db)
+  }
+
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
-      <PaneTopBar paneId={RIGHT_PANE_ID} />
-      <ul className="m-auto flex w-64 flex-col gap-1">
-        {options.map((option) => (
-          <li key={option.id}>
-            <button
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-neutral-700 outline-none transition-colors duration-100 hover:bg-neutral-100 active:bg-neutral-200"
-              onClick={() => {
-                toggleInRightPane(db, option.view)
-              }}
-              type="button"
-            >
-              <SfIcon
-                className="size-5 text-neutral-500"
-                name={option.symbol}
+    <section
+      className="flex h-full min-h-0 min-w-0 flex-col bg-white"
+      // A press anywhere in the pane makes it the one shortcuts open into.
+      onPointerDownCapture={() => {
+        setActivePane(paneId)
+      }}
+    >
+      <PaneTopBar paneId={paneId} />
+      <ContextMenu
+        trigger={
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto flex w-72 flex-col gap-6 py-10">
+              <ul className="flex flex-col gap-0.5">
+                {options.map((option) => (
+                  <li key={option.id}>
+                    <button
+                      className="block w-full outline-none"
+                      onClick={() => {
+                        open(option.view)
+                      }}
+                      type="button"
+                    >
+                      <OptionRowCard
+                        label={option.label}
+                        shortcut={shortcutLabel(`view.${option.id}`)}
+                        symbol={option.symbol}
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <ProjectList
+                onOpen={(listId) => {
+                  open(listView(listId))
+                }}
               />
-              {option.label}
-              <span className="ml-auto text-sm text-neutral-400">
-                {shortcutLabel(`rightPane.${option.id}`)}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {/* An empty bottom bar, so the line the other columns draw there runs
-          the full width of the window. */}
-      <BottomBar />
+            </div>
+          </div>
+        }
+      >
+        <ContextMenuItem onClick={handleNewProject}>
+          New project
+        </ContextMenuItem>
+      </ContextMenu>
+      <BottomBar>
+        <ToolbarButton onClick={handleNewProject}>
+          <SfIcon className="size-3" name="plus" />
+          New project
+        </ToolbarButton>
+      </BottomBar>
     </section>
   )
 }

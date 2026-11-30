@@ -3,29 +3,24 @@ import { useSortable } from "@dnd-kit/react/sortable"
 import { useIsProjectEditing } from "../../hooks/use-project-editing"
 import { useCell, useDb } from "../../store/hooks"
 import { deleteProject, renameProject } from "../../store/operations/lists"
-import { listView, type ListId } from "../../store/schema"
+import type { ListId } from "../../store/schema"
 import { editProject, openIconPicker } from "../../store/ui-store"
-import {
-  ContextMenu,
-  ContextMenuItem,
-  ContextMenuSeparator,
-} from "../../ui/context-menu"
+import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import { projectIcon } from "../../ui/project-icons"
 import InlineEditInput from "../../ui/inline-edit-input"
-import OpenViewMenuItems from "./open-view-menu-items"
-import ProjectRowCard from "./project-row-card"
+import OptionRowCard from "./option-row-card"
 
 export default function ProjectRow({
   index,
-  isSelected,
-  onSelect,
+  onOpen,
   projectId,
+  shortcut,
 }: {
   index: number
-  isSelected: boolean
-  onSelect: (projectId: ListId) => void
+  onOpen: (projectId: ListId) => void
   projectId: ListId
+  shortcut: string | undefined
 }) {
   const db = useDb()
   const name = useCell("lists", projectId, "name")
@@ -45,14 +40,10 @@ export default function ProjectRow({
   })
 
   const handleEdit = () => {
-    onSelect(projectId)
     editProject(projectId)
   }
 
-  // Selecting first, as renaming does: the row you are dressing up should be
-  // the row the app is showing.
   const handleChangeIcon = () => {
-    onSelect(projectId)
     openIconPicker(projectId)
   }
 
@@ -65,11 +56,7 @@ export default function ProjectRow({
   if (isEditing) {
     return (
       <div ref={ref} className="w-full">
-        <ProjectRowCard
-          symbol={symbol}
-          isSelected={isSelected}
-          label={name ?? ""}
-        >
+        <OptionRowCard symbol={symbol} label={name ?? ""}>
           <InlineEditInput
             className="min-w-0 flex-1 bg-transparent p-0 outline-none"
             initialValue={name ?? ""}
@@ -83,7 +70,7 @@ export default function ProjectRow({
               editProject(undefined)
             }}
           />
-        </ProjectRowCard>
+        </OptionRowCard>
       </div>
     )
   }
@@ -93,10 +80,9 @@ export default function ProjectRow({
       trigger={
         <button
           ref={ref}
-          aria-current={isSelected ? "true" : undefined}
           className="block w-full outline-none data-[dnd-dragging]:rounded-lg data-[dnd-dragging]:bg-white data-[dnd-dragging]:shadow-sm data-[dnd-placeholder]:rounded-lg data-[dnd-placeholder]:bg-neutral-200/60 [&[data-dnd-placeholder]_:is(span,svg)]:invisible"
-          onClick={() => onSelect(projectId)}
-          // The sidebar behind us opens its own menu on background
+          onClick={() => onOpen(projectId)}
+          // The empty pane behind us opens its own menu on background
           // right-clicks; keep row right-clicks from reaching it so only the
           // row menu opens.
           onContextMenu={(event) => {
@@ -105,17 +91,15 @@ export default function ProjectRow({
           onDoubleClick={handleEdit}
           type="button"
         >
-          <ProjectRowCard
+          <OptionRowCard
             symbol={symbol}
             isPlaceholder={isPlaceholder}
-            isSelected={isSelected}
             label={text}
+            shortcut={shortcut}
           />
         </button>
       }
     >
-      <OpenViewMenuItems view={listView(projectId)} />
-      <ContextMenuSeparator />
       <ContextMenuItem onClick={handleChangeIcon}>Change Icon…</ContextMenuItem>
       <ContextMenuItem danger onClick={handleDelete}>
         Delete

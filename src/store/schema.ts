@@ -9,8 +9,8 @@ export const STORE_ID = "focuslist"
 // every task scheduled onto it is stored with that listId.
 export const NEXT_LIST_ID = "today"
 
-// The two panes of the split view. The left one is the primary pane, where
-// a list picked in the sidebar opens; the right one is the secondary pane.
+// The two panes of the split view. They are equals: either shows any view,
+// and the task editor borrows the right one.
 export const LEFT_PANE_ID = "left"
 export const RIGHT_PANE_ID = "right"
 

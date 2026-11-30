@@ -1,10 +1,9 @@
 import type { Db } from "../hooks"
 import type { ListId } from "../schema"
-import { LEFT_PANE_ID, listView } from "../schema"
-import { editProject, openView } from "../ui-store"
+import { editProject } from "../ui-store"
 import { asUndoStep } from "./undo"
 
-// reorderProjects is a building block — the sidebar drag calls it on every
+// reorderProjects is a building block — the project list drag calls it on every
 // dragover and seals the gesture itself. The rest are whole user actions and
 // seal one undo step each. See ./undo.
 
@@ -24,13 +23,11 @@ export function addProject(db: Db, name = ""): ListId {
   return id
 }
 
-// The sidebar's counterpart to createTodoInPane: one step, so the new row is
-// selected and already in inline rename on its first render.
+// The project list's counterpart to createTodoInPane: one step, so the new
+// row is already in inline rename on its first render.
 export function createProject(db: Db) {
   asUndoStep(db, "New project", () => {
-    const projectId = addProject(db)
-    openView(LEFT_PANE_ID, listView(projectId))
-    editProject(projectId)
+    editProject(addProject(db))
   })
 }
 
