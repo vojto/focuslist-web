@@ -10,6 +10,10 @@ import type { ListId } from "./schema"
  * never shows up as an empty group.
  */
 
+// The Logbook of everything, for a Logbook with no list beside it. Every
+// logged task is in its slices too. No list id is "*".
+export const ALL_LISTS = "*"
+
 // A month as "2026-11", in local time. Sorts as text, oldest first.
 export type LogbookMonth = string
 
@@ -21,7 +25,7 @@ export function logbookMonthOf(timestamp: number): LogbookMonth {
   return `${date.getFullYear()}-${month}`
 }
 
-// List ids never hold a space, so the separator cannot be mistaken for part
+// `listId` may also be ALL_LISTS. List ids never hold a space, so the separator cannot be mistaken for part
 // of one.
 export function logbookSliceId(listId: ListId, month: LogbookMonth): string {
   return `${listId}${SEPARATOR}${month}`

@@ -162,8 +162,8 @@ docs or memory.
   — and a row in `ui/view-options.ts`. `Pane` (what the keyboard and the
   drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
-    through `usePaneViews` (`hooks/use-pane-view.ts`): a gone list, or a
-    Logbook with no list beside it, resolves to nothing. Open and close
+    through `usePaneViews` (`hooks/use-pane-view.ts`): a gone list resolves
+    to nothing. Open and close
     through `operations/panes.ts`, not the store writers: the task editor
     sits over the right pane, so changing that pane commits the editor
     first.
@@ -189,8 +189,9 @@ docs or memory.
     "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
     `loggedAt` on every completed task of that list; a logged task shows
     only in the Logbook. The Logbook is per list: the pane shows the one
-    for the list in the other pane (the view names no list), so it is only
-    offered beside a list (`canOpenBeside`).
+    for the list in the other pane (the view names no list). With no list
+    there it shows every logged task (the `ALL_LISTS` slices in
+    `store/logbook.ts`), so it is always on offer.
     A task is in the Logbook of the list it was logged from and of its
     project, so a task finished from Next still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by

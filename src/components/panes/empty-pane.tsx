@@ -1,14 +1,8 @@
-import { usePaneViews } from "../../hooks/use-pane-view"
 import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb } from "../../store/hooks"
 import { createProject } from "../../store/operations/lists"
-import { canOpenBeside, openInPane } from "../../store/operations/panes"
-import {
-  LEFT_PANE_ID,
-  listView,
-  type PaneId,
-  type PaneView,
-} from "../../store/schema"
+import { openInPane } from "../../store/operations/panes"
+import { listView, type PaneId, type PaneView } from "../../store/schema"
 import { setActivePane } from "../../store/ui-store"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
@@ -27,11 +21,6 @@ import PaneTopBar from "./pane-top-bar"
  */
 export default function EmptyPane({ paneId }: { paneId: PaneId }) {
   const db = useDb()
-  const { left, right } = usePaneViews()
-  const beside = paneId === LEFT_PANE_ID ? right : left
-  const options = VIEW_OPTIONS.filter((option) =>
-    canOpenBeside(option.view, beside),
-  )
 
   const open = (view: PaneView) => {
     openInPane(db, paneId, view)
@@ -57,7 +46,7 @@ export default function EmptyPane({ paneId }: { paneId: PaneId }) {
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div className="m-auto flex w-72 flex-col gap-6 py-10">
               <ul className="flex flex-col gap-0.5">
-                {options.map((option) => (
+                {VIEW_OPTIONS.map((option) => (
                   <li key={option.id}>
                     <button
                       className="block w-full outline-none"

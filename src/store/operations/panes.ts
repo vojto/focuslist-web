@@ -20,8 +20,6 @@ import { commitEditor } from "./editor"
  *   changing a pane you cannot see.
  * - Each pane keeps its own history, like a browser tab: opening and
  *   closing are steps, and goBack / goForward walk them.
- * - The Logbook is the Logbook of the list beside it, so it opens only next
- *   to a list (canOpenBeside).
  */
 export function openInPane(db: Db, paneId: PaneId, view: PaneView) {
   leavePane(db, paneId)
@@ -52,15 +50,9 @@ export function activePaneId(): PaneId {
 }
 
 // Where a shortcut opens a view: the pane last clicked in, selected in or
-// opened into, or the left one before there is such a pane. Nothing happens
-// when the view cannot open there.
+// opened into, or the left one before there is such a pane.
 export function openInActivePane(db: Db, view: PaneView) {
-  const { leftView, rightView } = uiState()
-  const paneId = activePaneId()
-  const beside = paneId === LEFT_PANE_ID ? rightView : leftView
-  if (canOpenBeside(view, beside)) {
-    openInPane(db, paneId, view)
-  }
+  openInPane(db, activePaneId(), view)
 }
 
 // The lists by number, as the keyboard opens them: 1 to 9 are the projects
@@ -76,14 +68,4 @@ export function openListByNumber(db: Db, number: number) {
 export function closePane(db: Db, paneId: PaneId) {
   leavePane(db, paneId)
   closeView(paneId)
-}
-
-// Whether a view can open in a pane beside the one another pane shows. The
-// Logbook is the Logbook of the list beside it, so it needs a list there.
-// An empty pane's menu and the keyboard both ask this.
-export function canOpenBeside(
-  view: PaneView,
-  beside: PaneView | undefined,
-): boolean {
-  return view.kind !== "logbook" || beside?.kind === "list"
 }

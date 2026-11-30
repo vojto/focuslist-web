@@ -1,6 +1,6 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import { createStore, type Content, type Store } from "tinybase/with-schemas"
-import { logbookMonthOf, logbookSliceId } from "./logbook"
+import { ALL_LISTS, logbookMonthOf, logbookSliceId } from "./logbook"
 
 // Doubles as the localStorage key.
 export const STORE_ID = "focuslist"
@@ -23,8 +23,8 @@ export type PaneId = string
 // What a pane is looking at. A pane does not hold "a list id" — it holds a
 // view, and a list is just one kind of view. Next is a list like any other,
 // so it needs no kind of its own. The Logbook is the second kind: the logged
-// tasks of the list in the other pane. It names no list of its own: it is
-// always the one for the list beside it. This Week is the third: the days of
+// tasks of the list in the other pane, or of everything when no list is
+// there. It names no list of its own. This Week is the third: the days of
 // the current week. Either pane can show any of them. The kinds still to come (snoozed tasks) are
 // new members of this union; adding one makes the compiler point at every
 // place that has to decide what it means.
@@ -147,7 +147,8 @@ export const createAppStore = () =>
 // - loggedByListAndMonth: the logged tasks of a list completed in one
 //   month, newest first, for its Logbook (slice names in ./logbook.ts). A
 //   task is in the Logbook of the list it was logged from and of the project
-//   it belongs to, so a book finished from Next still shows under Books.
+//   it belongs to, so a book finished from Next still shows under Books,
+//   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
 export const createAppIndexes = (store: Store<Schemas>) =>
   createIndexes(store)
@@ -177,7 +178,7 @@ export const createAppIndexes = (store: Store<Schemas>) =>
         }
         const month = logbookMonthOf(getCell("completedAt") ?? loggedAt)
         const listIds = new Set(
-          [getCell("listId"), getCell("projectId")].filter(
+          [getCell("listId"), getCell("projectId"), ALL_LISTS].filter(
             (listId) => listId !== undefined,
           ),
         )

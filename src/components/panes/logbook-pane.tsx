@@ -1,6 +1,7 @@
 import { useLogbookListId } from "../../hooks/use-pane-view"
 import { useCell, useSliceIds, useSliceRowIds } from "../../store/hooks"
 import {
+  ALL_LISTS,
   logbookMonthLabel,
   logbookMonths,
   logbookSliceId,
@@ -14,10 +15,10 @@ import TaskRowCard from "../task-list/task-row-card"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 
 /*
- * The Logbook: the logged tasks of the list in the other pane, grouped by
- * the month they were completed in, newest first. It names no list of its
- * own; it is only offered beside a list (see operations/panes.ts), and
- * picking another list for the left pane closes the right one. A task gets here through "Log
+ * The Logbook: the logged tasks of the list in the other pane, or of every
+ * list when the other pane shows none, grouped by the month they were
+ * completed in, newest first. It names no list of its own, so it follows
+ * whatever the other pane shows. A task gets here through "Log
  * Completed" in a list's bottom bar. The rows are the same cards a list
  * draws, without selection or dragging; unchecking one puts the task back
  * where it was in its list (see toggleTodoCompletion).
@@ -31,13 +32,15 @@ export default function LogbookPane({
   paneId: PaneId
 }) {
   const listId = useLogbookListId(paneId)
-  const listName = displayName(
-    useCell("lists", listId, "name"),
-    PROJECT_PLACEHOLDER_NAME,
-  ).text
+  const scope = listId ?? ALL_LISTS
+  const name = useCell("lists", listId ?? "", "name")
+  const listName =
+    listId === undefined
+      ? "All Lists"
+      : displayName(name, PROJECT_PLACEHOLDER_NAME).text
   // Only months with a logged task have a slice, so there is never an empty
   // group to leave out.
-  const months = logbookMonths(useSliceIds("loggedByListAndMonth"), listId)
+  const months = logbookMonths(useSliceIds("loggedByListAndMonth"), scope)
 
   const content = (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-8 pt-4">
@@ -45,7 +48,7 @@ export default function LogbookPane({
         <p className="m-auto text-sm text-neutral-400">No Logged Tasks</p>
       ) : (
         months.map((month) => (
-          <LogbookMonthGroup key={month} listId={listId} month={month} />
+          <LogbookMonthGroup key={month} month={month} scope={scope} />
         ))
       )}
     </div>
@@ -72,16 +75,17 @@ export default function LogbookPane({
 }
 
 // One month of the Logbook: its name, then the tasks completed in it.
+// `scope` is a list id, or ALL_LISTS.
 function LogbookMonthGroup({
-  listId,
   month,
+  scope,
 }: {
-  listId: ListId
   month: LogbookMonth
+  scope: ListId
 }) {
   const todoIds = useSliceRowIds(
     "loggedByListAndMonth",
-    logbookSliceId(listId, month),
+    logbookSliceId(scope, month),
   )
   const label = logbookMonthLabel(month)
 

@@ -1,7 +1,6 @@
 import { useHasRow } from "../store/hooks"
 import {
   LEFT_PANE_ID,
-  NEXT_LIST_ID,
   viewListId,
   type ListId,
   type PaneId,
@@ -12,10 +11,8 @@ import { useUiStore } from "../store/ui-store"
 /*
  * What the two panes are showing, for the screen to read. The stored views
  * are resolved here, the way every stored id is, so nothing ever has to
- * clean them up. A pane shows nothing — and offers what it could show — when
- * its view is:
- * - a list that no longer exists,
- * - the Logbook with no list beside it (it is the Logbook of that list).
+ * clean them up: a pane whose view is a list that no longer exists shows
+ * nothing, and offers what it could show.
  */
 export function usePaneViews(): {
   left: PaneView | undefined
@@ -27,30 +24,17 @@ export function usePaneViews(): {
   const hasLeftList = useHasRow("lists", viewListId(leftView) ?? "")
   const hasRightList = useHasRow("lists", viewListId(rightView) ?? "")
 
-  const leftList =
-    leftView?.kind === "list" && !hasLeftList ? undefined : leftView
-  const rightList =
-    rightView?.kind === "list" && !hasRightList ? undefined : rightView
   return {
-    left: withoutStrandedLogbook(leftList, rightList),
-    right: withoutStrandedLogbook(rightList, leftList),
+    left: leftView?.kind === "list" && !hasLeftList ? undefined : leftView,
+    right: rightView?.kind === "list" && !hasRightList ? undefined : rightView,
   }
 }
 
-function withoutStrandedLogbook(
-  view: PaneView | undefined,
-  beside: PaneView | undefined,
-): PaneView | undefined {
-  return view?.kind === "logbook" && beside?.kind !== "list" ? undefined : view
-}
-
-// The list a Logbook in `paneId` shows: the one in the other pane.
-// usePaneViews never draws a Logbook without a list beside it, so the
-// fallback to Next is only there to keep the type whole.
-export function useLogbookListId(paneId: PaneId): ListId {
+// The list a Logbook in `paneId` shows: the one in the other pane, or none
+// (the Logbook of everything) when that pane shows no list.
+export function useLogbookListId(paneId: PaneId): ListId | undefined {
   const { left, right } = usePaneViews()
-  const beside = paneId === LEFT_PANE_ID ? right : left
-  return viewListId(beside) ?? NEXT_LIST_ID
+  return viewListId(paneId === LEFT_PANE_ID ? right : left)
 }
 
 // Whether a pane has anywhere to go back or forward to, for its buttons.
