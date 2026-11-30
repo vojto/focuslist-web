@@ -33,3 +33,17 @@ export function parseRowDndId(
 export function dayDndId(day: DayKey): string {
   return `day:${day}`
 }
+
+// A task's block on a day of This Week, dragged to another day or back
+// onto a list.
+const PLANNED_PREFIX = "planned:"
+
+export function plannedDndId(todoId: TodoId): string {
+  return `${PLANNED_PREFIX}${todoId}`
+}
+
+export function parsePlannedDndId(id: string): TodoId | undefined {
+  return id.startsWith(PLANNED_PREFIX)
+    ? id.slice(PLANNED_PREFIX.length)
+    : undefined
+}

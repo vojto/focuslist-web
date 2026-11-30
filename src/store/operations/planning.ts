@@ -27,8 +27,16 @@ export function planTodo(db: Db, todoId: TodoId, day: DayKey) {
   })
 }
 
+// A building block for the drag, which takes a block off its day the
+// moment it is dragged over a list.
+export function clearPlan(db: Db, todoId: TodoId) {
+  if (db.store.getCell("todos", todoId, "plannedOn") !== undefined) {
+    db.store.delCell("todos", todoId, "plannedOn")
+  }
+}
+
 export function unplanTodo(db: Db, todoId: TodoId) {
   asUndoStep(db, "Remove from day", () => {
-    db.store.delCell("todos", todoId, "plannedOn")
+    clearPlan(db, todoId)
   })
 }

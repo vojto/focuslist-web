@@ -219,7 +219,11 @@ docs or memory.
     over a day, the list is left alone and `planPreviewTodoId` /
     `planPreviewDay` in the UI store make the day show the task as it will
     look. A planned task is a blue block filling the day's slot;
-    right-click it to remove it. A task planned for a day of this week
+    right-click it to remove it. The block drags too (`plannedDndId`):
+    onto another day to move it, or over a list, where it is taken off its
+    day (`clearPlan`) and placed like a row. Its day keeps the block
+    mounted for the whole drag (`planDragTodoId` / `planDragDay`), since
+    it is the drag's source. A task planned for a day of this week
     is off its list (it is in no `todosByList` slice) and comes back when
     removed from the day, or once that week is over. "This week" is read
     when the indexes are made, i.e. at launch.

@@ -70,6 +70,11 @@ interface UiState {
   // so the day can show it as it will look once dropped.
   planPreviewTodoId: TodoId | undefined
   planPreviewDay: string | undefined
+  // While a planned task's block is dragged: the task and the day it came
+  // from. That day keeps the block mounted (invisible), since it is the
+  // drag's source, even after the drag takes the task off the day.
+  planDragTodoId: TodoId | undefined
+  planDragDay: string | undefined
   // The project whose icon picker is open, which is also what says the picker
   // is open at all. One id rather than a flag per row: the picker is a single
   // modal, and a row cannot own whether it is on screen.
@@ -99,6 +104,8 @@ const INITIAL_UI_STATE: UiState = {
   editingProjectId: undefined,
   planPreviewTodoId: undefined,
   planPreviewDay: undefined,
+  planDragTodoId: undefined,
+  planDragDay: undefined,
   iconPickerProjectId: undefined,
   openTodoId: undefined,
   openTodoCheckpointId: undefined,
@@ -244,6 +251,13 @@ export function setPlanPreview(
   day: string | undefined,
 ) {
   useUiStore.setState({ planPreviewTodoId: todoId, planPreviewDay: day })
+}
+
+export function setPlanDrag(
+  todoId: TodoId | undefined,
+  day: string | undefined,
+) {
+  useUiStore.setState({ planDragTodoId: todoId, planDragDay: day })
 }
 
 export function editProject(projectId: ListId | undefined) {
