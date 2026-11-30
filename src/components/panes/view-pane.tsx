@@ -26,6 +26,6 @@ export default function ViewPane({
     case "logbook":
       return <LogbookPane onClose={onClose} paneId={paneId} />
     case "week":
-      return <WeekPane onClose={onClose} paneId={paneId} />
+      return <WeekPane onClose={onClose} />
   }
 }

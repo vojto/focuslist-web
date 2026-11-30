@@ -1,7 +1,7 @@
 import type { PaneId } from "../../store/schema"
 import { setActivePane } from "../../store/ui-store"
 import BottomBar from "../../ui/bottom-bar"
-import PaneTopBar from "./pane-top-bar"
+import TopBar from "../../ui/top-bar"
 
 /*
  * A pane with nothing in it: a quiet grey area. The sidebar is what fills
@@ -17,7 +17,7 @@ export default function IdlePane({ paneId }: { paneId: PaneId }) {
         setActivePane(paneId)
       }}
     >
-      <PaneTopBar paneId={paneId} />
+      <TopBar />
       <div className="flex-1" />
       <BottomBar />
     </section>

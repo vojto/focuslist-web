@@ -1,7 +1,6 @@
 import type { Db } from "../store/hooks"
 import { discardEditor } from "../store/operations/editor"
 import {
-  activePaneId,
   goBack,
   goForward,
   openDashboard,
@@ -83,13 +82,13 @@ export const COMMANDS = {
   "pane.back": {
     title: "Back",
     run: ({ db }) => {
-      goBack(db, activePaneId())
+      goBack(db)
     },
   },
   "pane.forward": {
     title: "Forward",
     run: ({ db }) => {
-      goForward(db, activePaneId())
+      goForward(db)
     },
   },
   "dashboard.open": {

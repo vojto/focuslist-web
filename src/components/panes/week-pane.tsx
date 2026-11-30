@@ -1,5 +1,4 @@
 import { useState } from "react"
-import type { PaneId } from "../../store/schema"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
@@ -11,12 +10,10 @@ import PaneTopBar, { PaneTitle } from "./pane-top-bar"
  * day is drawn darker so it is easy to find.
  */
 export default function WeekPane({
-  onClose,
-  paneId,
-}: {
   // Given only to a pane that can be closed, which adds the menu item.
+  onClose,
+}: {
   onClose?: () => void
-  paneId: PaneId
 }) {
   // Read once when the pane opens; reopening it after midnight moves it on.
   const [today] = useState(() => new Date())
@@ -36,7 +33,7 @@ export default function WeekPane({
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
-      <PaneTopBar onClose={onClose} paneId={paneId}>
+      <PaneTopBar onClose={onClose}>
         <PaneTitle>This Week</PaneTitle>
       </PaneTopBar>
       {onClose === undefined ? (

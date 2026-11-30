@@ -37,10 +37,9 @@ export function useLogbookListId(paneId: PaneId): ListId | undefined {
   return viewListId(paneId === LEFT_PANE_ID ? right : left)
 }
 
-// Whether a pane has anywhere to go back or forward to, for its buttons.
-export function usePaneHistory(paneId: PaneId) {
-  const key = paneId === LEFT_PANE_ID ? "leftHistory" : "rightHistory"
-  const canGoBack = useUiStore((ui) => ui[key].back.length > 0)
-  const canGoForward = useUiStore((ui) => ui[key].forward.length > 0)
+// Whether there is anywhere to go back or forward to, for the buttons.
+export function useHistory() {
+  const canGoBack = useUiStore((ui) => ui.history.back.length > 0)
+  const canGoForward = useUiStore((ui) => ui.history.forward.length > 0)
   return { canGoBack, canGoForward }
 }

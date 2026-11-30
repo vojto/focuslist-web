@@ -70,7 +70,7 @@ export default function TaskListPane({
         setActivePane(paneId)
       }}
     >
-      <PaneTopBar onClose={onClose} paneId={paneId}>
+      <PaneTopBar onClose={onClose}>
         <PaneTitle isPlaceholder={isPlaceholder}>
           {isNext && (
             <SfIcon className="size-3.5 text-amber-500" name="star.fill" />

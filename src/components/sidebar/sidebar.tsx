@@ -8,6 +8,8 @@ import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import SfIcon from "../../ui/sf-icon"
 import ToolbarButton from "../../ui/toolbar-button"
+import TopBar from "../../ui/top-bar"
+import HistoryButtons from "./history-buttons"
 import ProjectList from "./project-list"
 import SidebarRowCard from "./sidebar-row-card"
 
@@ -28,9 +30,12 @@ export default function Sidebar() {
 
   return (
     <aside className="flex h-full min-h-0 min-w-0 flex-col bg-neutral-100">
-      {/* Stands in for the hidden title bar: clear of the traffic lights,
-          and the window drags from it. */}
-      <div className="h-7 shrink-0" data-tauri-drag-region />
+      {/* Where the window's title bar would be: the traffic lights sit on
+          its left (centered in it by tauri.conf.json), back and forward on
+          its right. */}
+      <TopBar>
+        <HistoryButtons />
+      </TopBar>
       {/* Right-clicking the empty space offers what the footer button does.
           A row right-clicked opens its own menu and stops the event there. */}
       <ContextMenu

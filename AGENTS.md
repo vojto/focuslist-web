@@ -67,10 +67,12 @@ code structure, helper extraction, naming, change scope, and verification.
     `store/schema.ts` (`createAppStore`, `createAppIndexes`,
     `restoreNextList`).
 - The Mac window has no title bar (`titleBarStyle: Overlay`), so every
-  pane starts with its top toolbar, `ui/top-bar.tsx` (the twin of
-  `ui/bottom-bar.tsx`), which drags the window. The sidebar has a plain
-  drag strip there instead, clear of the traffic lights. A new top-level
-  panel needs one or the other.
+  pane and the sidebar start with a top toolbar, `ui/top-bar.tsx` (the
+  twin of `ui/bottom-bar.tsx`), which drags the window. The traffic lights
+  sit in the sidebar's, centered by `trafficLightPosition` in
+  `src-tauri/tauri.conf.json` (adjust it if the bar's height changes). A
+  new top-level panel needs one too. Icon-only buttons in those bars are
+  `ui/toolbar-icon-button.tsx`: just the glyph, no padding or hover box.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.
@@ -183,11 +185,12 @@ docs or memory.
     that empties the pane ("Close Pane" in the right-click menu does the
     same). A pane's title goes in that toolbar too (`PaneTitle`),
     not in the body.
-  - **Each pane has its own history**, like a browser tab (`leftHistory` /
-    `rightHistory` in the UI store, session only). Opening a view and
-    closing a pane are both steps (`openView` pushes what was
-    there); the back and forward buttons in the pane's toolbar and Cmd-[ /
-    Cmd-] for the active pane walk them (`goBack` / `goForward`).
+  - **One history for both panes**, like a browser (`history` in the UI
+    store, session only). Each entry is what both panes showed. Opening a
+    view and closing a pane are steps, and a sidebar click that fills both
+    panes is one step (`openViews`). The back and forward buttons at the
+    right of the sidebar's toolbar (`sidebar/history-buttons.tsx`) and
+    Cmd-[ / Cmd-] walk it (`goBack` / `goForward`).
   - Both panes may show the same view, even the same list. That is why drag
     ids name the pane as well as the task (`task-list/dnd-ids.ts`).
   - **Logging.** Checking a task off leaves it in its list, crossed out.

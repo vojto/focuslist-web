@@ -10,7 +10,7 @@ import {
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView, stepView, uiState } from "../ui-store"
+import { closeView, openView, openViews, stepView, uiState } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
@@ -22,8 +22,9 @@ import { commitEditor } from "./editor"
  * - The task editor sits over the right pane, so changing what that pane
  *   shows first ends the editor, keeping what was typed, rather than
  *   changing a pane you cannot see.
- * - Each pane keeps its own history, like a browser tab: opening and
- *   closing are steps, and goBack / goForward walk them.
+ * - The app keeps one history of both panes, like a browser: opening and
+ *   closing are steps (a sidebar click filling both panes is one), and
+ *   goBack / goForward walk them.
  */
 export function openInPane(db: Db, paneId: PaneId, view: PaneView) {
   leavePane(db, paneId)
@@ -38,18 +39,19 @@ function leavePane(db: Db, paneId: PaneId) {
   }
 }
 
-// A pane's back and forward buttons, and Cmd-[ / Cmd-] for the active pane.
-export function goBack(db: Db, paneId: PaneId) {
-  leavePane(db, paneId)
-  stepView(paneId, "back")
+// The sidebar's back and forward buttons, and Cmd-[ / Cmd-]. Either may
+// change the right pane, so the editor over it ends first.
+export function goBack(db: Db) {
+  commitEditor(db)
+  stepView("back")
 }
 
-export function goForward(db: Db, paneId: PaneId) {
-  leavePane(db, paneId)
-  stepView(paneId, "forward")
+export function goForward(db: Db) {
+  commitEditor(db)
+  stepView("forward")
 }
 
-export function activePaneId(): PaneId {
+function activePaneId(): PaneId {
   return uiState().activePaneId ?? LEFT_PANE_ID
 }
 
@@ -59,20 +61,21 @@ export function openInActivePane(db: Db, view: PaneView) {
   openInPane(db, activePaneId(), view)
 }
 
-// The sidebar's two kinds of row fill both panes at once. The right pane
-// goes first so the left one, opened last, ends up the active pane.
+// The sidebar's two kinds of row fill both panes at once, as one step back,
+// and leave the left one active. Both change the right pane, so the editor
+// over it ends first.
 
 // The Dashboard: Next on the left, This Week on the right.
 export function openDashboard(db: Db) {
-  openInPane(db, RIGHT_PANE_ID, WEEK_VIEW)
-  openInPane(db, LEFT_PANE_ID, NEXT_VIEW)
+  commitEditor(db)
+  openViews({ left: NEXT_VIEW, right: WEEK_VIEW }, LEFT_PANE_ID)
 }
 
 // A project on the left and, on the right, the Logbook, which shows the
 // list in the other pane: this project's own.
 export function openProject(db: Db, listId: ListId) {
-  openInPane(db, RIGHT_PANE_ID, LOGBOOK_VIEW)
-  openInPane(db, LEFT_PANE_ID, listView(listId))
+  commitEditor(db)
+  openViews({ left: listView(listId), right: LOGBOOK_VIEW }, LEFT_PANE_ID)
 }
 
 // The projects by number, as the keyboard opens them: 1 to 9 in order, the

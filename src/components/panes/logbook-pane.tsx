@@ -56,7 +56,7 @@ export default function LogbookPane({
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
-      <PaneTopBar onClose={onClose} paneId={paneId}>
+      <PaneTopBar onClose={onClose}>
         <PaneTitle>
           Logbook
           <span className="font-normal text-neutral-400">{listName}</span>
