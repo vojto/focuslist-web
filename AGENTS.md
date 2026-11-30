@@ -24,6 +24,9 @@ code structure, helper extraction, naming, change scope, and verification.
   (Playwright required by absolute path from the sibling `focustask`
   checkout). If a DOM change breaks their selectors, adapt the selectors —
   never weaken what they assert. The user runs them.
+- Work directly on `main`. Never create a branch, a worktree branch, or a
+  pull request — every commit goes straight to `main` and is pushed there.
+  If you find yourself on another branch, switch back to `main` first.
 - Commit and push automatically as work progresses. Once a change is
   complete and verifying clean, `git add -A && git commit` it with a
   descriptive message and `git push origin main` — don't wait to be asked.
