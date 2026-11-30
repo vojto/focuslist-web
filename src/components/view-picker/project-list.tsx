@@ -44,16 +44,15 @@ export default function ProjectList({
 
   return (
     <section aria-label="Projects">
-      <div className="px-3 text-xs font-semibold uppercase tracking-wider text-neutral-400">
-        Projects
-      </div>
+      {/* A subtle line sets the projects apart from the fixed views above. */}
+      <hr className="mx-3 border-neutral-200" />
 
       <DragDropProvider
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <nav aria-label="Projects" className="mt-2 space-y-0.5">
+        <nav aria-label="Projects" className="mt-6 space-y-0.5">
           {projectIds.map((projectId, index) => (
             <ProjectRow
               index={index}
