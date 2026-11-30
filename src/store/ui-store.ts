@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware"
 import {
   isSameView,
   LEFT_PANE_ID,
-  TODAY_VIEW,
+  NEXT_VIEW,
   type ListId,
   type PaneId,
   type PaneView,
@@ -66,8 +66,8 @@ interface UiState {
 const INITIAL_UI_STATE: UiState = {
   sidebarWidth: 224,
   projectWidth: undefined,
-  // A fresh app opens on Today rather than on an empty column.
-  leftView: TODAY_VIEW,
+  // A fresh app opens on Next rather than on an empty column.
+  leftView: NEXT_VIEW,
   rightView: undefined,
   isRightPaneOpen: false,
   activePaneId: undefined,

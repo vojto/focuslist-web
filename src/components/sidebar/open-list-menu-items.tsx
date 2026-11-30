@@ -10,7 +10,7 @@ import { ContextMenuItem } from "../../ui/context-menu"
 
 /*
  * The two ways to put a list on screen, as the top of a sidebar row's
- * right-click menu. Shared by the Today row and the project rows so both
+ * right-click menu. Shared by the Next row and the project rows so both
  * offer the same words in the same order.
  */
 export default function OpenListMenuItems({ listId }: { listId: ListId }) {

@@ -4,8 +4,8 @@ import {
   LEFT_PANE_ID,
   listView,
   RIGHT_PANE_ID,
-  TODAY_LIST_ID,
-  TODAY_VIEW,
+  NEXT_LIST_ID,
+  NEXT_VIEW,
   type PaneId,
   type PaneView,
 } from "../schema"
@@ -32,12 +32,12 @@ export function openInPane(db: Db, paneId: PaneId, view: PaneView) {
   openView(paneId, view)
 }
 
-// The lists by number, as the keyboard opens them: 0 is Today, and 1 to 9
+// The lists by number, as the keyboard opens them: 0 is Next, and 1 to 9
 // are the projects in sidebar order. A number with no project does nothing.
 export function openListByNumber(db: Db, number: number) {
   const listId =
     number === 0
-      ? TODAY_LIST_ID
+      ? NEXT_LIST_ID
       : db.indexes.getSliceRowIds("listsByKind", "project")[number - 1]
   if (listId !== undefined) {
     openInPane(db, LEFT_PANE_ID, listView(listId))
@@ -74,7 +74,7 @@ export function toggleRightPane(db: Db) {
 // screen already and stays where it is.
 export function toggleInRightPane(db: Db, view: PaneView) {
   const { isRightPaneOpen, leftView, openTodoId, rightView } = uiState()
-  if (isSameView(leftView ?? TODAY_VIEW, view)) {
+  if (isSameView(leftView ?? NEXT_VIEW, view)) {
     return
   }
   const isShowing =

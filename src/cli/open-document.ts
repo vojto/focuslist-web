@@ -8,7 +8,7 @@ import {
   createAppIndexes,
   createAppStore,
   INITIAL_CONTENT,
-  restoreTodayList,
+  restoreNextList,
 } from "../store/schema"
 
 /*
@@ -30,7 +30,7 @@ export async function withDocument(run: (db: Db) => void) {
   const store = createAppStore()
   const persister = createFilePersister(store, DATA_FILE)
   await persister.load(INITIAL_CONTENT)
-  restoreTodayList(store)
+  restoreNextList(store)
 
   const loaded = store.getJson()
   run({

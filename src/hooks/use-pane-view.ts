@@ -1,7 +1,7 @@
 import { useHasRow } from "../store/hooks"
 import {
   isSameView,
-  TODAY_VIEW,
+  NEXT_VIEW,
   viewListId,
   type ListView,
   type PaneView,
@@ -14,7 +14,7 @@ import { useOpenTodoId } from "./use-open-todo"
  * The stored views are resolved here, the way every stored id is, so nothing
  * ever has to clean them up:
  * - The left pane always shows a list. With nothing stored, or a list that
- *   has been deleted, it shows Today.
+ *   has been deleted, it shows Next.
  * - The right pane shows its view unless that is a list that no longer
  *   exists, or the one the left pane is already showing.
  */
@@ -28,7 +28,7 @@ export function usePaneViews(): {
   const hasLeftList = useHasRow("lists", viewListId(leftView) ?? "")
   const hasRightList = useHasRow("lists", viewListId(rightView) ?? "")
 
-  const left = leftView?.kind === "list" && hasLeftList ? leftView : TODAY_VIEW
+  const left = leftView?.kind === "list" && hasLeftList ? leftView : NEXT_VIEW
   const isRightGone = rightView?.kind === "list" && !hasRightList
   const right =
     isRightGone || isSameView(rightView, left) ? undefined : rightView

@@ -1,6 +1,7 @@
 import type { PaneId, PaneView } from "../../store/schema"
 import LogbookPane from "./logbook-pane"
 import TaskListPane from "./task-list-pane"
+import WeekPane from "./week-pane"
 
 /*
  * Draws whatever a pane is showing. This is the one place that turns a kind
@@ -24,5 +25,7 @@ export default function ViewPane({
       )
     case "logbook":
       return <LogbookPane onClose={onClose} paneId={paneId} />
+    case "week":
+      return <WeekPane onClose={onClose} paneId={paneId} />
   }
 }

@@ -43,12 +43,12 @@ export interface Command {
   run: (context: CommandContext) => void
 }
 
-// Opening a list by its number: 0 is Today, 1 to 9 the projects in sidebar
+// Opening a list by its number: 0 is Next, 1 to 9 the projects in sidebar
 // order. Ten commands rather than one with an argument, so each can be bound
 // to a key like any other.
 function openListCommand(number: number): Command {
   return {
-    title: number === 0 ? "Open Today" : `Open project ${String(number)}`,
+    title: number === 0 ? "Open Next" : `Open project ${String(number)}`,
     run: ({ db }) => {
       openListByNumber(db, number)
     },
@@ -89,7 +89,8 @@ export const COMMANDS = {
       toggleRightPane(db)
     },
   },
-  "rightPane.today": rightPaneCommand("today"),
+  "rightPane.next": rightPaneCommand("next"),
+  "rightPane.week": rightPaneCommand("week"),
   "rightPane.logbook": rightPaneCommand("logbook"),
   "task.create": {
     title: "New task",

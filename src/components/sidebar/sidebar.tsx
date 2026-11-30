@@ -8,11 +8,12 @@ import { openInPane } from "../../store/operations/panes"
 import {
   LEFT_PANE_ID,
   listView,
-  TODAY_LIST_ID,
+  NEXT_LIST_ID,
   type ListId,
 } from "../../store/schema"
 import ProjectList from "./project-list"
-import TodayRow from "./today-row"
+import NextRow from "./next-row"
+import WeekRow from "./week-row"
 import SfIcon from "../../ui/sf-icon"
 import BottomBar from "../../ui/bottom-bar"
 
@@ -38,10 +39,13 @@ export default function Sidebar() {
       <ContextMenu
         trigger={
           <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
-            <TodayRow
-              isSelected={selectedListId === TODAY_LIST_ID}
-              onSelect={handleSelect}
-            />
+            <div className="mb-4">
+              <NextRow
+                isSelected={selectedListId === NEXT_LIST_ID}
+                onSelect={handleSelect}
+              />
+              <WeekRow />
+            </div>
             <ProjectList
               onSelect={handleSelect}
               selectedListId={selectedListId}

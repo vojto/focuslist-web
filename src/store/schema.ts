@@ -5,7 +5,9 @@ import { logbookMonthOf, logbookSliceId } from "./logbook"
 // Doubles as the localStorage key.
 export const STORE_ID = "focuslist"
 
-export const TODAY_LIST_ID = "today"
+// Next was called Today until it was renamed. Its id stays "today" because
+// every task scheduled onto it is stored with that listId.
+export const NEXT_LIST_ID = "today"
 
 // The two panes of the split view. The left one is the primary pane, where
 // a list picked in the sidebar opens; the right one is the secondary pane.
@@ -19,10 +21,11 @@ export type ListId = string
 export type PaneId = string
 
 // What a pane is looking at. A pane does not hold "a list id" — it holds a
-// view, and a list is just one kind of view. Today is a list like any other,
+// view, and a list is just one kind of view. Next is a list like any other,
 // so it needs no kind of its own. The Logbook is the second kind: the logged
 // tasks of the list in the left pane. It names no list of its own: it is
-// always the one for the list on screen. The kinds still to come (snoozed tasks) are
+// always the one for the list on screen. This Week is the third: the days of
+// the current week, opened in the right pane. The kinds still to come (snoozed tasks) are
 // new members of this union; adding one makes the compiler point at every
 // place that has to decide what it means.
 export interface ListView {
@@ -34,15 +37,21 @@ export interface LogbookView {
   kind: "logbook"
 }
 
-export type PaneView = ListView | LogbookView
+export interface WeekView {
+  kind: "week"
+}
+
+export type PaneView = ListView | LogbookView | WeekView
 
 export function listView(listId: ListId): ListView {
   return { kind: "list", listId }
 }
 
-export const TODAY_VIEW = listView(TODAY_LIST_ID)
+export const NEXT_VIEW = listView(NEXT_LIST_ID)
 
 export const LOGBOOK_VIEW: LogbookView = { kind: "logbook" }
+
+export const WEEK_VIEW: WeekView = { kind: "week" }
 
 // The list a view shows, for the views that show one.
 export function viewListId(view: PaneView | undefined): ListId | undefined {
@@ -65,7 +74,7 @@ export interface Pane {
 
 // Two tables, SQL-style. A todo *shows* in exactly one list (`listId`,
 // ordered by fractional `position` within it) but *belongs* to a project
-// (`projectId`), which scheduling onto Today never touches.
+// (`projectId`), which scheduling onto Next never touches.
 //
 // The `todos` table holds both kinds of row a list can show: tasks and the
 // section headings between them. A section owns no tasks — the tasks under
@@ -75,7 +84,7 @@ export interface Pane {
 // anything but its own position.
 export const TABLES_SCHEMA = {
   lists: {
-    kind: { type: "string" }, // "today" | "project"
+    kind: { type: "string" }, // "next" | "project"
     name: { type: "string" },
     position: { type: "number" },
     // Icon key from ui/project-icons.ts. Undefaulted, so the schema needs no
@@ -134,7 +143,7 @@ export const createAppStore = () =>
 // - loggedByListAndMonth: the logged tasks of a list completed in one
 //   month, newest first, for its Logbook (slice names in ./logbook.ts). A
 //   task is in the Logbook of the list it was logged from and of the project
-//   it belongs to, so a book finished from Today still shows under Books.
+//   it belongs to, so a book finished from Next still shows under Books.
 // - listsByKind: the lists of a kind, by fractional position.
 export const createAppIndexes = (store: Store<Schemas>) =>
   createIndexes(store)
@@ -177,25 +186,25 @@ export const createAppIndexes = (store: Store<Schemas>) =>
     )
     .setIndexDefinition("listsByKind", "lists", "kind", "position")
 
-// The Today list is a structural invariant: seeded on first run via
-// INITIAL_CONTENT and restored on load if missing (restoreTodayList).
-const TODAY_LIST_ROW = {
-  kind: "today",
-  name: "Today",
+// The Next list is a structural invariant: seeded on first run via
+// INITIAL_CONTENT and written back on every load (restoreNextList).
+const NEXT_LIST_ROW = {
+  kind: "next",
+  name: "Next",
   position: 0,
 } as const
 
-// Run after every load, by the app and the CLI alike: Today is not just
+// Run after every load, by the app and the CLI alike: Next is not just
 // first-run seed data, so it comes back even if the persisted document was
-// damaged or predates it.
-export function restoreTodayList(store: Store<Schemas>) {
-  if (!store.hasRow("lists", TODAY_LIST_ID)) {
-    store.setRow("lists", TODAY_LIST_ID, TODAY_LIST_ROW)
-  }
+// damaged or predates it. Nothing can rename it, so the row is written
+// whole every time, which also turns a document from before the rename
+// (kind and name "Today") into one that says Next.
+export function restoreNextList(store: Store<Schemas>) {
+  store.setRow("lists", NEXT_LIST_ID, NEXT_LIST_ROW)
 }
 
 // Used only when nothing has been persisted yet.
 export const INITIAL_CONTENT: Content<Schemas, true> = [
-  { lists: { [TODAY_LIST_ID]: TODAY_LIST_ROW } },
+  { lists: { [NEXT_LIST_ID]: NEXT_LIST_ROW } },
   {},
 ]

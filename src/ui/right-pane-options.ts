@@ -1,4 +1,9 @@
-import { LOGBOOK_VIEW, TODAY_VIEW, type PaneView } from "../store/schema"
+import {
+  LOGBOOK_VIEW,
+  NEXT_VIEW,
+  WEEK_VIEW,
+  type PaneView,
+} from "../store/schema"
 
 /*
  * The things the right pane offers to show: the one table behind the menu an
@@ -10,10 +15,16 @@ import { LOGBOOK_VIEW, TODAY_VIEW, type PaneView } from "../store/schema"
  */
 export const RIGHT_PANE_OPTIONS = [
   {
-    id: "today",
-    label: "Today",
+    id: "next",
+    label: "Next",
     symbol: "star",
-    view: TODAY_VIEW,
+    view: NEXT_VIEW,
+  },
+  {
+    id: "week",
+    label: "This Week",
+    symbol: "calendar",
+    view: WEEK_VIEW,
   },
   // The Logbook of the list in the left pane.
   {

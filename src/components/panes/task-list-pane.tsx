@@ -39,10 +39,10 @@ export default function TaskListPane({
   // inline rename, or the editor that has taken the pane beside it. One tint
   // for both, so the two ways of editing a task read as one state.
   const isEditingTask = isPaneEditing || openTodoId !== undefined
-  const isToday = kind === "today"
+  const isNext = kind === "next"
   const hasCompletedTasks = useSliceRowIds("completedByList", listId).length > 0
   // An unnamed project shows the placeholder title in gray, matching its
-  // sidebar row. Today always has its name.
+  // sidebar row. Next always has its name.
   const { isPlaceholder, text: title } = displayName(
     name,
     PROJECT_PLACEHOLDER_NAME,
@@ -72,7 +72,7 @@ export default function TaskListPane({
     >
       <PaneTopBar paneId={paneId}>
         <PaneTitle isPlaceholder={isPlaceholder}>
-          {isToday && (
+          {isNext && (
             <SfIcon className="size-3.5 text-amber-500" name="star.fill" />
           )}
           {title}

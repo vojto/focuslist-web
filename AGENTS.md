@@ -2,7 +2,7 @@
 
 ## About this project
 
-A local-first todo app ("focuslist"): a Today list plus per-project lists.
+A local-first todo app ("focuslist"): a Next list plus per-project lists, and a This Week view.
 React 19 + Vite + TypeScript (strict, `noUncheckedIndexedAccess`) + Tailwind
 v4, TinyBase v9 for the document, Zustand for UI state, `@dnd-kit/react` for
 drag and drop, `@base-ui/react` for menus and dialogs. No router.
@@ -61,7 +61,7 @@ code structure, helper extraction, naming, change scope, and verification.
     `HOME=/some/scratch/dir fl lists`.
   - What the app and the CLI both need to set up a store lives in
     `store/schema.ts` (`createAppStore`, `createAppIndexes`,
-    `restoreTodayList`).
+    `restoreNextList`).
 - The Mac window has no title bar (`titleBarStyle: Overlay`), so every
   panel starts with something that drags the window: the sidebar with
   `ui/window-drag-strip.tsx`, which also clears the traffic lights, and each
@@ -147,10 +147,14 @@ docs or memory.
     `static-components` flags it. Render it off the entry: `<icon.Icon />`.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
+- **Next was called Today.** Its list id is still `"today"` in stored
+  data, so existing tasks keep pointing at it. Everything else says Next.
 - **The split view is a sidebar plus two panes** (`screens/main-screen.tsx`),
   and a pane shows a _view_, never a bare list id. `PaneView` in
-  `store/schema.ts` is a union tagged by `kind`: `"list"` (Today is just a
-  list) and `"logbook"`. A new kind (snoozed tasks) is a new union member, a
+  `store/schema.ts` is a union tagged by `kind`: `"list"` (Next is just a
+  list), `"logbook"` and `"week"` (This Week, the days of the current
+  week; its sidebar row shows it in the right pane, since the left pane
+  only shows lists). A new kind (snoozed tasks) is a new union member, a
   case in `panes/view-pane.tsx` — the one place that turns a view into a
   component — and a row in `ui/right-pane-options.ts`. `Pane` (what the
   keyboard and the drag work on) is narrower: only a pane showing a list.
@@ -163,7 +167,7 @@ docs or memory.
     the pane's own "Close Pane" drive the right one. A view is on screen
     once — opening it where the other pane already has it swaps the two.
   - The left pane always shows a list — there is no "nothing selected".
-    `usePaneViews` falls back to Today when the stored view is missing or
+    `usePaneViews` falls back to Next when the stored view is missing or
     its list is gone.
   - The right pane is off by default (`isRightPaneOpen`, persisted). The
     toggle button (`panes/right-pane-toggle.tsx`) and Cmd-Period switch it
@@ -191,7 +195,7 @@ docs or memory.
     only in the Logbook. The Logbook is per list: the pane shows the one
     for the list in the left pane (the view names no list).
     A task is in the Logbook of the list it was logged from and of its
-    project, so a task finished from Today still shows under its project.
+    project, so a task finished from Next still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by
     the month of it (`store/logbook.ts` names the index slices, one per
     list and month, so an empty month is never drawn). It works through
@@ -203,15 +207,15 @@ docs or memory.
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
-  - Cmd-0 opens Today and Cmd-1 to Cmd-9 the projects in sidebar order
-    (`openListByNumber`). Cmd-Shift-T and Cmd-Shift-L show Today and the
-    Logbook in the right pane, switching the pane on if it is off, and
+  - Cmd-0 opens Next and Cmd-1 to Cmd-9 the projects in sidebar order
+    (`openListByNumber`). Cmd-Shift-T, Cmd-Shift-W and Cmd-Shift-L show
+    Next, This Week and the Logbook in the right pane, switching the pane on if it is off, and
     close the pane when that view is already showing (`toggleInRightPane`).
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
     typing it out, so the label cannot drift from the binding.
   - The smoke scripts still expect the old layout (project left, Today
-    always right). Their setup needs to open Today in the secondary pane
+    always right; Today is now Next). Their setup needs to open Next in the secondary pane
     first; what they assert is unchanged.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The

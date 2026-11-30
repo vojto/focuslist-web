@@ -81,12 +81,12 @@ export default function TaskRowCard({
 
 // How a task is crossed off, which depends on the list it is showing in. A
 // project list holds only that project's tasks, so which project a row came
-// from is never in question and the control is a plain checkbox. Today mixes
+// from is never in question and the control is a plain checkbox. Next mixes
 // tasks from every project, and there the glyph saying where a row came from
 // earns the spot — so it becomes the control itself rather than pushing a
 // checkbox aside. One thing in the row's left column either way.
 //
-// A task created straight into Today belongs to no project, so it has no glyph
+// A task created straight into Next belongs to no project, so it has no glyph
 // to show and falls back to the checkbox: a stand-in icon there would claim a
 // project the task doesn't have.
 //
@@ -104,14 +104,14 @@ function TaskCompletionControl({
   const projectId = useCell("todos", todoId, "projectId")
   const { isCompleted, toggleTodo } = useTodoCompletion(todoId)
 
-  if (kind !== "today" || projectId === undefined) {
-    // Reaching here with a Today list means the task has no project, so this
+  if (kind !== "next" || projectId === undefined) {
+    // Reaching here with a Next list means the task has no project, so this
     // checkbox is sitting in the same column as other rows' project glyphs.
     // Those fade to grey when completed rather than filling in, so this one
     // does too: the box stays empty and only its tick greys in. In a project
     // list nothing shares that column, and the checkbox fills in as usual.
     const checkedClass =
-      kind === "today"
+      kind === "next"
         ? "checked:bg-transparent checked:bg-checkmark-muted"
         : "checked:border-blue-500 checked:bg-blue-500 checked:bg-checkmark"
 
@@ -170,7 +170,7 @@ function TaskEstimateBadge({
   )
 }
 
-// Which project a task came from — drawn only in Today, where rows from
+// Which project a task came from — drawn only in Next, where rows from
 // different projects sit together and the question is worth answering. Only
 // asked for a task that has a project; a project whose own icon is missing or
 // unrecognized still resolves to the default icon. Its own component so
