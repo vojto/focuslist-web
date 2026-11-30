@@ -3,21 +3,28 @@ import { useSortable } from "@dnd-kit/react/sortable"
 import { useIsProjectEditing } from "../../hooks/use-project-editing"
 import { useCell, useDb } from "../../store/hooks"
 import { deleteProject, renameProject } from "../../store/operations/lists"
-import type { ListId } from "../../store/schema"
+import { listView, type ListId } from "../../store/schema"
 import { editProject, openIconPicker } from "../../store/ui-store"
-import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
+import {
+  ContextMenu,
+  ContextMenuItem,
+  ContextMenuSeparator,
+} from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import { projectIcon } from "../../ui/project-icons"
 import InlineEditInput from "../../ui/inline-edit-input"
-import OptionRowCard from "./option-row-card"
+import OpenInRightPaneItem from "./open-in-right-pane-item"
+import SidebarRowCard from "./sidebar-row-card"
 
 export default function ProjectRow({
   index,
+  isSelected,
   onOpen,
   projectId,
   shortcut,
 }: {
   index: number
+  isSelected: boolean
   onOpen: (projectId: ListId) => void
   projectId: ListId
   shortcut: string | undefined
@@ -56,7 +63,11 @@ export default function ProjectRow({
   if (isEditing) {
     return (
       <div ref={ref} className="w-full">
-        <OptionRowCard symbol={symbol} label={name ?? ""}>
+        <SidebarRowCard
+          isSelected={isSelected}
+          label={name ?? ""}
+          symbol={symbol}
+        >
           <InlineEditInput
             className="min-w-0 flex-1 bg-transparent p-0 outline-none"
             initialValue={name ?? ""}
@@ -70,7 +81,7 @@ export default function ProjectRow({
               editProject(undefined)
             }}
           />
-        </OptionRowCard>
+        </SidebarRowCard>
       </div>
     )
   }
@@ -82,7 +93,7 @@ export default function ProjectRow({
           ref={ref}
           className="block w-full outline-none data-[dnd-dragging]:rounded-lg data-[dnd-dragging]:bg-white data-[dnd-dragging]:shadow-sm data-[dnd-placeholder]:rounded-lg data-[dnd-placeholder]:bg-neutral-200/60 [&[data-dnd-placeholder]_:is(span,svg)]:invisible"
           onClick={() => onOpen(projectId)}
-          // The empty pane behind us opens its own menu on background
+          // The sidebar behind us opens its own menu on background
           // right-clicks; keep row right-clicks from reaching it so only the
           // row menu opens.
           onContextMenu={(event) => {
@@ -91,7 +102,8 @@ export default function ProjectRow({
           onDoubleClick={handleEdit}
           type="button"
         >
-          <OptionRowCard
+          <SidebarRowCard
+            isSelected={isSelected}
             symbol={symbol}
             isPlaceholder={isPlaceholder}
             label={text}
@@ -100,6 +112,8 @@ export default function ProjectRow({
         </button>
       }
     >
+      <OpenInRightPaneItem view={listView(projectId)} />
+      <ContextMenuSeparator />
       <ContextMenuItem onClick={handleChangeIcon}>Change Icon…</ContextMenuItem>
       <ContextMenuItem danger onClick={handleDelete}>
         Delete

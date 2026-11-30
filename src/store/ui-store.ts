@@ -28,8 +28,8 @@ import {
 
 // Where a pane has been and, after going back, where it can go forward to,
 // like a browser tab. An entry is what the pane showed, nothing included:
-// closing a pane to its menu is a step too. Entries are resolved like the
-// current view, so one naming a deleted list comes back as the menu.
+// closing a pane is a step too. Entries are resolved like the current
+// view, so one naming a deleted list comes back empty.
 interface PaneHistory {
   back: (PaneView | undefined)[]
   forward: (PaneView | undefined)[]
@@ -39,10 +39,11 @@ const EMPTY_HISTORY: PaneHistory = { back: [], forward: [] }
 
 interface UiState {
   // Chrome (persisted).
+  sidebarWidth: number
   // The right pane's width; unset, the two panes split the window evenly.
   rightPaneWidth: number | undefined
   // What each pane of the split view shows, or nothing, in which case the
-  // pane offers what it could show. Read them through usePaneViews, which
+  // pane is a grey area. Read them through usePaneViews, which
   // resolves a view that can no longer be drawn to nothing.
   leftView: PaneView | undefined
   rightView: PaneView | undefined
@@ -75,8 +76,9 @@ interface UiState {
 }
 
 const INITIAL_UI_STATE: UiState = {
+  sidebarWidth: 224,
   rightPaneWidth: undefined,
-  // A fresh app opens on two empty panes, each offering what it can show.
+  // A fresh app opens on two empty panes, filled from the sidebar.
   leftView: undefined,
   rightView: undefined,
   leftHistory: EMPTY_HISTORY,
@@ -95,7 +97,8 @@ const INITIAL_UI_STATE: UiState = {
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
-    partialize: ({ rightPaneWidth, leftView, rightView }) => ({
+    partialize: ({ sidebarWidth, rightPaneWidth, leftView, rightView }) => ({
+      sidebarWidth,
       rightPaneWidth,
       leftView,
       rightView,
@@ -188,7 +191,7 @@ function paneKeys(paneId: PaneId) {
     : ({ view: "rightView", history: "rightHistory" } as const)
 }
 
-// Shows a view in a pane, or nothing (its menu), and makes it the active
+// Shows a view in a pane, or nothing, and makes it the active
 // pane. Like following a link: what it showed goes on its back list and its
 // forward list is dropped. Showing what is already there is no step at all.
 // Both panes may show the same view.
@@ -210,7 +213,7 @@ export function openView(paneId: PaneId, view: PaneView | undefined) {
   })
 }
 
-// Empties a pane, which then offers what it could show. A step in its
+// Empties a pane, leaving a grey area. A step in its
 // history like any other, so Back brings the view back.
 export function closeView(paneId: PaneId) {
   openView(paneId, undefined)
@@ -248,6 +251,10 @@ export function editProject(projectId: ListId | undefined) {
 // open. Passing undefined closes it.
 export function openIconPicker(projectId: ListId | undefined) {
   useUiStore.setState({ iconPickerProjectId: projectId })
+}
+
+export function setSidebarWidth(width: number) {
+  useUiStore.setState({ sidebarWidth: width })
 }
 
 export function setRightPaneWidth(width: number) {

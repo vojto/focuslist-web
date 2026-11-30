@@ -10,14 +10,16 @@ import { sealUndoStep } from "../../store/operations/undo"
 import ProjectRow from "./project-row"
 
 /*
- * The projects in an empty pane's menu, in order, each with the Cmd-number
- * that opens it (the first nine have one). Drag a row to reorder, double-
- * click to rename, right-click to change the icon or delete.
+ * The sidebar's projects, in order, each with the Cmd-number that opens it
+ * (the first nine have one). Drag a row to reorder, double-click to rename,
+ * right-click to open in the right pane, change the icon or delete.
  */
 export default function ProjectList({
   onOpen,
+  selectedListId,
 }: {
   onOpen: (listId: ListId) => void
+  selectedListId: ListId | undefined
 }) {
   const db = useDb()
   const projectIds = useSliceRowIds("listsByKind", "project")
@@ -52,10 +54,11 @@ export default function ProjectList({
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <nav aria-label="Projects" className="mt-6 space-y-0.5">
+        <nav aria-label="Projects" className="mt-4 space-y-0.5">
           {projectIds.map((projectId, index) => (
             <ProjectRow
               index={index}
+              isSelected={projectId === selectedListId}
               key={projectId}
               onOpen={onOpen}
               projectId={projectId}

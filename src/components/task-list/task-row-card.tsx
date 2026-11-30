@@ -7,7 +7,7 @@ import { taskEstimate } from "../../ui/task-estimates"
 import { useTodoCompletion } from "./use-todo-completion"
 import SfIcon from "../../ui/sf-icon"
 
-// The row's visual card, the task-list counterpart of OptionRowCard. It
+// The row's visual card, the task-list counterpart of SidebarRowCard. It
 // reads by id, so every rendering stays in sync. Children replace the title
 // label (the edit input slots in here) so the row keeps identical dimensions
 // in both modes.

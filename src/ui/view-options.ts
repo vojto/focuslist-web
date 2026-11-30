@@ -7,11 +7,11 @@ import {
 
 /*
  * The fixed things a pane can show, above the projects: the one table behind
- * the menu an empty pane draws (panes/empty-pane.tsx) and the keyboard
+ * the sidebar's top rows (sidebar/sidebar.tsx) and the keyboard
  * commands that open each one in the active pane (keyboard/commands.ts,
  * "view.<id>"). A new view (snoozed tasks) is a new row here, a command for
  * it there, and a key in keyboard/keymap.ts. The projects follow these in
- * the menu, each on its own Cmd-number.
+ * the sidebar, each on its own Cmd-number.
  */
 export const VIEW_OPTIONS = [
   {

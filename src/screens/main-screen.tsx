@@ -1,9 +1,9 @@
 import { DragDropProvider } from "@dnd-kit/react"
-import EmptyPane from "../components/panes/empty-pane"
 import IdlePane from "../components/panes/idle-pane"
 import TaskEditorPane from "../components/panes/task-editor-pane"
 import ViewPane from "../components/panes/view-pane"
-import ProjectIconDialog from "../components/view-picker/project-icon-dialog"
+import ProjectIconDialog from "../components/sidebar/project-icon-dialog"
+import Sidebar from "../components/sidebar/sidebar"
 import { useTaskDnd } from "../components/task-list/use-task-dnd"
 import { useOpenTodoId } from "../hooks/use-open-todo"
 import { usePaneViews } from "../hooks/use-pane-view"
@@ -20,13 +20,14 @@ import {
 import PaneSeparator from "../ui/pane-separator"
 import { usePaneWidths } from "./use-pane-widths"
 
-// The split view: two equal panes, always on screen. Each shows a view or,
-// with nothing in it, a menu of what it could show. The task editor sits
-// over the right pane whatever it was showing.
+// The split view: the sidebar and two panes, always on screen. Each pane
+// shows a view or, with nothing in it, a grey area. A sidebar row opens in
+// the left pane. The task editor sits over the right pane whatever it was
+// showing.
 export default function MainScreen() {
   const { left: leftView, right: rightView } = usePaneViews()
   const openTodoId = useOpenTodoId()
-  const { gridTemplateColumns, resizeRight } = usePaneWidths()
+  const { gridTemplateColumns, resizeRight, resizeSidebar } = usePaneWidths()
 
   // The panes showing a list right now, in left-to-right order — what the
   // keyboard arrows between and a drag can land on. The right pane is one of
@@ -50,14 +51,12 @@ export default function MainScreen() {
         className="grid h-dvh w-screen overflow-hidden bg-white"
         style={{ gridTemplateColumns }}
       >
+        <Sidebar />
+        <PaneSeparator label="Resize sidebar" onResize={resizeSidebar} />
         <PaneSlot paneId={LEFT_PANE_ID} view={leftView} />
         <PaneSeparator label="Resize right pane" onResize={resizeRight} />
         {openTodoId === undefined ? (
-          <PaneSlot
-            isIdle={leftView === undefined}
-            paneId={RIGHT_PANE_ID}
-            view={rightView}
-          />
+          <PaneSlot paneId={RIGHT_PANE_ID} view={rightView} />
         ) : (
           <TaskEditorPane todoId={openTodoId} />
         )}
@@ -73,22 +72,18 @@ function listPane(paneId: PaneId, view: PaneView | undefined) {
   return view?.kind === "list" ? ({ paneId, view } satisfies Pane) : undefined
 }
 
-// A pane's view, or its menu when it has none. `isIdle` is for the right
-// pane while the left one is empty too: then it is a blank grey area rather
-// than a second menu.
+// A pane's view, or a grey area when it has none.
 function PaneSlot({
-  isIdle = false,
   paneId,
   view,
 }: {
-  isIdle?: boolean
   paneId: PaneId
   view: PaneView | undefined
 }) {
   const db = useDb()
 
   if (view === undefined) {
-    return isIdle ? <IdlePane paneId={paneId} /> : <EmptyPane paneId={paneId} />
+    return <IdlePane paneId={paneId} />
   }
   return (
     <ViewPane

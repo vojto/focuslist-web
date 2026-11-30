@@ -3,7 +3,7 @@ import { usePaneHistory } from "../../hooks/use-pane-view"
 import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb } from "../../store/hooks"
 import { goBack, goForward } from "../../store/operations/panes"
-import { LEFT_PANE_ID, type PaneId } from "../../store/schema"
+import type { PaneId } from "../../store/schema"
 import SfIcon from "../../ui/sf-icon"
 import ToolbarButton from "../../ui/toolbar-button"
 import TopBar from "../../ui/top-bar"
@@ -11,9 +11,7 @@ import TopBar from "../../ui/top-bar"
 /*
  * The top toolbar of a pane: back and forward through what the pane has
  * shown, its title, and, for a pane showing something, a button on the
- * right that closes it back to its menu. The left
- * pane's toolbar starts after the window's traffic lights, which sit over it
- * now that there is no sidebar.
+ * right that empties it.
  */
 export default function PaneTopBar({
   children,
@@ -29,11 +27,6 @@ export default function PaneTopBar({
 
   return (
     <TopBar>
-      {/* Room for the traffic lights, which drags the window like the rest
-          of the bar. */}
-      {paneId === LEFT_PANE_ID && (
-        <div className="w-16 shrink-0 self-stretch" data-tauri-drag-region />
-      )}
       <ToolbarButton
         aria-label="Back"
         disabled={!canGoBack}

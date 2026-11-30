@@ -68,8 +68,9 @@ code structure, helper extraction, naming, change scope, and verification.
     `restoreNextList`).
 - The Mac window has no title bar (`titleBarStyle: Overlay`), so every
   pane starts with its top toolbar, `ui/top-bar.tsx` (the twin of
-  `ui/bottom-bar.tsx`), which drags the window. The left pane's also keeps
-  clear of the traffic lights. A new top-level panel needs one too.
+  `ui/bottom-bar.tsx`), which drags the window. The sidebar has a plain
+  drag strip there instead, clear of the traffic lights. A new top-level
+  panel needs one or the other.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
   all must pass clean before committing. Don't pipe those through `tail`;
   it swallows the exit code.
@@ -152,8 +153,8 @@ docs or memory.
   app draws; where the keyboard is takes the same grey a hover does.
 - **Next was called Today.** Its list id is still `"today"` in stored
   data, so existing tasks keep pointing at it. Everything else says Next.
-- **The split view is two equal panes and nothing else**
-  (`screens/main-screen.tsx`). There is no sidebar. A pane shows a _view_,
+- **The screen is a sidebar and two panes** (`screens/main-screen.tsx`).
+  A pane shows a _view_,
   never a bare list id. `PaneView` in `store/schema.ts` is a union tagged by
   `kind`: `"list"` (Next is just a list), `"logbook"` and `"week"` (This
   Week, the days of the current week). Either pane can show any view. A new
@@ -167,22 +168,23 @@ docs or memory.
     through `operations/panes.ts`, not the store writers: the task editor
     sits over the right pane, so changing that pane commits the editor
     first.
-  - A pane with nothing in it shows `panes/empty-pane.tsx`: a menu of what
-    it can show — the rows of `ui/view-options.ts` (Next, This Week,
-    Logbook), then the projects (`view-picker/project-list.tsx`), each with
-    its shortcut. Picking one opens it in that pane. Projects are created,
-    renamed (double-click), reordered (drag), re-iconed and deleted there.
-    Both panes start empty. While the left pane is empty, an empty right
-    pane shows no menu, only a grey area (`panes/idle-pane.tsx`), so a
-    fresh window has one menu, on the left.
+  - The sidebar (`sidebar/sidebar.tsx`) lists the rows of
+    `ui/view-options.ts` (Next, This Week, Logbook), then the projects
+    (`sidebar/project-list.tsx`), each with its shortcut. A click opens the
+    row in the **left pane only**; the row for what the left pane shows is
+    highlighted. "Open in Right Pane" in a row's right-click menu is the
+    way to fill the right pane (or click it and use a shortcut). Projects
+    are created, renamed (double-click), reordered (drag), re-iconed and
+    deleted there.
+  - A pane with nothing in it is a plain grey area (`panes/idle-pane.tsx`),
+    no menu. Both panes start empty. Clicking one makes it active.
   - Each pane's top toolbar (`panes/pane-top-bar.tsx`) has a close button
-    that empties the pane back to its menu ("Close Pane" in the right-click
-    menu does the same). The left pane's toolbar leaves room for the
-    traffic lights. A pane's title goes in that toolbar too (`PaneTitle`),
+    that empties the pane ("Close Pane" in the right-click menu does the
+    same). A pane's title goes in that toolbar too (`PaneTitle`),
     not in the body.
   - **Each pane has its own history**, like a browser tab (`leftHistory` /
     `rightHistory` in the UI store, session only). Opening a view and
-    closing a pane to its menu are both steps (`openView` pushes what was
+    closing a pane are both steps (`openView` pushes what was
     there); the back and forward buttons in the pane's toolbar and Cmd-[ /
     Cmd-] for the active pane walk them (`goBack` / `goForward`).
   - Both panes may show the same view, even the same list. That is why drag
@@ -213,9 +215,9 @@ docs or memory.
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
     typing it out, so the label cannot drift from the binding.
-  - The smoke scripts still expect an old layout (a sidebar, Today always
-    on the right). Their setup needs to open a project and Next in the two
-    panes through the empty panes' menus first; what they assert is
+  - The smoke scripts still expect an old layout (Today always on the
+    right). Their setup needs to open a project and Next in the two panes
+    (sidebar click, then "Open in Right Pane") first; what they assert is
     unchanged.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
@@ -227,7 +229,7 @@ docs or memory.
     that is the whole button, with no label, is larger (`size-5`) so it
     reads as a button and is easy to hit.
 - **Components** are grouped by feature under `src/components/`
-  (`view-picker/`, `panes/`, `task-list/`). Default exports, kebab-case
+  (`sidebar/`, `panes/`, `task-list/`). Default exports, kebab-case
   filenames. Generic presentational primitives live in `src/ui/`.
 - **Domain hooks are co-located with their component.** A hook specific to
   one component lives in that component's feature folder; only generic hooks

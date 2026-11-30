@@ -10,11 +10,11 @@ import { closeView, openView, stepView, uiState } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
- * Opening and closing what the two panes show, for the empty panes' menus,
+ * Opening and closing what the two panes show, for the sidebar,
  * the panes' close buttons and the keyboard. ui-store.ts holds the two
  * views; this module owns the rules:
- * - The two panes are equals: either can show any view, and a closed pane
- *   offers what it could show.
+ * - Either pane can show any view. A sidebar click opens in the left one;
+ *   a closed pane is an empty grey area.
  * - The task editor sits over the right pane, so changing what that pane
  *   shows first ends the editor, keeping what was typed, rather than
  *   changing a pane you cannot see.
@@ -64,7 +64,7 @@ export function openListByNumber(db: Db, number: number) {
   }
 }
 
-// Empties a pane, which then offers what it could show.
+// Empties a pane, leaving a grey area.
 export function closePane(db: Db, paneId: PaneId) {
   leavePane(db, paneId)
   closeView(paneId)

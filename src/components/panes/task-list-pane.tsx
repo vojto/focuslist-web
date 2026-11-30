@@ -42,7 +42,7 @@ export default function TaskListPane({
   const isNext = kind === "next"
   const hasCompletedTasks = useSliceRowIds("completedByList", listId).length > 0
   // An unnamed project shows the placeholder title in gray, matching its
-  // row in an empty pane's menu. Next always has its name.
+  // row in the sidebar. Next always has its name.
   const { isPlaceholder, text: title } = displayName(
     name,
     PROJECT_PLACEHOLDER_NAME,
