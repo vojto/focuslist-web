@@ -1,5 +1,4 @@
 import { DragDropProvider } from "@dnd-kit/react"
-import IdlePane from "../components/panes/idle-pane"
 import TaskEditorPane from "../components/panes/task-editor-pane"
 import ViewPane from "../components/panes/view-pane"
 import ProjectIconDialog from "../components/sidebar/project-icon-dialog"
@@ -8,8 +7,6 @@ import { useTaskDnd } from "../components/task-list/use-task-dnd"
 import { useOpenTodoId } from "../hooks/use-open-todo"
 import { usePaneViews } from "../hooks/use-pane-view"
 import { useKeyboard } from "../keyboard/use-keyboard"
-import { useDb } from "../store/hooks"
-import { closePane } from "../store/operations/panes"
 import {
   LEFT_PANE_ID,
   RIGHT_PANE_ID,
@@ -72,24 +69,15 @@ function listPane(paneId: PaneId, view: PaneView | undefined) {
   return view?.kind === "list" ? ({ paneId, view } satisfies Pane) : undefined
 }
 
-// A pane's view, or a grey area when it has none.
-function PaneSlot({
-  paneId,
-  view,
-}: {
-  paneId: PaneId
-  view: PaneView | undefined
-}) {
-  const db = useDb()
-
-  if (view === undefined) {
-    return <IdlePane paneId={paneId} />
-  }
+// A pane's view. No close button for now: the panes move together, so
+// neither can be emptied on its own. To bring the X back, pass `onClose`
+// to ViewPane again (the panes still draw it when given one).
+function PaneSlot({ paneId, view }: { paneId: PaneId; view: PaneView }) {
   return (
     <ViewPane
-      onClose={() => {
-        closePane(db, paneId)
-      }}
+      // onClose={() => {
+      //   closePane(db, paneId)
+      // }}
       paneId={paneId}
       view={view}
     />

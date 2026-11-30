@@ -4,7 +4,6 @@ import {
   goBack,
   goForward,
   openDashboard,
-  openInActivePane,
   openProjectByNumber,
 } from "../store/operations/panes"
 import {
@@ -21,7 +20,6 @@ import {
 import { editTodo } from "../store/ui-store"
 import { redo, undo } from "../store/operations/undo"
 import type { Pane } from "../store/schema"
-import { VIEW_OPTIONS, type ViewOption } from "../ui/view-options"
 
 export interface CommandContext {
   db: Db
@@ -54,21 +52,6 @@ function openListCommand(number: number): Command {
   }
 }
 
-// Opening one of the fixed views in the active pane. One command per view,
-// so each can be bound to a key like any other.
-function viewCommand(id: ViewOption["id"]): Command {
-  const option = VIEW_OPTIONS.find((candidate) => candidate.id === id)
-  if (option === undefined) {
-    throw new Error(`Unknown view ${id}`)
-  }
-  return {
-    title: `Open ${option.label}`,
-    run: ({ db }) => {
-      openInActivePane(db, option.view)
-    },
-  }
-}
-
 export const COMMANDS = {
   "list.open1": openListCommand(1),
   "list.open2": openListCommand(2),
@@ -97,8 +80,6 @@ export const COMMANDS = {
       openDashboard(db)
     },
   },
-  "view.week": viewCommand("week"),
-  "view.logbook": viewCommand("logbook"),
   "task.create": {
     title: "New task",
     run: ({ db, panes }) => {

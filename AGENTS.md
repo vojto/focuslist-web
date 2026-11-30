@@ -162,33 +162,33 @@ docs or memory.
   Week, the days of the current week). Either pane can show any view. A new
   kind (snoozed tasks) is a new union member, a case in
   `panes/view-pane.tsx` — the one place that turns a view into a component
-  — and a row in `ui/view-options.ts`. `Pane` (what the keyboard and the
+  — plus a way to open it in `operations/panes.ts`. `Pane` (what the keyboard and the
   drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
-    through `usePaneViews` (`hooks/use-pane-view.ts`): a gone list resolves
-    to nothing. Open and close
-    through `operations/panes.ts`, not the store writers: the task editor
-    sits over the right pane, so changing that pane commits the editor
-    first.
+    through `usePaneViews` (`hooks/use-pane-view.ts`), which always gives
+    both panes something: nothing (or a deleted list) on the left means the
+    Dashboard, and nothing on the right means what the sidebar puts beside
+    the left one. Open through `operations/panes.ts`, not the store
+    writers: the task editor sits over the right pane, so changing the
+    panes commits the editor first.
+  - **For now the panes move together.** Every way of opening fills both
+    (Dashboard, or a project with its Logbook). There is no close button
+    (the X is commented out in `screens/main-screen.tsx`; the panes still
+    draw it when given `onClose`), no "Open in Right Pane", and no
+    shortcut that opens one pane alone.
   - The sidebar (`sidebar/sidebar.tsx`) lists the **Dashboard**, then the
     projects (`sidebar/project-list.tsx`). Each row fills both panes
     (`openDashboard` / `openProject` in `operations/panes.ts`): the
     Dashboard puts Next on the left and This Week on the right; a project
     goes on the left with its own Logbook on the right. The row for what
     the left pane shows is highlighted. A row's shortcut shows only while
-    the pointer is over it. "Open in Right Pane" in a project's right-click
-    menu puts just that list on the right. Projects are created, renamed
+    the pointer is over it. Projects are created, renamed
     (double-click), reordered (drag), re-iconed and deleted there.
-  - A pane with nothing in it is a plain grey area (`panes/idle-pane.tsx`),
-    no menu. Both panes start empty. Clicking one makes it active.
-  - Each pane's top toolbar (`panes/pane-top-bar.tsx`) has a close button
-    that empties the pane ("Close Pane" in the right-click menu does the
-    same). A pane's title goes in that toolbar too (`PaneTitle`),
-    not in the body.
+  - A pane's title goes in its top toolbar (`panes/pane-top-bar.tsx`,
+    `PaneTitle`), not in the body.
   - **One history for both panes**, like a browser (`history` in the UI
-    store, session only). Each entry is what both panes showed. Opening a
-    view and closing a pane are steps, and a sidebar click that fills both
-    panes is one step (`openViews`). The back and forward buttons at the
+    store, session only). Each entry is what both panes showed. Each opening,
+    which fills both panes, is one step (`openViews`). The back and forward buttons at the
     right of the sidebar's toolbar (`sidebar/history-buttons.tsx`) and
     Cmd-[ / Cmd-] walk it (`goBack` / `goForward`).
   - Both panes may show the same view, even the same list. That is why drag
@@ -214,17 +214,13 @@ docs or memory.
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
   - Cmd-0 opens the Dashboard and Cmd-1 to Cmd-9 the projects in order
-    (`openProjectByNumber`), exactly as their sidebar rows do. Cmd-T This
-    Week and Cmd-Shift-L the Logbook open in the active pane
-    (`openInActivePane`, the `view.<id>` commands of `ui/view-options.ts`).
+    (`openProjectByNumber`), exactly as their sidebar rows do.
   - Where a shortcut is shown on screen, get the text from
-    `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⇧⌘L") rather than
+    `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⌘0") rather than
     typing it out, so the label cannot drift from the binding.
-  - The smoke scripts still expect an old layout (Today always on the
-    right). Their setup needs to open a project and Next in the two panes
-    (the Dashboard row, then "Open in Right Pane" on a project) first;
-    what they assert is
-    unchanged.
+  - The smoke scripts still expect an old layout (a project beside Next).
+    The app can't show that while the panes move together, so they need
+    reworking before they can run again.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.

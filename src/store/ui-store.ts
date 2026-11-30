@@ -2,7 +2,6 @@ import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import {
   isSameView,
-  LEFT_PANE_ID,
   type ListId,
   type PaneId,
   type PaneView,
@@ -210,17 +209,6 @@ export function openViews(views: Partial<Layout>, activePaneId: PaneId) {
       history: { back: [...ui.history.back, current], forward: [] },
     }
   })
-}
-
-// Shows a view in one pane, or nothing, and makes it the active pane.
-export function openView(paneId: PaneId, view: PaneView | undefined) {
-  openViews(paneId === LEFT_PANE_ID ? { left: view } : { right: view }, paneId)
-}
-
-// Empties a pane. A step in the history like any other, so Back brings the
-// view back.
-export function closeView(paneId: PaneId) {
-  openView(paneId, undefined)
 }
 
 // One step back or forward. What the panes leave goes on the other list,

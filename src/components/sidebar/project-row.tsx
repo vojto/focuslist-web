@@ -3,17 +3,12 @@ import { useSortable } from "@dnd-kit/react/sortable"
 import { useIsProjectEditing } from "../../hooks/use-project-editing"
 import { useCell, useDb } from "../../store/hooks"
 import { deleteProject, renameProject } from "../../store/operations/lists"
-import { listView, type ListId } from "../../store/schema"
+import type { ListId } from "../../store/schema"
 import { editProject, openIconPicker } from "../../store/ui-store"
-import {
-  ContextMenu,
-  ContextMenuItem,
-  ContextMenuSeparator,
-} from "../../ui/context-menu"
+import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import { projectIcon } from "../../ui/project-icons"
 import InlineEditInput from "../../ui/inline-edit-input"
-import OpenInRightPaneItem from "./open-in-right-pane-item"
 import SidebarRowCard from "./sidebar-row-card"
 
 export default function ProjectRow({
@@ -112,8 +107,6 @@ export default function ProjectRow({
         </button>
       }
     >
-      <OpenInRightPaneItem view={listView(projectId)} />
-      <ContextMenuSeparator />
       <ContextMenuItem onClick={handleChangeIcon}>Change Icon…</ContextMenuItem>
       <ContextMenuItem danger onClick={handleDelete}>
         Delete
