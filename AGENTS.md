@@ -178,8 +178,8 @@ docs or memory.
     menu does the same). The left pane's toolbar leaves room for the
     traffic lights. A pane's title goes in that toolbar too (`PaneTitle`),
     not in the body.
-  - A view is on screen once — opening it where the other pane already has
-    it swaps the two.
+  - Both panes may show the same view, even the same list. That is why drag
+    ids name the pane as well as the task (`task-list/dnd-ids.ts`).
   - **Logging.** Checking a task off leaves it in its list, crossed out.
     "Log Completed" in the list's bottom bar (`logCompletedTodos`) stamps
     `loggedAt` on every completed task of that list; a logged task shows

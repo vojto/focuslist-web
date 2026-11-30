@@ -32,7 +32,7 @@ export default function TaskRow({
   // keeps a cloned stand-in in the list flow (data-dnd-placeholder); the
   // data variants below style those two states. Every placement change
   // commits the real order, so the stand-in is always the true drop position.
-  const ref = useSortableRow({ index, listId, todoId })
+  const ref = useSortableRow({ index, listId, paneId, todoId })
 
   return (
     <ContextMenu

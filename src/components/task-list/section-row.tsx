@@ -32,7 +32,7 @@ export default function SectionRow({
   const isSelected = useIsTodoSelected(paneId, todoId)
   const title = useCell("todos", todoId, "title")
   const isEditing = useIsTodoEditing(paneId, todoId)
-  const ref = useSortableRow({ index, listId, todoId })
+  const ref = useSortableRow({ index, listId, paneId, todoId })
 
   return (
     <ContextMenu

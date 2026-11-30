@@ -36,9 +36,7 @@ export default function MainScreen() {
   ].filter((pane) => pane !== undefined)
   useKeyboard(panes)
 
-  const { handleDrag, handleDragEnd, handleDragStart } = useTaskDnd(
-    panes.map((pane) => pane.view.listId),
-  )
+  const { handleDrag, handleDragEnd, handleDragStart } = useTaskDnd(panes)
 
   return (
     <DragDropProvider

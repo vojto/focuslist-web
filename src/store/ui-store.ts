@@ -1,7 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import {
-  isSameView,
   LEFT_PANE_ID,
   type ListId,
   type PaneId,
@@ -163,19 +162,14 @@ export function closeTodo() {
   })
 }
 
-// Shows a view in a pane, which makes that pane the active one. A view is on screen once: when the other pane
-// is already showing it, the two panes trade places rather than showing the
-// same rows twice, which the drag between panes could not tell apart.
+// Shows a view in a pane, which makes that pane the active one. Both panes
+// may show the same view.
 export function openView(paneId: PaneId, view: PaneView) {
-  useUiStore.setState(({ leftView, rightView }) => {
-    const isLeft = paneId === LEFT_PANE_ID
-    const replaced = isLeft ? leftView : rightView
-    const other = isLeft ? rightView : leftView
-    const nextOther = isSameView(other, view) ? replaced : other
-    return isLeft
-      ? { activePaneId: paneId, leftView: view, rightView: nextOther }
-      : { activePaneId: paneId, leftView: nextOther, rightView: view }
-  })
+  useUiStore.setState(
+    paneId === LEFT_PANE_ID
+      ? { activePaneId: paneId, leftView: view }
+      : { activePaneId: paneId, rightView: view },
+  )
 }
 
 // Empties a pane, which then offers what it could show.

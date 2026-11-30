@@ -1,7 +1,8 @@
 import { Feedback } from "@dnd-kit/dom"
 import { SortableKeyboardPlugin } from "@dnd-kit/dom/sortable"
 import { useSortable } from "@dnd-kit/react/sortable"
-import type { ListId, TodoId } from "../../store/schema"
+import type { ListId, PaneId, TodoId } from "../../store/schema"
+import { rowDndId } from "./dnd-ids"
 
 // Registers a list row with the drag-drop provider and returns its ref. The
 // library configuration is fiddly enough to bury what a row actually does,
@@ -11,16 +12,19 @@ import type { ListId, TodoId } from "../../store/schema"
 export function useSortableRow({
   index,
   listId,
+  paneId,
   todoId,
 }: {
   index: number
   listId: ListId
+  paneId: PaneId
   todoId: TodoId
 }) {
   const { ref } = useSortable({
-    id: todoId,
+    // Named by pane too: the same list can be open in both (see ./dnd-ids).
+    id: rowDndId(paneId, todoId),
     index,
-    group: listId,
+    group: rowDndId(paneId, listId),
     type: "item",
     accept: "item",
     // The library's index transition animates on its own render clock, one

@@ -22,7 +22,8 @@ export default function TaskList({
   const name = useCell("lists", listId, "name")
   const todoIds = useSliceRowIds("todosByList", listId)
   const { ref } = useDroppable({
-    id: listId,
+    // The pane, not the list: the same list can be open in both panes.
+    id: paneId,
     accept: "item",
     collisionPriority: CollisionPriority.Low,
   })

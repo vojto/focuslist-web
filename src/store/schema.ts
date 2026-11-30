@@ -58,10 +58,6 @@ export function viewListId(view: PaneView | undefined): ListId | undefined {
   return view?.kind === "list" ? view.listId : undefined
 }
 
-export function isSameView(a: PaneView | undefined, b: PaneView): boolean {
-  return a?.kind === b.kind && viewListId(a) === viewListId(b)
-}
-
 // A pane on screen showing a list — the panes the keyboard moves between and
 // a drag can land on. Callers pass them in left-to-right order, which is the
 // only thing that makes "the pane to the right" mean anything. It is the one

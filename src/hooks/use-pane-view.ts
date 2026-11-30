@@ -1,6 +1,5 @@
 import { useHasRow } from "../store/hooks"
 import {
-  isSameView,
   LEFT_PANE_ID,
   NEXT_LIST_ID,
   viewListId,
@@ -16,8 +15,7 @@ import { useUiStore } from "../store/ui-store"
  * clean them up. A pane shows nothing — and offers what it could show — when
  * its view is:
  * - a list that no longer exists,
- * - the Logbook with no list beside it (it is the Logbook of that list),
- * - for the right pane, the same view the left pane already shows.
+ * - the Logbook with no list beside it (it is the Logbook of that list).
  */
 export function usePaneViews(): {
   left: PaneView | undefined
@@ -33,11 +31,9 @@ export function usePaneViews(): {
     leftView?.kind === "list" && !hasLeftList ? undefined : leftView
   const rightList =
     rightView?.kind === "list" && !hasRightList ? undefined : rightView
-  const left = withoutStrandedLogbook(leftList, rightList)
-  const right = withoutStrandedLogbook(rightList, leftList)
   return {
-    left,
-    right: left !== undefined && isSameView(right, left) ? undefined : right,
+    left: withoutStrandedLogbook(leftList, rightList),
+    right: withoutStrandedLogbook(rightList, leftList),
   }
 }
 

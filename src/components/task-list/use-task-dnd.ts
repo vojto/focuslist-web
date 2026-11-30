@@ -13,7 +13,8 @@ import {
   revertTo,
   sealUndoStep,
 } from "../../store/operations/undo"
-import type { ListId, TodoId } from "../../store/schema"
+import type { ListId, Pane, PaneId, TodoId } from "../../store/schema"
+import { parseRowDndId, rowDndId } from "./dnd-ids"
 
 // TinyBase stays the source of truth mid-drag: every placement change is
 // committed with moveTodo, so the row order on screen is always the real
@@ -87,33 +88,31 @@ function paneOverlapRatio(card: CardRectangle, pane: DOMRect): number {
   return overlapX / Math.min(card.width, pane.width)
 }
 
-// Which list the card should live in right now, or null to leave the last
+// Which pane the card should live in right now, or null to leave the last
 // committed placement alone (card over neither list pane, e.g. an empty one).
-function placementListId(
+// Panes rather than lists, since both panes may show the same list.
+function placementPane(
   manager: DragDropManager,
   event: DragMoveEvent | DragOverEvent,
-  visibleListIds: readonly ListId[],
-  sourceListId: ListId,
-): ListId | null {
+  panes: readonly Pane[],
+  sourcePaneId: PaneId,
+): Pane | null {
   const card = cardRectangle(event)
-  let isOverSource = false
-  let targetListId: ListId | null = null
-  for (const listId of visibleListIds) {
-    const paneRect = rectOf(manager, listId)
+  let source: Pane | null = null
+  let target: Pane | null = null
+  for (const pane of panes) {
+    const paneRect = rectOf(manager, pane.paneId)
     if (paneRect === undefined) {
       continue
     }
     const ratio = paneOverlapRatio(card, paneRect)
-    if (listId === sourceListId) {
-      isOverSource = ratio > 0
+    if (pane.paneId === sourcePaneId) {
+      source = ratio > 0 ? pane : null
     } else if (ratio >= TARGET_OVERLAP_RATIO) {
-      targetListId = listId
+      target = pane
     }
   }
-  if (targetListId !== null) {
-    return targetListId
-  }
-  return isOverSource ? sourceListId : null
+  return target ?? source
 }
 
 // The slot within the pane follows row midlines: the card goes before the
@@ -123,9 +122,10 @@ function commitPlacement(
   db: Db,
   manager: DragDropManager,
   event: DragMoveEvent | DragOverEvent,
-  listId: ListId,
+  pane: Pane,
   todoId: TodoId,
 ) {
+  const { listId } = pane.view
   const y =
     event.operation.shape?.current.center.y ??
     event.operation.position.current.y
@@ -133,16 +133,19 @@ function commitPlacement(
   const index = db.indexes
     .getSliceRowIds("todosByList", listId)
     .filter((rowId) => {
-      const rowRect = rowId === todoId ? undefined : rectOf(manager, rowId)
+      const rowRect =
+        rowId === todoId
+          ? undefined
+          : rectOf(manager, rowDndId(pane.paneId, rowId))
       return rowRect !== undefined && y > rowRect.top + rowRect.height / 2
     }).length
   commitMove(db, todoId, listId, index)
 }
 
-export function useTaskDnd(visibleListIds: readonly ListId[]) {
+export function useTaskDnd(panes: readonly Pane[]) {
   const db = useDb()
   const preDragCheckpointRef = useRef<string | null>(null)
-  const sourceListIdRef = useRef<ListId | null>(null)
+  const sourcePaneIdRef = useRef<PaneId | null>(null)
 
   const handleDragStart = (event: DragStartEvent) => {
     // Reading the current checkpoint rather than adding one: the drag has
@@ -150,10 +153,10 @@ export function useTaskDnd(visibleListIds: readonly ListId[]) {
     // selection change as an undo step that undoes nothing.
     preDragCheckpointRef.current = currentCheckpoint(db) ?? null
     const source = event.operation.source
-    sourceListIdRef.current =
+    sourcePaneIdRef.current =
       source === null
         ? null
-        : (db.store.getCell("todos", String(source.id), "listId") ?? null)
+        : (parseRowDndId(String(source.id))?.paneId ?? null)
   }
 
   // Wired to both dragmove and dragover: dragmove covers pointer movement,
@@ -164,17 +167,19 @@ export function useTaskDnd(visibleListIds: readonly ListId[]) {
     manager: DragDropManager,
   ) => {
     const source = event.operation.source
-    const sourceListId = sourceListIdRef.current
-    if (source === null || sourceListId === null) {
+    const sourcePaneId = sourcePaneIdRef.current
+    const todoId =
+      source === null ? undefined : parseRowDndId(String(source.id))?.todoId
+    if (
+      sourcePaneId === null ||
+      todoId === undefined ||
+      !db.store.hasRow("todos", todoId)
+    ) {
       return
     }
-    const todoId = String(source.id)
-    if (!db.store.hasRow("todos", todoId)) {
-      return
-    }
-    const listId = placementListId(manager, event, visibleListIds, sourceListId)
-    if (listId !== null) {
-      commitPlacement(db, manager, event, listId, todoId)
+    const pane = placementPane(manager, event, panes, sourcePaneId)
+    if (pane !== null) {
+      commitPlacement(db, manager, event, pane, todoId)
     }
   }
 

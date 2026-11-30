@@ -1,0 +1,26 @@
+import type { PaneId, TodoId } from "../../store/schema"
+
+/*
+ * The ids rows register under with the drag library. Both panes can show
+ * the same list, so a task can be on screen twice; a row's id therefore
+ * names its pane as well as its task, or the two copies would collide in
+ * the library's registry. A pane's task area registers under the bare pane
+ * id. Used by use-sortable-row (writing) and use-task-dnd (reading back).
+ */
+
+// Pane ids and task ids never hold a space, so the separator cannot be
+// mistaken for part of one, and a row id never equals a pane id.
+const SEPARATOR = " "
+
+export function rowDndId(paneId: PaneId, todoId: TodoId): string {
+  return `${paneId}${SEPARATOR}${todoId}`
+}
+
+export function parseRowDndId(
+  id: string,
+): { paneId: PaneId; todoId: TodoId } | undefined {
+  const [paneId, todoId] = id.split(SEPARATOR)
+  return paneId === undefined || todoId === undefined
+    ? undefined
+    : { paneId, todoId }
+}
