@@ -7,7 +7,8 @@ import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 /*
  * This Week: the seven days of the current week, Monday to Sunday, each with
  * its date. For now it only lists the days; nothing is planned onto them yet.
- * Today's day is drawn darker so it is easy to find.
+ * The days share the pane's height evenly, split by subtle lines. Today's
+ * day is drawn darker so it is easy to find.
  */
 export default function WeekPane({
   onClose,
@@ -21,7 +22,8 @@ export default function WeekPane({
   const [today] = useState(() => new Date())
 
   const content = (
-    <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-8 pt-4">
+    // Each day takes an equal share of the height, a subtle line between them.
+    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-neutral-100 overflow-y-auto px-5">
       {currentWeekDays(today).map((day) => (
         <WeekDay
           date={day}
@@ -53,7 +55,7 @@ export default function WeekPane({
 function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
   return (
     <li
-      className={`mb-6 flex items-baseline gap-2 px-3 text-xs font-semibold ${
+      className={`flex min-h-16 flex-1 items-baseline gap-2 px-3 pt-3 text-xs font-semibold ${
         isToday ? "text-neutral-900" : "text-neutral-500"
       }`}
     >
