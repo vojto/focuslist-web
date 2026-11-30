@@ -66,6 +66,10 @@ interface UiState {
   editingTodoId: TodoId | undefined
   editingTodoPaneId: PaneId | undefined
   editingProjectId: ListId | undefined
+  // While a task is dragged over a day of This Week: the task and the day,
+  // so the day can show it as it will look once dropped.
+  planPreviewTodoId: TodoId | undefined
+  planPreviewDay: string | undefined
   // The project whose icon picker is open, which is also what says the picker
   // is open at all. One id rather than a flag per row: the picker is a single
   // modal, and a row cannot own whether it is on screen.
@@ -93,6 +97,8 @@ const INITIAL_UI_STATE: UiState = {
   editingTodoId: undefined,
   editingTodoPaneId: undefined,
   editingProjectId: undefined,
+  planPreviewTodoId: undefined,
+  planPreviewDay: undefined,
   iconPickerProjectId: undefined,
   openTodoId: undefined,
   openTodoCheckpointId: undefined,
@@ -231,6 +237,13 @@ export function stepView(direction: "back" | "forward") {
         : { back: [...back, current], forward: rest },
     }
   })
+}
+
+export function setPlanPreview(
+  todoId: TodoId | undefined,
+  day: string | undefined,
+) {
+  useUiStore.setState({ planPreviewTodoId: todoId, planPreviewDay: day })
 }
 
 export function editProject(projectId: ListId | undefined) {

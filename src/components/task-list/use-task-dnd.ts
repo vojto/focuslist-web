@@ -5,8 +5,10 @@ import type {
   DragOverEvent,
   DragStartEvent,
 } from "@dnd-kit/react"
-import { useRef } from "react"
+import { useRef, useState } from "react"
+import { dayKey, weekDays, type DayKey } from "../../store/days"
 import { useDb, type Db } from "../../store/hooks"
+import { planTodo } from "../../store/operations/planning"
 import { moveTodo } from "../../store/operations/todos"
 import {
   currentCheckpoint,
@@ -14,7 +16,8 @@ import {
   sealUndoStep,
 } from "../../store/operations/undo"
 import type { ListId, Pane, PaneId, TodoId } from "../../store/schema"
-import { parseRowDndId, rowDndId } from "./dnd-ids"
+import { setPlanPreview, uiState } from "../../store/ui-store"
+import { dayDndId, parseRowDndId, rowDndId } from "./dnd-ids"
 
 // TinyBase stays the source of truth mid-drag: every placement change is
 // committed with moveTodo, so the row order on screen is always the real
@@ -142,8 +145,33 @@ function commitPlacement(
   commitMove(db, todoId, listId, index)
 }
 
+// The day of This Week under the card's center, if This Week is on screen
+// and the card is over one of its days. Like the pane, it depends only on
+// the card's rectangle.
+function plannedDay(
+  manager: DragDropManager,
+  event: DragMoveEvent | DragOverEvent,
+  days: readonly DayKey[],
+): DayKey | undefined {
+  const center =
+    event.operation.shape?.current.center ?? event.operation.position.current
+  return days.find((day) => {
+    const rect = rectOf(manager, dayDndId(day))
+    return (
+      rect !== undefined &&
+      center.x >= rect.left &&
+      center.x <= rect.right &&
+      center.y >= rect.top &&
+      center.y <= rect.bottom
+    )
+  })
+}
+
 export function useTaskDnd(panes: readonly Pane[]) {
   const db = useDb()
+  // The days This Week shows, read when the screen mounts like the pane
+  // reads its own.
+  const [days] = useState(() => weekDays(new Date()).map(dayKey))
   const preDragCheckpointRef = useRef<string | null>(null)
   const sourcePaneIdRef = useRef<PaneId | null>(null)
 
@@ -177,6 +205,14 @@ export function useTaskDnd(panes: readonly Pane[]) {
     ) {
       return
     }
+    // Over a day of This Week, the card is being planned rather than
+    // placed: the list is left as it is and the day shows the preview.
+    const day = plannedDay(manager, event, days)
+    if (day !== undefined) {
+      setPlanPreview(todoId, day)
+      return
+    }
+    setPlanPreview(undefined, undefined)
     const pane = placementPane(manager, event, panes, sourcePaneId)
     if (pane !== null) {
       commitPlacement(db, manager, event, pane, todoId)
@@ -184,10 +220,19 @@ export function useTaskDnd(panes: readonly Pane[]) {
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
+    const { planPreviewDay, planPreviewTodoId } = uiState()
+    setPlanPreview(undefined, undefined)
     if (event.canceled) {
       if (preDragCheckpointRef.current !== null) {
         revertTo(db, preDragCheckpointRef.current)
       }
+      return
+    }
+    // Dropped on a day: planned there. Whatever the drag did to the list
+    // on its way is part of the same step.
+    if (planPreviewDay !== undefined && planPreviewTodoId !== undefined) {
+      planTodo(db, planPreviewTodoId, planPreviewDay)
+      sealUndoStep(db, "Plan task")
       return
     }
     // Seals the whole drag as one undo step (no-op when nothing changed).

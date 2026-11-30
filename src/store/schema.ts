@@ -119,6 +119,10 @@ export const TABLES_SCHEMA = {
     // Logbook. No cell at all means "not logged". The row keeps its listId
     // and position, so unchecking it puts it back where it was.
     loggedAt: { type: "number" },
+    // The day of This Week the task is planned for, as a DayKey
+    // ("2026-11-30", see ./days.ts). No cell means unplanned. A day holds
+    // one task at most (operations/planning.ts).
+    plannedOn: { type: "string" },
     listId: { type: "string" },
     position: { type: "number" },
     projectId: { type: "string" },
@@ -150,6 +154,7 @@ export const createAppStore = () =>
 //   it belongs to, so a book finished from Next still shows under Books,
 //   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
+// - todosByDay: the task planned for each day, one slice per DayKey.
 export const createAppIndexes = (store: Store<Schemas>) =>
   createIndexes(store)
     .setIndexDefinition(
@@ -190,6 +195,11 @@ export const createAppIndexes = (store: Store<Schemas>) =>
         Number(completedAt2) - Number(completedAt1),
     )
     .setIndexDefinition("listsByKind", "lists", "kind", "position")
+    .setIndexDefinition(
+      "todosByDay",
+      "todos",
+      (getCell) => getCell("plannedOn") ?? [],
+    )
 
 // The Next list is a structural invariant: seeded on first run via
 // INITIAL_CONTENT and written back on every load (restoreNextList).

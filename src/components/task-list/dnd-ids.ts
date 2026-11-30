@@ -1,3 +1,4 @@
+import type { DayKey } from "../../store/days"
 import type { PaneId, TodoId } from "../../store/schema"
 
 /*
@@ -5,7 +6,9 @@ import type { PaneId, TodoId } from "../../store/schema"
  * the same list, so a task can be on screen twice; a row's id therefore
  * names its pane as well as its task, or the two copies would collide in
  * the library's registry. A pane's task area registers under the bare pane
- * id. Used by use-sortable-row (writing) and use-task-dnd (reading back).
+ * id, and a day of This Week under "day:" and its date. Used by
+ * use-sortable-row and the week pane (writing) and use-task-dnd (reading
+ * back).
  */
 
 // Pane ids and task ids never hold a space, so the separator cannot be
@@ -23,4 +26,10 @@ export function parseRowDndId(
   return paneId === undefined || todoId === undefined
     ? undefined
     : { paneId, todoId }
+}
+
+// A day of This Week, where a task can be dropped to plan it. The colon
+// keeps it apart from pane ids and row ids.
+export function dayDndId(day: DayKey): string {
+  return `day:${day}`
 }

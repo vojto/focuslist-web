@@ -209,6 +209,17 @@ docs or memory.
     is in no `todosByList` slice, so nothing that reads a list has to
     filter. Unchecking a task clears `completedAt` and `loggedAt`, which
     puts it back where it was.
+  - **Planning onto This Week.** Each day of This Week holds at most one
+    task, stored as the task's `plannedOn` cell (a local date,
+    `store/days.ts`; read per day through the `todosByDay` index). Drag a
+    task from a list onto a day to plan it (`planTodo` in
+    `operations/planning.ts`); planning another onto a taken day takes the
+    first one off. Each day's slot registers as a droppable (`dayDndId`),
+    and `use-task-dnd.ts` checks the card's center against those first:
+    over a day, the list is left alone and `planPreviewTodoId` /
+    `planPreviewDay` in the UI store make the day show the task as it will
+    look. A planned task is a blue block filling the day's slot;
+    right-click it to remove it. Planning doesn't move the task in its list.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
