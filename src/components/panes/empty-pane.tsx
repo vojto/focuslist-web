@@ -52,8 +52,10 @@ export default function EmptyPane({ paneId }: { paneId: PaneId }) {
       <PaneTopBar paneId={paneId} />
       <ContextMenu
         trigger={
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="mx-auto flex w-72 flex-col gap-6 py-10">
+          // A flex column so the menu centers both ways while it fits, and
+          // scrolls from its top once it doesn't.
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div className="m-auto flex w-72 flex-col gap-6 py-10">
               <ul className="flex flex-col gap-0.5">
                 {options.map((option) => (
                   <li key={option.id}>
