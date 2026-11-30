@@ -1,5 +1,6 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import { createStore, type Content, type Store } from "tinybase/with-schemas"
+import { dayKey, weekDays } from "./days"
 import { ALL_LISTS, logbookMonthOf, logbookSliceId } from "./logbook"
 
 // Doubles as the localStorage key.
@@ -144,10 +145,12 @@ export const createAppStore = () =>
 
 // The orders everything reads rows in.
 // - todosByList: the rows of a list, by fractional position. A logged task
-//   is in no slice, which is what takes it off every list at once: the
-//   screen, the keyboard, the drag and the CLI all read this index.
-// - completedByList: the tasks of a list that are checked off but not yet
-//   logged, which is what "Log Completed" would log.
+//   is in no slice, and neither is one planned for a day of this week (it
+//   shows on This Week instead), which is what takes it off every list at
+//   once: the screen, the keyboard, the drag and the CLI all read this
+//   index.
+// - completedByList: the same rows that are checked off, which is what
+//   "Log Completed" would log.
 // - loggedByListAndMonth: the logged tasks of a list completed in one
 //   month, newest first, for its Logbook (slice names in ./logbook.ts). A
 //   task is in the Logbook of the list it was logged from and of the project
@@ -155,20 +158,36 @@ export const createAppStore = () =>
 //   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
 // - todosByDay: the task planned for each day, one slice per DayKey.
-export const createAppIndexes = (store: Store<Schemas>) =>
-  createIndexes(store)
+//
+// "This week" is the week of `today`, read once when the indexes are made
+// (at launch, or per CLI run). A task planned for an earlier week is back
+// in its list.
+export const createAppIndexes = (
+  store: Store<Schemas>,
+  today: Date = new Date(),
+) => {
+  const thisWeek = new Set(weekDays(today).map(dayKey))
+  // Whether a row shows in its list: not logged, not on This Week.
+  const isInList = (loggedAt: unknown, plannedOn: string | undefined) =>
+    loggedAt === undefined &&
+    (plannedOn === undefined || !thisWeek.has(plannedOn))
+
+  return createIndexes(store)
     .setIndexDefinition(
       "todosByList",
       "todos",
       (getCell) =>
-        getCell("loggedAt") === undefined ? (getCell("listId") ?? []) : [],
+        isInList(getCell("loggedAt"), getCell("plannedOn"))
+          ? (getCell("listId") ?? [])
+          : [],
       "position",
     )
     .setIndexDefinition(
       "completedByList",
       "todos",
       (getCell) =>
-        getCell("isCompleted") && getCell("loggedAt") === undefined
+        getCell("isCompleted") &&
+        isInList(getCell("loggedAt"), getCell("plannedOn"))
           ? (getCell("listId") ?? [])
           : [],
       "position",
@@ -200,6 +219,7 @@ export const createAppIndexes = (store: Store<Schemas>) =>
       "todos",
       (getCell) => getCell("plannedOn") ?? [],
     )
+}
 
 // The Next list is a structural invariant: seeded on first run via
 // INITIAL_CONTENT and written back on every load (restoreNextList).

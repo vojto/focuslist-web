@@ -219,7 +219,10 @@ docs or memory.
     over a day, the list is left alone and `planPreviewTodoId` /
     `planPreviewDay` in the UI store make the day show the task as it will
     look. A planned task is a blue block filling the day's slot;
-    right-click it to remove it. Planning doesn't move the task in its list.
+    right-click it to remove it. A task planned for a day of this week
+    is off its list (it is in no `todosByList` slice) and comes back when
+    removed from the day, or once that week is over. "This week" is read
+    when the indexes are made, i.e. at launch.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
