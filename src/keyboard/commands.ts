@@ -1,6 +1,12 @@
 import type { Db } from "../store/hooks"
 import { discardEditor } from "../store/operations/editor"
-import { openInActivePane, openListByNumber } from "../store/operations/panes"
+import {
+  activePaneId,
+  goBack,
+  goForward,
+  openInActivePane,
+  openListByNumber,
+} from "../store/operations/panes"
 import {
   activePane,
   moveSelection,
@@ -72,6 +78,18 @@ export const COMMANDS = {
   "list.open7": openListCommand(7),
   "list.open8": openListCommand(8),
   "list.open9": openListCommand(9),
+  "pane.back": {
+    title: "Back",
+    run: ({ db }) => {
+      goBack(db, activePaneId())
+    },
+  },
+  "pane.forward": {
+    title: "Forward",
+    run: ({ db }) => {
+      goForward(db, activePaneId())
+    },
+  },
   "view.next": viewCommand("next"),
   "view.week": viewCommand("week"),
   "view.logbook": viewCommand("logbook"),

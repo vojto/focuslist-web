@@ -2,10 +2,10 @@ import type { KeyboardEvent } from "react"
 import { useCell, useDb } from "../../store/hooks"
 import { commitEditor, discardEditor } from "../../store/operations/editor"
 import { setTodoNotes, setTodoTitle } from "../../store/operations/todos"
-import { RIGHT_PANE_ID, type TodoId } from "../../store/schema"
+import type { TodoId } from "../../store/schema"
 import { TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
-import PaneTopBar from "./pane-top-bar"
+import TopBar from "../../ui/top-bar"
 import SfIcon from "../../ui/sf-icon"
 import BottomBar from "../../ui/bottom-bar"
 
@@ -34,7 +34,7 @@ export default function TaskEditorPane({ todoId }: { todoId: TodoId }) {
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
-      <PaneTopBar paneId={RIGHT_PANE_ID} />
+      <TopBar />
       {/* px-8 puts the title where a pane's own title sits: the list's px-5
           padding plus the px-3 of the card the rows draw. */}
       <div className="flex min-h-0 flex-1 flex-col gap-4 px-8 pb-8 pt-4">

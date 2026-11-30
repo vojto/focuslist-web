@@ -6,7 +6,7 @@ import {
   type PaneId,
   type PaneView,
 } from "../schema"
-import { closeView, openView, uiState } from "../ui-store"
+import { closeView, openView, stepView, uiState } from "../ui-store"
 import { commitEditor } from "./editor"
 
 /*
@@ -18,22 +18,45 @@ import { commitEditor } from "./editor"
  * - The task editor sits over the right pane, so changing what that pane
  *   shows first ends the editor, keeping what was typed, rather than
  *   changing a pane you cannot see.
+ * - Each pane keeps its own history, like a browser tab: opening and
+ *   closing are steps, and goBack / goForward walk them.
  * - The Logbook is the Logbook of the list beside it, so it opens only next
  *   to a list (canOpenBeside).
  */
 export function openInPane(db: Db, paneId: PaneId, view: PaneView) {
+  leavePane(db, paneId)
+  openView(paneId, view)
+}
+
+// The editor sits over the right pane: whatever changes what that pane
+// shows ends it first, keeping what was typed.
+function leavePane(db: Db, paneId: PaneId) {
   if (paneId === RIGHT_PANE_ID) {
     commitEditor(db)
   }
-  openView(paneId, view)
+}
+
+// A pane's back and forward buttons, and Cmd-[ / Cmd-] for the active pane.
+export function goBack(db: Db, paneId: PaneId) {
+  leavePane(db, paneId)
+  stepView(paneId, "back")
+}
+
+export function goForward(db: Db, paneId: PaneId) {
+  leavePane(db, paneId)
+  stepView(paneId, "forward")
+}
+
+export function activePaneId(): PaneId {
+  return uiState().activePaneId ?? LEFT_PANE_ID
 }
 
 // Where a shortcut opens a view: the pane last clicked in, selected in or
 // opened into, or the left one before there is such a pane. Nothing happens
 // when the view cannot open there.
 export function openInActivePane(db: Db, view: PaneView) {
-  const { activePaneId, leftView, rightView } = uiState()
-  const paneId = activePaneId ?? LEFT_PANE_ID
+  const { leftView, rightView } = uiState()
+  const paneId = activePaneId()
   const beside = paneId === LEFT_PANE_ID ? rightView : leftView
   if (canOpenBeside(view, beside)) {
     openInPane(db, paneId, view)
@@ -51,9 +74,7 @@ export function openListByNumber(db: Db, number: number) {
 
 // Empties a pane, which then offers what it could show.
 export function closePane(db: Db, paneId: PaneId) {
-  if (paneId === RIGHT_PANE_ID) {
-    commitEditor(db)
-  }
+  leavePane(db, paneId)
   closeView(paneId)
 }
 

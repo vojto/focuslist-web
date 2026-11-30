@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import {
+  isSameView,
   LEFT_PANE_ID,
   type ListId,
   type PaneId,
@@ -25,6 +26,17 @@ import {
 // deleted, the pane now shows another list — is inert and needs no cleanup.
 // Editing implies selection (see editTodo), so the two pairs never disagree.
 
+// Where a pane has been and, after going back, where it can go forward to,
+// like a browser tab. An entry is what the pane showed, nothing included:
+// closing a pane to its menu is a step too. Entries are resolved like the
+// current view, so one naming a deleted list comes back as the menu.
+interface PaneHistory {
+  back: (PaneView | undefined)[]
+  forward: (PaneView | undefined)[]
+}
+
+const EMPTY_HISTORY: PaneHistory = { back: [], forward: [] }
+
 interface UiState {
   // Chrome (persisted).
   // The right pane's width; unset, the two panes split the window evenly.
@@ -35,6 +47,10 @@ interface UiState {
   leftView: PaneView | undefined
   rightView: PaneView | undefined
   // Session (not persisted).
+  // Each pane's own back and forward. Read through usePaneHistory; move
+  // through goBack / goForward in operations/panes.ts.
+  leftHistory: PaneHistory
+  rightHistory: PaneHistory
   // The pane last interacted with — clicked in, selected in, or opened into.
   // It is where a command with no row to work on applies (New task, New
   // section). Read it through activePane() in operations/selection.ts.
@@ -63,6 +79,8 @@ const INITIAL_UI_STATE: UiState = {
   // A fresh app opens on two empty panes, each offering what it can show.
   leftView: undefined,
   rightView: undefined,
+  leftHistory: EMPTY_HISTORY,
+  rightHistory: EMPTY_HISTORY,
   activePaneId: undefined,
   selectedTodoId: undefined,
   selectedTodoPaneId: undefined,
@@ -162,23 +180,64 @@ export function closeTodo() {
   })
 }
 
-// Shows a view in a pane, which makes that pane the active one. Both panes
-// may show the same view.
-export function openView(paneId: PaneId, view: PaneView) {
-  useUiStore.setState(
-    paneId === LEFT_PANE_ID
-      ? { activePaneId: paneId, leftView: view }
-      : { activePaneId: paneId, rightView: view },
-  )
+// The state keys of one pane, so the writers below are written once for
+// both.
+function paneKeys(paneId: PaneId) {
+  return paneId === LEFT_PANE_ID
+    ? ({ view: "leftView", history: "leftHistory" } as const)
+    : ({ view: "rightView", history: "rightHistory" } as const)
 }
 
-// Empties a pane, which then offers what it could show.
+// Shows a view in a pane, or nothing (its menu), and makes it the active
+// pane. Like following a link: what it showed goes on its back list and its
+// forward list is dropped. Showing what is already there is no step at all.
+// Both panes may show the same view.
+export function openView(paneId: PaneId, view: PaneView | undefined) {
+  const keys = paneKeys(paneId)
+  useUiStore.setState((ui) => {
+    const current = ui[keys.view]
+    if (isSameView(current, view)) {
+      return { activePaneId: paneId }
+    }
+    return {
+      activePaneId: paneId,
+      [keys.view]: view,
+      [keys.history]: {
+        back: [...ui[keys.history].back, current],
+        forward: [],
+      },
+    }
+  })
+}
+
+// Empties a pane, which then offers what it could show. A step in its
+// history like any other, so Back brings the view back.
 export function closeView(paneId: PaneId) {
-  useUiStore.setState(
-    paneId === LEFT_PANE_ID
-      ? { leftView: undefined }
-      : { rightView: undefined },
-  )
+  openView(paneId, undefined)
+}
+
+// One step back or forward in a pane's history. The view it leaves goes on
+// the other list, so the two steps undo each other. Nothing to step to,
+// nothing happens.
+export function stepView(paneId: PaneId, direction: "back" | "forward") {
+  const keys = paneKeys(paneId)
+  useUiStore.setState((ui) => {
+    const { back, forward } = ui[keys.history]
+    const current = ui[keys.view]
+    const isBack = direction === "back"
+    const entries = isBack ? back : forward
+    if (entries.length === 0) {
+      return {}
+    }
+    const rest = entries.slice(0, -1)
+    return {
+      activePaneId: paneId,
+      [keys.view]: entries.at(-1),
+      [keys.history]: isBack
+        ? { back: rest, forward: [...forward, current] }
+        : { back: [...back, current], forward: rest },
+    }
+  })
 }
 
 export function editProject(projectId: ListId | undefined) {
