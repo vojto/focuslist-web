@@ -1,5 +1,6 @@
 import { DragDropProvider } from "@dnd-kit/react"
 import EmptyPane from "../components/panes/empty-pane"
+import IdlePane from "../components/panes/idle-pane"
 import TaskEditorPane from "../components/panes/task-editor-pane"
 import ViewPane from "../components/panes/view-pane"
 import ProjectIconDialog from "../components/view-picker/project-icon-dialog"
@@ -52,7 +53,11 @@ export default function MainScreen() {
         <PaneSlot paneId={LEFT_PANE_ID} view={leftView} />
         <PaneSeparator label="Resize right pane" onResize={resizeRight} />
         {openTodoId === undefined ? (
-          <PaneSlot paneId={RIGHT_PANE_ID} view={rightView} />
+          <PaneSlot
+            isIdle={leftView === undefined}
+            paneId={RIGHT_PANE_ID}
+            view={rightView}
+          />
         ) : (
           <TaskEditorPane todoId={openTodoId} />
         )}
@@ -68,18 +73,22 @@ function listPane(paneId: PaneId, view: PaneView | undefined) {
   return view?.kind === "list" ? ({ paneId, view } satisfies Pane) : undefined
 }
 
-// A pane's view, or its menu when it has none.
+// A pane's view, or its menu when it has none. `isIdle` is for the right
+// pane while the left one is empty too: then it is a blank grey area rather
+// than a second menu.
 function PaneSlot({
+  isIdle = false,
   paneId,
   view,
 }: {
+  isIdle?: boolean
   paneId: PaneId
   view: PaneView | undefined
 }) {
   const db = useDb()
 
   if (view === undefined) {
-    return <EmptyPane paneId={paneId} />
+    return isIdle ? <IdlePane paneId={paneId} /> : <EmptyPane paneId={paneId} />
   }
   return (
     <ViewPane

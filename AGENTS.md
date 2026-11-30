@@ -172,7 +172,9 @@ docs or memory.
     Logbook), then the projects (`view-picker/project-list.tsx`), each with
     its shortcut. Picking one opens it in that pane. Projects are created,
     renamed (double-click), reordered (drag), re-iconed and deleted there.
-    Both panes start empty.
+    Both panes start empty. While the left pane is empty, an empty right
+    pane shows no menu, only a grey area (`panes/idle-pane.tsx`), so a
+    fresh window has one menu, on the left.
   - Each pane's top toolbar (`panes/pane-top-bar.tsx`) has a close button
     that empties the pane back to its menu ("Close Pane" in the right-click
     menu does the same). The left pane's toolbar leaves room for the
