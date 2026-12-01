@@ -146,6 +146,10 @@ export const TABLES_SCHEMA = {
     // number of tasks can be scheduled for a day. A task has at most one
     // of the two cells.
     scheduledOn: { type: "string" },
+    // Where a scheduled task sits among its day's tasks: fractional, like
+    // `position` in a list, which it leaves alone so taking the task off
+    // its day puts it back where it was. Gone with `scheduledOn`.
+    dayPosition: { type: "number" },
     listId: { type: "string" },
     position: { type: "number" },
     projectId: { type: "string" },
@@ -179,8 +183,8 @@ export const createAppStore = () =>
 //   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
 // - todosByDay: the focus of each day, one slice per DayKey.
-// - scheduledByDay: the other tasks scheduled for each day, in the order
-//   they were scheduled.
+// - scheduledByDay: the other tasks scheduled for each day, by
+//   dayPosition.
 //
 // A task that is the focus of, or scheduled for, any day of this week is
 // off its list: it shows on Weekly instead. "This week" is read once when the indexes are made (at
@@ -247,6 +251,7 @@ export const createAppIndexes = (
       "scheduledByDay",
       "todos",
       (getCell) => getCell("scheduledOn") ?? [],
+      (getCell) => getCell("dayPosition") ?? 0,
     )
 }
 
