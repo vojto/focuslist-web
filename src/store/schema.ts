@@ -124,6 +124,12 @@ export const TABLES_SCHEMA = {
     // icon: a task nobody has estimated has no cell at all, and
     // taskEstimate() resolves the absence.
     estimate: { type: "string" },
+    // The estimate Jev picked (store/auto-estimate.ts), and the title it was
+    // picked for. The one above is the one set by hand, and wins: while it is
+    // set this pair is left alone. A title differing from autoEstimateFor is
+    // what says the automatic estimate is due again.
+    autoEstimate: { type: "string" },
+    autoEstimateFor: { type: "string" },
     // When the task was logged, in milliseconds. A completed task stays in
     // its list until it is logged; from then on it shows only in the
     // Logbook. No cell at all means "not logged". The row keeps its listId

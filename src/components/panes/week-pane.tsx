@@ -1,29 +1,30 @@
 import { useState, type ReactNode } from "react"
-import { dayKey, weekDays, type DayKey } from "../../store/days"
-import { useCell, useDb } from "../../store/hooks"
+import { dayKey, weekDays } from "../../store/days"
+import { useDb } from "../../store/hooks"
 import { unplanTodo } from "../../store/operations/planning"
 import type { TodoId } from "../../store/schema"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
-import { displayName, TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
+import TaskRowCard from "../task-list/task-row-card"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 
 /*
  * Shown beside Today when its switch says so (./today-side-switch.tsx).
  *
- * This Week: the seven days of the current week, Monday to Sunday. Each day
- * is a label and, below it, a slot for the one task planned that day, drawn
- * as a blue block filling the slot. Drag a task from a list onto a day to
- * plan it there, or drag a block to another day or back onto a list
+ * Weekly: the seven days of the current week, Monday to Sunday, laid out
+ * like a list with a section per day — the day's heading, then the task
+ * planned for it, drawn as Today's focus is (highlighted, with a star) but
+ * with no room around it, since a week has to fit. Days take only the room
+ * they need, and the pane scrolls. Drag a task from a list onto a day to
+ * plan it there, or drag a planned one to another day or back onto a list
  * (use-task-dnd.ts); while it hovers over a day, the day already shows it
- * as it will look. The days share the pane's height evenly, split by subtle
- * lines. Today's label is drawn darker so it is easy to find.
+ * as it will look.
  */
 export default function WeekPane({
   // Given only to a pane that can be closed, which adds the menu item.
   onClose,
-  // Replaces "This Week" in the toolbar (see view-pane.tsx).
+  // Replaces "Weekly" in the toolbar (see view-pane.tsx).
   title,
 }: {
   onClose?: () => void
@@ -33,7 +34,7 @@ export default function WeekPane({
   const [today] = useState(() => new Date())
 
   const content = (
-    <ul className="flex min-h-0 flex-1 flex-col divide-y divide-neutral-100 overflow-y-auto px-5">
+    <ul className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 pt-4">
       {weekDays(today).map((day) => (
         <WeekDay
           date={day}
@@ -47,7 +48,7 @@ export default function WeekPane({
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
       <PaneTopBar onClose={onClose}>
-        {title ?? <PaneTitle>This Week</PaneTitle>}
+        {title ?? <PaneTitle>Weekly</PaneTitle>}
       </PaneTopBar>
       {onClose === undefined ? (
         content
@@ -61,44 +62,39 @@ export default function WeekPane({
   )
 }
 
-// One day: "Monday Nov 30", in the user's own language, over its slot.
+// One day: a heading like a list's section, "Monday Nov 30" in the user's
+// own language, over the day's task. Today's date reads "Today" instead,
+// which is what makes it easy to find. The whole day, heading and all, is
+// the drop target (./use-day-slot.ts); an empty one keeps a row's height
+// under its heading, so there is room to drop onto.
 function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
+  const { isPreview, ref, shownId } = useDaySlot("week", dayKey(date))
+
   return (
-    <li className="flex min-h-20 flex-1 flex-col py-2">
-      <div
-        className={`flex items-baseline gap-2 px-3 text-xs font-semibold ${
-          isToday ? "text-neutral-900" : "text-neutral-500"
-        }`}
-      >
+    <li ref={ref} className="pb-2">
+      <div className="flex cursor-default select-none items-baseline gap-2 px-3 py-1.5 text-sm font-semibold text-blue-600">
         {date.toLocaleDateString(undefined, { weekday: "long" })}
-        <span className="font-normal text-neutral-400">
-          {date.toLocaleDateString(undefined, {
-            day: "numeric",
-            month: "short",
-          })}
+        <span className="font-normal text-blue-300">
+          {isToday
+            ? "Today"
+            : date.toLocaleDateString(undefined, {
+                day: "numeric",
+                month: "short",
+              })}
         </span>
       </div>
-      <DaySlot day={dayKey(date)} />
+      <div className="min-h-9">
+        {shownId !== undefined && (
+          <PlannedTask isPreview={isPreview} key={shownId} todoId={shownId} />
+        )}
+      </div>
     </li>
   )
 }
 
-// The space under a day's label, where its task goes (./use-day-slot.ts).
-function DaySlot({ day }: { day: DayKey }) {
-  const { isPreview, ref, shownId } = useDaySlot("week", day)
-
-  return (
-    <div ref={ref} className="mt-2 flex min-h-0 flex-1">
-      {shownId !== undefined && (
-        <PlannedTask isPreview={isPreview} key={shownId} todoId={shownId} />
-      )}
-    </div>
-  )
-}
-
-// A task planned for a day: a blue block filling the slot, its title in the
-// middle. The preview during a drag looks the same, a little fainter. It
-// drags (as a clone) to another day or back onto a list.
+// A task planned for a day: its own row, checkbox and all, highlighted as
+// Today's focus is. The preview during a drag looks the same, a little
+// fainter. It drags (as a clone) to another day or back onto a list.
 function PlannedTask({
   isPreview,
   todoId,
@@ -108,33 +104,33 @@ function PlannedTask({
 }) {
   const db = useDb()
   const ref = usePlannedBlock("week", todoId, isPreview)
-  const { isPlaceholder, text } = displayName(
-    useCell("todos", todoId, "title"),
-    TODO_PLACEHOLDER_TITLE,
-  )
 
-  const block = (
+  const row = (
     <div
       ref={ref}
-      className={`flex flex-1 cursor-default touch-none select-none items-center justify-center rounded-xl border border-blue-200 bg-blue-100 px-3 text-center text-sm font-medium ${
-        isPlaceholder ? "text-blue-400" : "text-blue-900"
-      } ${isPreview ? "opacity-70" : ""} data-[dnd-placeholder]:invisible`}
+      className={`touch-none data-[dnd-placeholder]:invisible ${
+        isPreview ? "opacity-70" : ""
+      }`}
+      // Keeps the right-click from also reaching the pane behind.
+      onContextMenu={(event) => {
+        event.stopPropagation()
+      }}
     >
-      {text}
+      <TaskRowCard isFocus todoId={todoId} />
     </div>
   )
 
   if (isPreview) {
-    return block
+    return row
   }
   return (
-    <ContextMenu trigger={block}>
+    <ContextMenu trigger={row}>
       <ContextMenuItem
         onClick={() => {
           unplanTodo(db, todoId)
         }}
       >
-        Remove from This Week
+        Remove Focus
       </ContextMenuItem>
     </ContextMenu>
   )

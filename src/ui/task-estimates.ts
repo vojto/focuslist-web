@@ -28,6 +28,8 @@ const ESTIMATES = {
   call: { className: "text-indigo-600", label: "call", name: "Phone call" },
 } satisfies Record<string, TaskEstimateOption>
 
+export type TaskEstimateKey = keyof typeof ESTIMATES
+
 // The same table for reading, keyed by anything: an `estimate` cell holds
 // whatever some version of the app once wrote there, so a lookup has to be
 // allowed to miss.

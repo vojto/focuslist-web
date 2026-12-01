@@ -236,8 +236,11 @@ docs or memory.
     "Remove Focus", or drag it back onto a list. It is the task planned
     for today, so it uses the planning below, and today on This Week shows
     the same task.
-  - **This Week** (`panes/week-pane.tsx`) shows beside Today when its
-    switch says so: one slot per day, a planned task drawn as a blue block.
+  - **Weekly** (`panes/week-pane.tsx`; "This Week" in older code and
+    comments) shows beside Today when its switch says so: a list with a
+    section per day, the day's heading over its planned task, drawn
+    highlighted like Today's focus but with no room around it. Days take
+    the height they need and the pane scrolls.
     A task planned for any day of this week is off its list (in no
     `todosByList` slice, `hiddenDays` in `createAppIndexes`) and comes back
     when taken off the day, or once the week is over. "This week" is read
@@ -254,7 +257,7 @@ docs or memory.
     and `use-task-dnd.ts` checks the card's center against those first:
     over a day, the list is left alone and `planPreviewTodoId` /
     `planPreviewDay` in the UI store make the day show the task as it will
-    look. The block drags too (`plannedDndId`):
+    look. The planned row drags too (`plannedDndId`):
     onto another day to move it, or over a list, where it is taken off its
     day (`clearPlan`) and placed like a row. Its day keeps the block
     mounted for the whole drag (`planDragTodoId` / `planDragDay`), since
@@ -271,6 +274,22 @@ docs or memory.
   - The smoke scripts still expect an old layout (a project beside the old Next list).
     The app can't show that while the panes move together, so they need
     reworking before they can run again.
+- **Automatic estimates.** A task's `estimate` cell is the one set by hand;
+  `autoEstimate` is the one TypeSafe's Jev picked, and `autoEstimateFor` the
+  title it picked it for. The badge shows the manual one, else Jev's, and a
+  braille spinner (`ui/terminal-spinner.tsx`, FoodMark's TerminalSpinner)
+  while Jev is working. `store/auto-estimate.ts` is the model callback: a
+  row listener on `todos` asks Jev (`store/jev.ts`, one choice question)
+  whenever `isAutoEstimateDue` (`operations/estimates.ts`) says so — an
+  open task with a title, no manual estimate, and a title other than
+  `autoEstimateFor`. The answer is written outside undo.
+  - The key is FoodMark's: `vite.config.ts` reads `TYPESAFE_API_KEY` from
+    the environment, `.env.local`, or `../foodmark/.env` /
+    `../foodmark/rails/.env`, and bakes it into the bundle (fine while the
+    app runs only here). TypeSafe rejects browser origins, so the Mac app
+    calls it through `@tauri-apps/plugin-http` (feature `unsafe-headers`,
+    `Origin: ""` drops the header) and `npm run dev` through the dev
+    server's `/typesafe` proxy.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.

@@ -4,6 +4,9 @@ import type { ListId, TodoId } from "../../store/schema"
 import { displayName, TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
 import { projectIcon } from "../../ui/project-icons"
 import { taskEstimate } from "../../ui/task-estimates"
+import TerminalSpinner from "../../ui/terminal-spinner"
+import { shownEstimate } from "../../store/operations/estimates"
+import { useUiStore } from "../../store/ui-store"
 import { useTodoCompletion } from "./use-todo-completion"
 import SfIcon from "../../ui/sf-icon"
 import { isFixedListKind } from "../../ui/fixed-lists"
@@ -171,8 +174,10 @@ function TaskCompletionControl({
 // What the task is expected to cost, parked at the row's right edge where it
 // reads as a column of its own without taking width from the title. Drawn on
 // every row — an unestimated task gets the dash NO_ESTIMATE draws, which is
-// what says nobody has sized it yet. A completed one fades with its title:
-// what it was going to cost stopped mattering the moment it was crossed off.
+// what says nobody has sized it yet. The estimate set by hand wins over
+// Jev's; while Jev is still working one out, a spinner holds its place. A
+// completed one fades with its title: what it was going to cost stopped
+// mattering the moment it was crossed off.
 function TaskEstimateBadge({
   isMuted,
   todoId,
@@ -180,7 +185,16 @@ function TaskEstimateBadge({
   isMuted: boolean
   todoId: TodoId
 }) {
-  const estimate = taskEstimate(useCell("todos", todoId, "estimate"))
+  const manualEstimate = useCell("todos", todoId, "estimate")
+  const autoEstimate = useCell("todos", todoId, "autoEstimate")
+  const estimate = taskEstimate(shownEstimate(manualEstimate, autoEstimate))
+  const isEstimating = useUiStore((state) =>
+    state.estimatingTodoIds.includes(todoId),
+  )
+
+  if (isEstimating) {
+    return <TerminalSpinner className="shrink-0 font-medium text-neutral-400" />
+  }
 
   return (
     <span

@@ -92,6 +92,9 @@ interface UiState {
   // content — the editor is a gesture, and this is the same thing a drag
   // keeps in a ref (see operations/editor.ts).
   openTodoCheckpointId: string | undefined
+  // The tasks Jev is estimating right now (store/auto-estimate.ts), whose
+  // badge shows a spinner meanwhile.
+  estimatingTodoIds: TodoId[]
 }
 
 const INITIAL_UI_STATE: UiState = {
@@ -115,6 +118,7 @@ const INITIAL_UI_STATE: UiState = {
   iconPickerProjectId: undefined,
   openTodoId: undefined,
   openTodoCheckpointId: undefined,
+  estimatingTodoIds: [],
 }
 
 export const useUiStore = create<UiState>()(
@@ -293,4 +297,15 @@ export function setTodaySide(side: TodaySide) {
 
 export function setRightPaneWidth(width: number) {
   useUiStore.setState({ rightPaneWidth: width })
+}
+
+// Called for every task the document touches, so it writes only on a change.
+export function setTodoEstimating(todoId: TodoId, isEstimating: boolean) {
+  const { estimatingTodoIds } = useUiStore.getState()
+  if (estimatingTodoIds.includes(todoId) === isEstimating) return
+  useUiStore.setState({
+    estimatingTodoIds: isEstimating
+      ? [...estimatingTodoIds, todoId]
+      : estimatingTodoIds.filter((id) => id !== todoId),
+  })
 }
