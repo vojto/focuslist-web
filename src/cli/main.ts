@@ -10,7 +10,13 @@ import {
   setTodoTitle,
   toggleTodoCompletion,
 } from "../store/operations/todos"
-import { NEXT_LIST_ID, type ListId, type TodoId } from "../store/schema"
+import {
+  BACKLOG_LIST_ID,
+  ICEBOX_LIST_ID,
+  TODAY_LIST_ID,
+  type ListId,
+  type TodoId,
+} from "../store/schema"
 import {
   displayName,
   PROJECT_PLACEHOLDER_NAME,
@@ -23,28 +29,33 @@ import { withDocument } from "./open-document"
  * The `fl` command: manage FocusList's lists and tasks from the terminal.
  * Each run loads the app's data file, runs one command through the same
  * operations the app uses, and saves (see ./open-document.ts). Lists are
- * named by their name ("next", "books"); tasks by the number `fl show`
+ * named by their name ("today", "backlog", "books"); tasks by the number `fl show`
  * prints for them. Built into dist-cli/fl.mjs by `npm run build:cli`.
  */
 
 const USAGE = `Usage:
-  fl                           Show Next
+  fl                           Show the Backlog
   fl lists                     Show all lists
   fl show [list]               Show the tasks in a list
-  fl add <title> [-l list]     Add a task (to Next unless -l is given)
+  fl add <title> [-l list]     Add a task (to the Backlog unless -l is given)
   fl done <number> [-l list]   Check a task off, or uncheck it
   fl rm <number> [-l list]     Delete a task
   fl log [-l list]             Move a list's completed tasks to the Logbook
   fl move <number> <to> [-l list]
-                               Move a task to another list ("next" too)
+                               Move a task to another list ("today" too)
   fl mklist <name>             Create a list
   fl rmlist <name>             Delete a list and the tasks in it
 
 A task's number is the one "fl show" prints. -l says which list the number
-is from, and is Next when left out.`
+is from, and is the Backlog when left out.`
 
 function listIds(db: Db): ListId[] {
-  return [NEXT_LIST_ID, ...db.indexes.getSliceRowIds("listsByKind", "project")]
+  return [
+    TODAY_LIST_ID,
+    BACKLOG_LIST_ID,
+    ICEBOX_LIST_ID,
+    ...db.indexes.getSliceRowIds("listsByKind", "project"),
+  ]
 }
 
 function listName(db: Db, listId: ListId): string {
@@ -183,8 +194,8 @@ function run(db: Db, command: string, args: string[], sourceList: string) {
     }
     case "rmlist": {
       const listId = findList(db, required(args.join(" "), "a name"))
-      if (listId === NEXT_LIST_ID) {
-        throw new Error("Next cannot be deleted.")
+      if (db.store.getCell("lists", listId, "kind") !== "project") {
+        throw new Error(`${listName(db, listId)} cannot be deleted.`)
       }
       const name = listName(db, listId)
       deleteProject(db, listId)
@@ -201,7 +212,7 @@ async function main() {
     allowPositionals: true,
     options: {
       help: { short: "h", type: "boolean" },
-      list: { default: "next", short: "l", type: "string" },
+      list: { default: "backlog", short: "l", type: "string" },
     },
   })
   if (values.help === true) {

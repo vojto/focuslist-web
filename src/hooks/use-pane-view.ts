@@ -3,9 +3,10 @@ import {
   isSameView,
   LEFT_PANE_ID,
   LOGBOOK_VIEW,
-  NEXT_VIEW,
+  BACKLOG_VIEW,
+  ICEBOX_VIEW,
+  TODAY_VIEW,
   viewListId,
-  WEEK_VIEW,
   type ListId,
   type PaneId,
   type PaneView,
@@ -30,17 +31,21 @@ export function usePaneViews(): { left: PaneView; right: PaneView } {
   const right =
     rightView?.kind === "list" && !hasRightList ? undefined : rightView
 
-  // Nothing on the left (a fresh app, a deleted project): the Dashboard.
+  // Nothing on the left (a fresh app, a deleted project): Today.
   if (left === undefined) {
-    return { left: NEXT_VIEW, right: WEEK_VIEW }
+    return { left: TODAY_VIEW, right: BACKLOG_VIEW }
   }
   return { left, right: right ?? companionView(left) }
 }
 
-// What goes beside a view on the left, as the sidebar opens them: This
-// Week beside Next, the Logbook beside a project.
+// What goes beside a view on the left, as the sidebar opens them: the
+// Backlog beside Today, the Icebox beside the Backlog, the Logbook beside
+// anything else.
 function companionView(left: PaneView): PaneView {
-  return isSameView(left, NEXT_VIEW) ? WEEK_VIEW : LOGBOOK_VIEW
+  if (isSameView(left, TODAY_VIEW)) {
+    return BACKLOG_VIEW
+  }
+  return isSameView(left, BACKLOG_VIEW) ? ICEBOX_VIEW : LOGBOOK_VIEW
 }
 
 // The list a Logbook in `paneId` shows: the one in the other pane, or none

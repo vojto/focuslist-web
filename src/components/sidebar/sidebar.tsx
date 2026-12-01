@@ -2,8 +2,19 @@ import { usePaneViews } from "../../hooks/use-pane-view"
 import { shortcutLabel } from "../../keyboard/keymap"
 import { useDb } from "../../store/hooks"
 import { createProject } from "../../store/operations/lists"
-import { openDashboard, openProject } from "../../store/operations/panes"
-import { isSameView, NEXT_VIEW, viewListId } from "../../store/schema"
+import {
+  openBacklog,
+  openProject,
+  openToday,
+} from "../../store/operations/panes"
+import {
+  BACKLOG_VIEW,
+  isSameView,
+  TODAY_VIEW,
+  viewListId,
+  type PaneView,
+} from "../../store/schema"
+import { FIXED_LIST_ICONS } from "../../ui/fixed-lists"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import SfIcon from "../../ui/sf-icon"
@@ -13,10 +24,35 @@ import HistoryButtons from "./history-buttons"
 import ProjectList from "./project-list"
 import SidebarRowCard from "./sidebar-row-card"
 
+// The rows above the projects, in order.
+const FIXED_ROWS: readonly {
+  kind: string
+  label: string
+  view: PaneView
+  command: string
+  open: typeof openToday
+}[] = [
+  {
+    kind: "today",
+    label: "Today",
+    view: TODAY_VIEW,
+    command: "today.open",
+    open: openToday,
+  },
+  {
+    kind: "backlog",
+    label: "Backlog",
+    view: BACKLOG_VIEW,
+    command: "backlog.open",
+    open: openBacklog,
+  },
+]
+
 /*
- * The column on the left: the Dashboard, then the projects. Each row fills
- * both panes: the Dashboard puts Next on the left and This Week on the
- * right, a project goes on the left with its Logbook on the right. The row
+ * The column on the left: Today and the Backlog, then the projects. Each
+ * row fills both panes (operations/panes.ts): Today beside the Backlog,
+ * the Backlog beside the Icebox, a project beside its Logbook. The Icebox
+ * has no row of its own. The row
  * for what the left pane shows reads as selected, and hovering a row shows
  * its shortcut. Projects are made, renamed, reordered and deleted here.
  */
@@ -41,20 +77,27 @@ export default function Sidebar() {
       <ContextMenu
         trigger={
           <div className="flex-1 overflow-y-auto px-3 pb-3 pt-3">
-            <button
-              className="mb-4 block w-full outline-none"
-              onClick={() => {
-                openDashboard(db)
-              }}
-              type="button"
-            >
-              <SidebarRowCard
-                isSelected={isSameView(leftView, NEXT_VIEW)}
-                label="Dashboard"
-                shortcut={shortcutLabel("dashboard.open")}
-                symbol="star.fill"
-              />
-            </button>
+            <ul className="mb-4 space-y-0.5">
+              {FIXED_ROWS.map((row) => (
+                <li key={row.kind}>
+                  <button
+                    className="block w-full outline-none"
+                    onClick={() => {
+                      row.open(db)
+                    }}
+                    type="button"
+                  >
+                    <SidebarRowCard
+                      iconClassName={FIXED_LIST_ICONS[row.kind]?.className}
+                      isSelected={isSameView(leftView, row.view)}
+                      label={row.label}
+                      shortcut={shortcutLabel(row.command)}
+                      symbol={FIXED_LIST_ICONS[row.kind]?.symbol ?? "star"}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
             <ProjectList
               onOpen={(listId) => {
                 openProject(db, listId)

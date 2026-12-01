@@ -3,12 +3,13 @@ import SfIcon from "../../ui/sf-icon"
 
 /*
  * One sidebar row: an icon, a name and, while the pointer is over the row,
- * the keyboard shortcut that opens the same thing. The Dashboard and every
- * project are drawn with it. Children replace the label (a project's rename input slots in there)
+ * the keyboard shortcut that opens the same thing. The fixed lists and
+ * every project are drawn with it. Children replace the label (a project's rename input slots in there)
  * so the row keeps identical dimensions in both modes.
  */
 export default function SidebarRowCard({
   children,
+  iconClassName = "opacity-60",
   isPlaceholder = false,
   isSelected,
   label,
@@ -16,6 +17,8 @@ export default function SidebarRowCard({
   symbol,
 }: {
   children?: ReactNode
+  // The icon's color; a plain row's icon is a faded grey.
+  iconClassName?: string | undefined
   isPlaceholder?: boolean
   // The row for what the left pane shows.
   isSelected: boolean
@@ -32,7 +35,7 @@ export default function SidebarRowCard({
     <span
       className={`group flex w-full touch-none items-center gap-2 rounded-lg px-3 py-1 text-left text-sm font-medium transition-colors duration-[50ms] ${stateClass}`}
     >
-      <SfIcon className="size-4 shrink-0 opacity-60" name={symbol} />
+      <SfIcon className={`size-4 shrink-0 ${iconClassName}`} name={symbol} />
 
       {children ?? (
         <span

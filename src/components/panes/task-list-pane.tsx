@@ -17,7 +17,9 @@ import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 import TaskList from "../task-list/task-list"
+import TodayFocus from "./today-focus"
 import SfIcon from "../../ui/sf-icon"
+import { FIXED_LIST_ICONS } from "../../ui/fixed-lists"
 import BottomBar from "../../ui/bottom-bar"
 
 export default function TaskListPane({
@@ -39,10 +41,10 @@ export default function TaskListPane({
   // inline rename, or the editor that has taken the pane beside it. One tint
   // for both, so the two ways of editing a task read as one state.
   const isEditingTask = isPaneEditing || openTodoId !== undefined
-  const isNext = kind === "next"
+  const fixedIcon = FIXED_LIST_ICONS[kind ?? ""]
   const hasCompletedTasks = useSliceRowIds("completedByList", listId).length > 0
   // An unnamed project shows the placeholder title in gray, matching its
-  // row in the sidebar. Next always has its name.
+  // row in the sidebar. The fixed lists always have their names.
   const { isPlaceholder, text: title } = displayName(
     name,
     PROJECT_PLACEHOLDER_NAME,
@@ -72,8 +74,11 @@ export default function TaskListPane({
     >
       <PaneTopBar onClose={onClose}>
         <PaneTitle isPlaceholder={isPlaceholder}>
-          {isNext && (
-            <SfIcon className="size-3.5 text-amber-500" name="star.fill" />
+          {fixedIcon !== undefined && (
+            <SfIcon
+              className={`size-3.5 ${fixedIcon.className}`}
+              name={fixedIcon.symbol}
+            />
           )}
           {title}
         </PaneTitle>
@@ -81,6 +86,7 @@ export default function TaskListPane({
       <ContextMenu
         trigger={
           <div className="flex min-h-0 flex-1 flex-col">
+            {kind === "today" && <TodayFocus />}
             <TaskList listId={listId} paneId={paneId} />
           </div>
         }

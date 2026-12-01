@@ -243,7 +243,7 @@ export function deleteSectionWithTasks(db: Db, sectionId: TodoId) {
 }
 
 // Moves a todo into a list at the given position (append when omitted).
-// Moving into a project reassigns belonging (projectId); moving onto Next
+// Moving into a project reassigns belonging (projectId); moving into a fixed list
 // only changes placement — the todo still belongs to its project.
 export function moveTodo(
   db: Db,

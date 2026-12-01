@@ -2,7 +2,8 @@
 
 ## About this project
 
-A local-first todo app ("focuslist"): a Next list plus per-project lists, and a This Week view.
+A local-first todo app ("focuslist"): Today (with one focus task), a
+Backlog and an Icebox, plus per-project lists.
 React 19 + Vite + TypeScript (strict, `noUncheckedIndexedAccess`) + Tailwind
 v4, TinyBase v9 for the document, Zustand for UI state, `@dnd-kit/react` for
 drag and drop, `@base-ui/react` for menus and dialogs. No router.
@@ -38,6 +39,13 @@ code structure, helper extraction, naming, change scope, and verification.
   `npm run deploy` so `/Applications/FocusList.app` always has the latest
   work — don't wait to be asked. The user tests in that app, not only in
   the dev server.
+- The user iterates on the design and changes their mind often. When a
+  feature comes off the screen, hide it rather than delete it: keep its
+  code, stop opening it, and say in AGENTS.md how to bring it back.
+- Labels and copy are yours to write: don't echo the user's words
+  literally. Work out how the feature behaves, then name it the way Apple
+  would, short and friendly ("Set as Focus", not "mark as the golden
+  task of the day").
 - The user edits the tree while you work. When `git status` shows files you
   did not touch, stage your own paths explicitly instead of `git add -A`.
 - The app ships as a Tauri v2 Mac app (`src-tauri/`). `npm run deploy`
@@ -65,7 +73,7 @@ code structure, helper extraction, naming, change scope, and verification.
     `HOME=/some/scratch/dir fl lists`.
   - What the app and the CLI both need to set up a store lives in
     `store/schema.ts` (`createAppStore`, `createAppIndexes`,
-    `restoreNextList`).
+    `restoreFixedLists`).
 - The Mac window has no title bar (`titleBarStyle: Overlay`), so every
   pane and the sidebar start with a top toolbar, `ui/top-bar.tsx` (the
   twin of `ui/bottom-bar.tsx`), which drags the window. The traffic lights
@@ -153,34 +161,44 @@ docs or memory.
     `static-components` flags it. Render it off the entry: `<icon.Icon />`.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
-- **Next was called Today.** Its list id is still `"today"` in stored
-  data, so existing tasks keep pointing at it. Everything else says Next.
+- **The fixed lists: Today, Backlog, Icebox** (`TODAY_LIST_ID`,
+  `BACKLOG_LIST_ID`, `ICEBOX_LIST_ID` in `store/schema.ts`; kinds
+  `"today"`, `"backlog"`, `"icebox"`). Their tasks need not belong to a
+  project. Today is what's planned for today, the Backlog the queue of
+  what's next, the Icebox what's set aside. `restoreFixedLists` writes
+  them on every load. It also upgrades older documents, which had one
+  fixed list, Next, stored under the id `"today"`: its tasks move to the
+  Backlog, and `"today"` becomes the new Today. Their icons live in
+  `ui/fixed-lists.ts`.
 - **The screen is a sidebar and two panes** (`screens/main-screen.tsx`).
   A pane shows a _view_,
   never a bare list id. `PaneView` in `store/schema.ts` is a union tagged by
-  `kind`: `"list"` (Next is just a list), `"logbook"` and `"week"` (This
-  Week, the days of the current week). Either pane can show any view. A new
+  `kind`: `"list"` (the fixed lists are lists like any other), `"logbook"`
+  and `"week"` (This Week, the days of the current week; hidden for now,
+  see below). Either pane can show any view. A new
   kind (snoozed tasks) is a new union member, a case in
   `panes/view-pane.tsx` — the one place that turns a view into a component
   — plus a way to open it in `operations/panes.ts`. `Pane` (what the keyboard and the
   drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
     through `usePaneViews` (`hooks/use-pane-view.ts`), which always gives
-    both panes something: nothing (or a deleted list) on the left means the
-    Dashboard, and nothing on the right means what the sidebar puts beside
+    both panes something: nothing (or a deleted list) on the left means
+    Today, and nothing on the right means what the sidebar puts beside
     the left one. Open through `operations/panes.ts`, not the store
     writers: the task editor sits over the right pane, so changing the
     panes commits the editor first.
   - **For now the panes move together.** Every way of opening fills both
-    (Dashboard, or a project with its Logbook). There is no close button
+    (Today beside the Backlog, the Backlog beside the Icebox, a project
+    beside its Logbook). There is no close button
     (the X is commented out in `screens/main-screen.tsx`; the panes still
     draw it when given `onClose`), no "Open in Right Pane", and no
     shortcut that opens one pane alone.
-  - The sidebar (`sidebar/sidebar.tsx`) lists the **Dashboard**, then the
-    projects (`sidebar/project-list.tsx`). Each row fills both panes
-    (`openDashboard` / `openProject` in `operations/panes.ts`): the
-    Dashboard puts Next on the left and This Week on the right; a project
-    goes on the left with its own Logbook on the right. The row for what
+  - The sidebar (`sidebar/sidebar.tsx`) lists **Today** and the
+    **Backlog**, then the projects (`sidebar/project-list.tsx`). Each row
+    fills both panes (`openToday` / `openBacklog` / `openProject` in
+    `operations/panes.ts`): Today on the left with the Backlog on the
+    right; the Backlog on the left with the Icebox on the right (the Icebox
+    has no row of its own); a project with its own Logbook. The row for what
     the left pane shows is highlighted. A row's shortcut shows only while
     the pointer is over it. Projects are created, renamed
     (double-click), reordered (drag), re-iconed and deleted there.
@@ -201,7 +219,7 @@ docs or memory.
     there it shows every logged task (the `ALL_LISTS` slices in
     `store/logbook.ts`), so it is always on offer.
     A task is in the Logbook of the list it was logged from and of its
-    project, so a task finished from Next still shows under its project.
+    project, so a task finished from Today still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by
     the month of it (`store/logbook.ts` names the index slices, one per
     list and month, so an empty month is never drawn). It works through
@@ -209,34 +227,45 @@ docs or memory.
     is in no `todosByList` slice, so nothing that reads a list has to
     filter. Unchecking a task clears `completedAt` and `loggedAt`, which
     puts it back where it was.
-  - **Planning onto This Week.** Each day of This Week holds at most one
-    task, stored as the task's `plannedOn` cell (a local date,
-    `store/days.ts`; read per day through the `todosByDay` index). Drag a
-    task from a list onto a day to plan it (`planTodo` in
-    `operations/planning.ts`); planning another onto a taken day takes the
-    first one off. Each day's slot registers as a droppable (`dayDndId`),
+  - **Today's focus.** One task a day is the focus: a blue block at the
+    top of Today (`panes/today-focus.tsx`) showing the task's own row,
+    checkbox and all. "Set as Focus" on a Today row (`setFocus`) or
+    dragging any task onto the slot sets it; right-click the block for
+    "Remove Focus", or drag it back onto a list. It is the task planned
+    for today, so it uses the planning below. The focus is off its list
+    (in no `todosByList` slice) while it is the focus; an earlier day's
+    focus is back in its list. "Today" is read when the indexes are made,
+    i.e. at launch.
+  - **This Week is hidden for now, not deleted.** Nothing opens the week
+    view, but `panes/week-pane.tsx`, the `"week"` view kind and the
+    planning code stay so it can come back (see the commented
+    `openDashboard` in `operations/panes.ts`, and `hiddenDays` in
+    `createAppIndexes`, which took the whole week off the lists).
+  - **Planning onto a day.** Each day holds at most one task, stored as
+    the task's `plannedOn` cell (a local date, `store/days.ts`; read per
+    day through the `todosByDay` index). Dropping a task on a day plans it
+    (`planTodo` in `operations/planning.ts`); planning another onto a
+    taken day takes the first one off. A day's slot
+    (`panes/use-day-slot.ts`, shared by the focus and This Week) registers
+    as a droppable (`dayDndId`),
     and `use-task-dnd.ts` checks the card's center against those first:
     over a day, the list is left alone and `planPreviewTodoId` /
     `planPreviewDay` in the UI store make the day show the task as it will
-    look. A planned task is a blue block filling the day's slot;
-    right-click it to remove it. The block drags too (`plannedDndId`):
+    look. The block drags too (`plannedDndId`):
     onto another day to move it, or over a list, where it is taken off its
     day (`clearPlan`) and placed like a row. Its day keeps the block
     mounted for the whole drag (`planDragTodoId` / `planDragDay`), since
-    it is the drag's source. A task planned for a day of this week
-    is off its list (it is in no `todosByList` slice) and comes back when
-    removed from the day, or once that week is over. "This week" is read
-    when the indexes are made, i.e. at launch.
+    it is the drag's source.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
-  - Cmd-0 opens the Dashboard and Cmd-1 to Cmd-9 the projects in order
-    (`openProjectByNumber`), exactly as their sidebar rows do.
+  - Cmd-T opens Today, Cmd-B the Backlog and Cmd-1 to Cmd-9 the projects
+    in order (`openProjectByNumber`), exactly as their sidebar rows do.
   - Where a shortcut is shown on screen, get the text from
-    `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⌘0") rather than
+    `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⌘T") rather than
     typing it out, so the label cannot drift from the binding.
-  - The smoke scripts still expect an old layout (a project beside Next).
+  - The smoke scripts still expect an old layout (a project beside the old Next list).
     The app can't show that while the panes move together, so they need
     reworking before they can run again.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:

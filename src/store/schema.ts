@@ -1,14 +1,20 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import { createStore, type Content, type Store } from "tinybase/with-schemas"
-import { dayKey, weekDays } from "./days"
+import { dayKey } from "./days"
 import { ALL_LISTS, logbookMonthOf, logbookSliceId } from "./logbook"
 
 // Doubles as the localStorage key.
 export const STORE_ID = "focuslist"
 
-// Next was called Today until it was renamed. Its id stays "today" because
-// every task scheduled onto it is stored with that listId.
-export const NEXT_LIST_ID = "today"
+// The fixed lists, which every document has and nothing can delete:
+// - Today: what is planned for today, with one task as today's focus.
+// - Backlog: the queue of what to do next, today or not.
+// - Icebox: what is set aside for now.
+// Their tasks need not belong to any project. See restoreFixedLists for how
+// a document from before these (one list, Next) is upgraded.
+export const TODAY_LIST_ID = "today"
+export const BACKLOG_LIST_ID = "backlog"
+export const ICEBOX_LIST_ID = "icebox"
 
 // The two panes of the split view. They are equals: either shows any view,
 // and the task editor borrows the right one.
@@ -22,7 +28,8 @@ export type ListId = string
 export type PaneId = string
 
 // What a pane is looking at. A pane does not hold "a list id" — it holds a
-// view, and a list is just one kind of view. Next is a list like any other,
+// view, and a list is just one kind of view. Today, the Backlog and the
+// Icebox are lists like any other,
 // so it needs no kind of its own. The Logbook is the second kind: the logged
 // tasks of the list in the other pane, or of everything when no list is
 // there. It names no list of its own. This Week is the third: the days of
@@ -48,7 +55,9 @@ export function listView(listId: ListId): ListView {
   return { kind: "list", listId }
 }
 
-export const NEXT_VIEW = listView(NEXT_LIST_ID)
+export const TODAY_VIEW = listView(TODAY_LIST_ID)
+export const BACKLOG_VIEW = listView(BACKLOG_LIST_ID)
+export const ICEBOX_VIEW = listView(ICEBOX_LIST_ID)
 
 export const LOGBOOK_VIEW: LogbookView = { kind: "logbook" }
 
@@ -79,7 +88,7 @@ export interface Pane {
 
 // Two tables, SQL-style. A todo *shows* in exactly one list (`listId`,
 // ordered by fractional `position` within it) but *belongs* to a project
-// (`projectId`), which scheduling onto Next never touches.
+// (`projectId`), which moving into a fixed list never touches.
 //
 // The `todos` table holds both kinds of row a list can show: tasks and the
 // section headings between them. A section owns no tasks — the tasks under
@@ -89,7 +98,7 @@ export interface Pane {
 // anything but its own position.
 export const TABLES_SCHEMA = {
   lists: {
-    kind: { type: "string" }, // "next" | "project"
+    kind: { type: "string" }, // "today" | "backlog" | "icebox" | "project"
     name: { type: "string" },
     position: { type: "number" },
     // Icon key from ui/project-icons.ts. Undefaulted, so the schema needs no
@@ -145,32 +154,33 @@ export const createAppStore = () =>
 
 // The orders everything reads rows in.
 // - todosByList: the rows of a list, by fractional position. A logged task
-//   is in no slice, and neither is one planned for a day of this week (it
-//   shows on This Week instead), which is what takes it off every list at
-//   once: the screen, the keyboard, the drag and the CLI all read this
-//   index.
+//   is in no slice, and neither is today's focus (it shows at the top of
+//   Today instead), which is what takes it off every list at once: the
+//   screen, the keyboard, the drag and the CLI all read this index.
 // - completedByList: the same rows that are checked off, which is what
 //   "Log Completed" would log.
 // - loggedByListAndMonth: the logged tasks of a list completed in one
 //   month, newest first, for its Logbook (slice names in ./logbook.ts). A
 //   task is in the Logbook of the list it was logged from and of the project
-//   it belongs to, so a book finished from Next still shows under Books,
+//   it belongs to, so a book finished from Today still shows under Books,
 //   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
-// - todosByDay: the task planned for each day, one slice per DayKey.
+// - todosByDay: the task planned for each day, one slice per DayKey. The
+//   one planned for today is today's focus.
 //
-// "This week" is the week of `today`, read once when the indexes are made
-// (at launch, or per CLI run). A task planned for an earlier week is back
-// in its list.
+// "Today" is read once when the indexes are made (at launch, or per CLI
+// run), so an earlier day's focus is back in its list. While This Week was
+// on screen, every day of the current week was taken off the lists the same
+// way: put weekDays(today) back into `hiddenDays` when it returns.
 export const createAppIndexes = (
   store: Store<Schemas>,
   today: Date = new Date(),
 ) => {
-  const thisWeek = new Set(weekDays(today).map(dayKey))
-  // Whether a row shows in its list: not logged, not on This Week.
+  const hiddenDays = new Set([dayKey(today)])
+  // Whether a row shows in its list: not logged, not today's focus.
   const isInList = (loggedAt: unknown, plannedOn: string | undefined) =>
     loggedAt === undefined &&
-    (plannedOn === undefined || !thisWeek.has(plannedOn))
+    (plannedOn === undefined || !hiddenDays.has(plannedOn))
 
   return createIndexes(store)
     .setIndexDefinition(
@@ -221,25 +231,44 @@ export const createAppIndexes = (
     )
 }
 
-// The Next list is a structural invariant: seeded on first run via
-// INITIAL_CONTENT and written back on every load (restoreNextList).
-const NEXT_LIST_ROW = {
-  kind: "next",
-  name: "Next",
-  position: 0,
+// The fixed lists are a structural invariant: seeded on first run via
+// INITIAL_CONTENT and written back on every load (restoreFixedLists).
+// Nothing can rename them, so each row is written whole every time.
+const FIXED_LIST_ROWS = {
+  [TODAY_LIST_ID]: { kind: "today", name: "Today", position: 0 },
+  [BACKLOG_LIST_ID]: { kind: "backlog", name: "Backlog", position: 1 },
+  [ICEBOX_LIST_ID]: { kind: "icebox", name: "Icebox", position: 2 },
 } as const
 
-// Run after every load, by the app and the CLI alike: Next is not just
-// first-run seed data, so it comes back even if the persisted document was
-// damaged or predates it. Nothing can rename it, so the row is written
-// whole every time, which also turns a document from before the rename
-// (kind and name "Today") into one that says Next.
-export function restoreNextList(store: Store<Schemas>) {
-  store.setRow("lists", NEXT_LIST_ID, NEXT_LIST_ROW)
+// Run after every load, by the app and the CLI alike, so the fixed lists
+// come back even if the persisted document was damaged or predates them.
+//
+// It also upgrades a document from before Today, Backlog and Icebox. Those
+// had one fixed list, Next, stored under the id "today" (it was called Today
+// once, before that). Its tasks are the queue that is now the Backlog, so
+// they move there, and "today" becomes the new Today list. A "today" row
+// with no Backlog beside it is what says the upgrade is due; once it runs,
+// the Backlog exists and it never runs again.
+export function restoreFixedLists(store: Store<Schemas>) {
+  const needsUpgrade =
+    store.hasRow("lists", TODAY_LIST_ID) &&
+    !store.hasRow("lists", BACKLOG_LIST_ID)
+  store.transaction(() => {
+    if (needsUpgrade) {
+      for (const todoId of store.getRowIds("todos")) {
+        if (store.getCell("todos", todoId, "listId") === TODAY_LIST_ID) {
+          store.setCell("todos", todoId, "listId", BACKLOG_LIST_ID)
+        }
+      }
+    }
+    for (const [listId, row] of Object.entries(FIXED_LIST_ROWS)) {
+      store.setRow("lists", listId, row)
+    }
+  })
 }
 
 // Used only when nothing has been persisted yet.
 export const INITIAL_CONTENT: Content<Schemas, true> = [
-  { lists: { [NEXT_LIST_ID]: NEXT_LIST_ROW } },
+  { lists: FIXED_LIST_ROWS },
   {},
 ]

@@ -1,19 +1,17 @@
-import { CollisionPriority } from "@dnd-kit/abstract"
-import { Feedback } from "@dnd-kit/dom"
-import { useDraggable, useDroppable } from "@dnd-kit/react"
 import { useState } from "react"
 import { dayKey, weekDays, type DayKey } from "../../store/days"
-import { useCell, useDb, useSliceRowIds } from "../../store/hooks"
+import { useCell, useDb } from "../../store/hooks"
 import { unplanTodo } from "../../store/operations/planning"
 import type { TodoId } from "../../store/schema"
-import { useUiStore } from "../../store/ui-store"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import { displayName, TODO_PLACEHOLDER_TITLE } from "../../ui/display-name"
-import { dayDndId, plannedDndId } from "../task-list/dnd-ids"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
+import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 
 /*
+ * Hidden for now: no sidebar row opens it, but it is kept to come back.
+ *
  * This Week: the seven days of the current week, Monday to Sunday. Each day
  * is a label and, below it, a slot for the one task planned that day, drawn
  * as a blue block filling the slot. Drag a task from a list onto a day to
@@ -82,39 +80,14 @@ function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
   )
 }
 
-// The space under a day's label, where its task goes. It is a drop target,
-// so the drag can find it. It shows the task being dragged over it, else
-// the one planned for it. A block dragged away from this day stays mounted
-// but invisible, since it is the drag's source; the day reads as free.
+// The space under a day's label, where its task goes (./use-day-slot.ts).
 function DaySlot({ day }: { day: DayKey }) {
-  const { ref } = useDroppable({
-    id: dayDndId(day),
-    accept: "item",
-    collisionPriority: CollisionPriority.Low,
-  })
-  const plannedId = useSliceRowIds("todosByDay", day)[0]
-  const previewTodoId = useUiStore((ui) => ui.planPreviewTodoId)
-  const previewDay = useUiStore((ui) => ui.planPreviewDay)
-  const dragTodoId = useUiStore((ui) => ui.planDragTodoId)
-  const dragDay = useUiStore((ui) => ui.planDragDay)
-
-  const isPreviewHere = previewDay === day && previewTodoId !== undefined
-  // The block being dragged out of this day, wherever the task is now.
-  const sourceId = dragDay === day ? dragTodoId : undefined
-  const shownId = isPreviewHere
-    ? previewTodoId
-    : (sourceId ?? (plannedId === previewTodoId ? undefined : plannedId))
+  const { isPreview, ref, shownId } = useDaySlot(day)
 
   return (
     <div ref={ref} className="mt-2 flex min-h-0 flex-1">
       {shownId !== undefined && (
-        <PlannedTask
-          isPreview={isPreviewHere}
-          // By task, so a block that is previewed back onto its own day
-          // stays the same element: it is the drag's source.
-          key={shownId}
-          todoId={shownId}
-        />
+        <PlannedTask isPreview={isPreview} key={shownId} todoId={shownId} />
       )}
     </div>
   )
@@ -131,17 +104,7 @@ function PlannedTask({
   todoId: TodoId
 }) {
   const db = useDb()
-  const { ref } = useDraggable({
-    id: plannedDndId(todoId),
-    type: "item",
-    // A preview stands for a drag already under way.
-    disabled: isPreview,
-    // Per-entity config of the manager's Feedback plugin: the block stays
-    // put while a clone follows the pointer. The block is the placeholder
-    // then, hidden through the data attribute (a class change would be
-    // mirrored onto the clone too).
-    plugins: [Feedback.configure({ feedback: "clone" })],
-  })
+  const ref = usePlannedBlock(todoId, isPreview)
   const { isPlaceholder, text } = displayName(
     useCell("todos", todoId, "title"),
     TODO_PLACEHOLDER_TITLE,

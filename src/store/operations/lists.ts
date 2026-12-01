@@ -45,7 +45,7 @@ export function setProjectIcon(db: Db, projectId: ListId, iconName: string) {
 
 // Deleting a project takes its list with it: every row *living* in that list
 // goes, tasks and section headings alike. A task of the project's that has
-// been scheduled onto Next lives in Next, so it stays where it is and is
+// been moved into a fixed list (Today, say) lives there, so it stays and is
 // simply orphaned — it belongs to no project any more, and the day you
 // planned is not rearranged behind your back.
 //

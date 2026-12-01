@@ -3,8 +3,9 @@ import { discardEditor } from "../store/operations/editor"
 import {
   goBack,
   goForward,
-  openDashboard,
+  openBacklog,
   openProjectByNumber,
+  openToday,
 } from "../store/operations/panes"
 import {
   activePane,
@@ -74,10 +75,16 @@ export const COMMANDS = {
       goForward(db)
     },
   },
-  "dashboard.open": {
-    title: "Open Dashboard",
+  "today.open": {
+    title: "Open Today",
     run: ({ db }) => {
-      openDashboard(db)
+      openToday(db)
+    },
+  },
+  "backlog.open": {
+    title: "Open Backlog",
+    run: ({ db }) => {
+      openBacklog(db)
     },
   },
   "task.create": {

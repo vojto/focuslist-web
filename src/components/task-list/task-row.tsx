@@ -2,6 +2,7 @@ import { useIsTodoEditing } from "../../hooks/use-todo-editing"
 import { useIsTodoSelected } from "../../hooks/use-todo-selection"
 import { useCell, useDb } from "../../store/hooks"
 import { openEditor } from "../../store/operations/editor"
+import { setFocus } from "../../store/operations/planning"
 import { deleteTodo, renameTodo } from "../../store/operations/todos"
 import type { ListId, PaneId, TodoId } from "../../store/schema"
 import { editTodo, selectTodo, stopEditingTodo } from "../../store/ui-store"
@@ -28,6 +29,7 @@ export default function TaskRow({
   const title = useCell("todos", todoId, "title")
   const isEditing = useIsTodoEditing(paneId, todoId)
   const { isCompleted, toggleTodo } = useTodoCompletion(todoId)
+  const isInToday = useCell("lists", listId, "kind") === "today"
   // While dragging, the library floats the real row (data-dnd-dragging) and
   // keeps a cloned stand-in in the list flow (data-dnd-placeholder); the
   // data variants below style those two states. Every placement change
@@ -112,6 +114,15 @@ export default function TaskRow({
       <ContextMenuItem onClick={toggleTodo}>
         {isCompleted ? "Mark incomplete" : "Mark complete"}
       </ContextMenuItem>
+      {isInToday && (
+        <ContextMenuItem
+          onClick={() => {
+            setFocus(db, todoId)
+          }}
+        >
+          Set as Focus
+        </ContextMenuItem>
+      )}
       <TaskEstimateMenu todoId={todoId} />
       <ContextMenuItem
         danger
