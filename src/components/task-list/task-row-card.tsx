@@ -193,14 +193,24 @@ function TaskEstimateBadge({
   )
 
   if (isEstimating) {
-    return <TerminalSpinner className="shrink-0 font-medium text-neutral-400" />
+    return (
+      <TerminalSpinner className="shrink-0 text-xs font-medium text-neutral-400" />
+    )
   }
 
   return (
     <span
-      className={`shrink-0 font-medium ${estimate.className} ${isMuted ? "opacity-40" : ""}`}
+      className={`shrink-0 text-xs font-medium ${estimate.className} ${isMuted ? "opacity-40" : ""}`}
     >
-      {estimate.label}
+      {estimate.icon === undefined ? (
+        estimate.label
+      ) : (
+        <SfIcon
+          className="size-3.5"
+          label={estimate.name}
+          name={estimate.icon}
+        />
+      )}
     </span>
   )
 }

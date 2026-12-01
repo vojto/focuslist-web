@@ -8,7 +8,10 @@ interface TaskEstimateOption {
   // durations run green → amber → red so a glance down the list reads as "how
   // hard is this"; the kinds sit off that scale.
   className: string
-  // What the badge prints. Kept to three or four characters: it sits at the
+  // An SF Symbol the badge draws instead of the label, for the kinds of
+  // work a picture says better than a word.
+  icon?: string
+  // What the badge prints, and what it is called when it draws an icon. Kept to three or four characters: it sits at the
   // row's right edge, where a long word would read as a second title and eat
   // room the real one wants.
   label: string
@@ -24,8 +27,18 @@ const ESTIMATES = {
   "30m": { className: "text-amber-600", label: "30m", name: "30 minutes" },
   "60m": { className: "text-red-600", label: "60m", name: "60 minutes" },
   project: { className: "text-violet-600", label: "proj", name: "Project" },
-  errand: { className: "text-cyan-600", label: "move", name: "Errand" },
-  call: { className: "text-indigo-600", label: "call", name: "Phone call" },
+  errand: {
+    className: "text-cyan-600",
+    icon: "figure.walk",
+    label: "move",
+    name: "Errand",
+  },
+  call: {
+    className: "text-indigo-600",
+    icon: "phone",
+    label: "call",
+    name: "Phone call",
+  },
 } satisfies Record<string, TaskEstimateOption>
 
 export type TaskEstimateKey = keyof typeof ESTIMATES
