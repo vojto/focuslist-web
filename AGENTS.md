@@ -181,10 +181,10 @@ docs or memory.
   — plus a way to open it in `operations/panes.ts`. `Pane` (what the keyboard and the
   drag work on) is narrower: only a pane showing a list.
   - `leftView` / `rightView` live in the UI store and are read resolved
-    through `usePaneViews` (`hooks/use-pane-view.ts`), which always gives
-    both panes something: nothing (or a deleted list) on the left means
-    Today, and nothing on the right means what the sidebar puts beside
-    the left one. Open through `operations/panes.ts`, not the store
+    through `usePaneViews` (`hooks/use-pane-view.ts`). While the panes move
+    together, only the left view counts: the right pane always shows what
+    the sidebar puts beside it, and nothing (or a deleted list, or the
+    hidden week) on the left means Today. Open through `operations/panes.ts`, not the store
     writers: the task editor sits over the right pane, so changing the
     panes commits the editor first.
   - **For now the panes move together.** Every way of opening fills both

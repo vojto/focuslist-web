@@ -16,26 +16,27 @@ import { useUiStore } from "../store/ui-store"
 /*
  * What the two panes are showing, for the screen to read. The stored views
  * are resolved here, the way every stored id is, so nothing ever has to
- * clean them up. Both panes always show something: with nothing stored on
- * the left (a fresh app, a deleted project) it is the Dashboard, and with
- * nothing on the right it is what the sidebar would put beside the left.
+ * clean them up.
+ *
+ * While the panes move together (operations/panes.ts), only the left view
+ * counts: the right pane always shows what the sidebar puts beside it. So a
+ * layout saved by an older version (This Week on the right, say) can't
+ * linger. The stored right view is still written, for when the panes come
+ * apart again. With nothing stored on the left (a fresh app, a deleted
+ * project) it is Today.
  */
 export function usePaneViews(): { left: PaneView; right: PaneView } {
   const leftView = useUiStore((ui) => ui.leftView)
-  const rightView = useUiStore((ui) => ui.rightView)
   // "" stands in for "no list": no row has that id, so the lookup misses.
   const hasLeftList = useHasRow("lists", viewListId(leftView) ?? "")
-  const hasRightList = useHasRow("lists", viewListId(rightView) ?? "")
 
-  const left = leftView?.kind === "list" && !hasLeftList ? undefined : leftView
-  const right =
-    rightView?.kind === "list" && !hasRightList ? undefined : rightView
-
-  // Nothing on the left (a fresh app, a deleted project): Today.
-  if (left === undefined) {
-    return { left: TODAY_VIEW, right: BACKLOG_VIEW }
-  }
-  return { left, right: right ?? companionView(left) }
+  const left =
+    leftView === undefined ||
+    leftView.kind === "week" ||
+    (leftView.kind === "list" && !hasLeftList)
+      ? TODAY_VIEW
+      : leftView
+  return { left, right: companionView(left) }
 }
 
 // What goes beside a view on the left, as the sidebar opens them: the
