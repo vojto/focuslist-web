@@ -6,15 +6,21 @@ import {
   ContextMenuRadioItem,
   ContextMenuSubmenu,
 } from "../../ui/context-menu"
-import { NO_ESTIMATE, TASK_ESTIMATES } from "../../ui/task-estimates"
+import { TASK_ESTIMATES, taskEstimate } from "../../ui/task-estimates"
 
 // The row menu's estimate submenu: the whole catalog as one-of-many, led by
-// the choice of no estimate at all — which is what a task starts with, and
-// the only way back to it. Its own component so the row's menu stays a short
-// list of what a task can do.
+// Automatic — leaving the estimate to Jev, which is what a task starts with
+// and the only way back to it. It names what Jev picked, so choosing an
+// estimate by hand is a choice against something visible. Its own component
+// so the row's menu stays a short list of what a task can do.
 export default function TaskEstimateMenu({ todoId }: { todoId: TodoId }) {
   const db = useDb()
   const estimate = useCell("todos", todoId, "estimate")
+  const autoEstimate = useCell("todos", todoId, "autoEstimate")
+  const automatic =
+    autoEstimate === undefined
+      ? "Automatic"
+      : `Automatic (${taskEstimate(autoEstimate).name})`
 
   return (
     <ContextMenuSubmenu label="Estimate">
@@ -24,7 +30,7 @@ export default function TaskEstimateMenu({ todoId }: { todoId: TodoId }) {
         }}
         value={estimate ?? ""}
       >
-        <ContextMenuRadioItem value="">{NO_ESTIMATE.name}</ContextMenuRadioItem>
+        <ContextMenuRadioItem value="">{automatic}</ContextMenuRadioItem>
         {Object.entries(TASK_ESTIMATES).map(([estimateName, { name }]) => (
           <ContextMenuRadioItem key={estimateName} value={estimateName}>
             {name}

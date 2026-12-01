@@ -6,6 +6,7 @@ import ViewPane from "../components/panes/view-pane"
 import ProjectIconDialog from "../components/sidebar/project-icon-dialog"
 import Sidebar from "../components/sidebar/sidebar"
 import { useTaskDnd } from "../components/task-list/use-task-dnd"
+import { useAutoEstimates } from "../hooks/use-auto-estimates"
 import { useOpenTodoId } from "../hooks/use-open-todo"
 import { usePaneViews } from "../hooks/use-pane-view"
 import { useKeyboard } from "../keyboard/use-keyboard"
@@ -38,6 +39,7 @@ export default function MainScreen() {
     openTodoId === undefined ? listPane(RIGHT_PANE_ID, rightView) : undefined,
   ].filter((pane) => pane !== undefined)
   useKeyboard(panes)
+  useAutoEstimates()
 
   const { handleDrag, handleDragEnd, handleDragStart } = useTaskDnd(panes)
 

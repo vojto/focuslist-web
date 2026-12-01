@@ -271,6 +271,22 @@ docs or memory.
   - The smoke scripts still expect an old layout (a project beside the old Next list).
     The app can't show that while the panes move together, so they need
     reworking before they can run again.
+- **Automatic estimates.** A task's `estimate` cell is the one set by hand;
+  `autoEstimate` is the one TypeSafe's Jev picked, and `autoEstimateFor` the
+  title it picked it for. The badge shows the manual one, else Jev's, and a
+  braille spinner (`ui/terminal-spinner.tsx`, FoodMark's TerminalSpinner)
+  while Jev is working. `store/auto-estimate.ts` is the model callback: a
+  row listener on `todos` asks Jev (`store/jev.ts`, one choice question)
+  whenever `isAutoEstimateDue` (`operations/estimates.ts`) says so — an
+  open task with a title, no manual estimate, and a title other than
+  `autoEstimateFor`. The answer is written outside undo.
+  - The key is FoodMark's: `vite.config.ts` reads `TYPESAFE_API_KEY` from
+    the environment, `.env.local`, or `../foodmark/.env` /
+    `../foodmark/rails/.env`, and bakes it into the bundle (fine while the
+    app runs only here). TypeSafe rejects browser origins, so the Mac app
+    calls it through `@tauri-apps/plugin-http` (feature `unsafe-headers`,
+    `Origin: ""` drops the header) and `npm run dev` through the dev
+    server's `/typesafe` proxy.
 - **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.
