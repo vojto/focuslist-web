@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { dayKey, weekDays } from "../../store/days"
+import { dayKey, weekDays, type DayKey } from "../../store/days"
 import { useDb } from "../../store/hooks"
 import {
   setFocusOnItsDay,
@@ -36,15 +36,14 @@ export default function WeekPane({
 }) {
   // Read once when the pane opens; reopening it after midnight moves it on.
   const [today] = useState(() => new Date())
+  const todayKey = dayKey(today)
 
+  // No side padding here: each day pads itself, so a past day's grey runs
+  // from edge to edge.
   const content = (
-    <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto px-5 pb-8 pt-2">
+    <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto pb-8">
       {weekDays(today).map((day) => (
-        <WeekDay
-          date={day}
-          isToday={day.toDateString() === today.toDateString()}
-          key={day.toDateString()}
-        />
+        <WeekDay date={day} key={dayKey(day)} todayKey={todayKey} />
       ))}
     </ul>
   )
@@ -68,14 +67,19 @@ export default function WeekPane({
 
 // One day: a heading like a list's section, "Monday Nov 30" in the user's
 // own language, over the day's tasks. Today's date reads "Today" instead,
-// which is what makes it easy to find. The whole day, heading and all, is
-// the drop target (./use-day-slot.ts); it keeps some room under its tasks,
-// a row's height when it has none, so there is always room to drop onto.
-function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
-  const { entries, ref } = useWeekDaySlot(dayKey(date))
+// which is what makes it easy to find, and days already gone sit on a
+// faint grey. The whole day, heading and all, is the drop target
+// (./use-day-slot.ts); it keeps some room under its tasks, a row's height
+// when it has none, so there is always room to drop onto.
+function WeekDay({ date, todayKey }: { date: Date; todayKey: DayKey }) {
+  const key = dayKey(date)
+  const { entries, ref } = useWeekDaySlot(key)
+  const isToday = key === todayKey
+  // Day keys sort by date, so comparing the text compares the days.
+  const isPast = key < todayKey
 
   return (
-    <li ref={ref} className="py-2">
+    <li ref={ref} className={`px-5 py-2 ${isPast ? "bg-neutral-50" : ""}`}>
       <div className="flex cursor-default select-none items-baseline gap-2 px-3 pb-1 text-xs font-medium text-neutral-400">
         {date.toLocaleDateString(undefined, { weekday: "long" })}
         <span className="font-normal text-neutral-300">
