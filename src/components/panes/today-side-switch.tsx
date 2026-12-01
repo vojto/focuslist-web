@@ -3,7 +3,7 @@ import SfIcon from "../../ui/sf-icon"
 
 /*
  * The title of the pane beside Today, which can show either of two things:
- * the Backlog, to pick today's tasks from, or This Week, to plan the days.
+ * the Backlog, to pick today's tasks from, or Weekly, to plan the days.
  * Both names sit in the toolbar like a pair of tabs. The one showing reads
  * as a title (its color, semibold); the other is grey, and a click on it
  * switches the pane over.
@@ -22,7 +22,7 @@ const SIDES: readonly {
   },
   {
     side: "week",
-    label: "This Week",
+    label: "Weekly",
     symbol: "calendar",
     color: "text-red-500",
   },

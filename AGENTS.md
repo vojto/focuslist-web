@@ -236,8 +236,11 @@ docs or memory.
     "Remove Focus", or drag it back onto a list. It is the task planned
     for today, so it uses the planning below, and today on This Week shows
     the same task.
-  - **This Week** (`panes/week-pane.tsx`) shows beside Today when its
-    switch says so: one slot per day, a planned task drawn as a blue block.
+  - **Weekly** (`panes/week-pane.tsx`; "This Week" in older code and
+    comments) shows beside Today when its switch says so: a list with a
+    section per day, the day's heading over its planned task, drawn
+    highlighted like Today's focus but with no room around it. Days take
+    the height they need and the pane scrolls.
     A task planned for any day of this week is off its list (in no
     `todosByList` slice, `hiddenDays` in `createAppIndexes`) and comes back
     when taken off the day, or once the week is over. "This week" is read
@@ -254,7 +257,7 @@ docs or memory.
     and `use-task-dnd.ts` checks the card's center against those first:
     over a day, the list is left alone and `planPreviewTodoId` /
     `planPreviewDay` in the UI store make the day show the task as it will
-    look. The block drags too (`plannedDndId`):
+    look. The planned row drags too (`plannedDndId`):
     onto another day to move it, or over a list, where it is taken off its
     day (`clearPlan`) and placed like a row. Its day keeps the block
     mounted for the whole drag (`planDragTodoId` / `planDragDay`), since
