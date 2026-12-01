@@ -9,7 +9,7 @@ import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 
 /*
  * Today's focus: the one task that matters most today, at the top of Today
- * highlighted in a soft yellow. It is the task planned for today (operations/planning.ts),
+ * its words marked as with a highlighter pen, a star after them. It is the task planned for today (operations/planning.ts),
  * so it is off the list below while it is the focus. Set it with "Set as
  * Focus" on a row, or by dragging a task onto the slot; drag the block back
  * onto a list to put it back there.
@@ -34,8 +34,7 @@ export default function TodayFocus() {
   )
 }
 
-// The focus itself: the task's own row, checkbox and all, on a soft yellow
-// highlight.
+// The focus itself: the task's own row, checkbox and all, highlighted.
 // While a task is dragged over the slot it shows here a little fainter.
 function FocusTask({
   isPreview,
@@ -50,7 +49,7 @@ function FocusTask({
   const block = (
     <div
       ref={ref}
-      className={`flex-1 touch-none rounded-xl bg-yellow-50 py-1 data-[dnd-placeholder]:invisible ${
+      className={`flex-1 touch-none data-[dnd-placeholder]:invisible ${
         isPreview ? "opacity-70" : ""
       }`}
       // Keeps the right-click from also reaching the pane behind, whose own
@@ -59,7 +58,7 @@ function FocusTask({
         event.stopPropagation()
       }}
     >
-      <TaskRowCard todoId={todoId} />
+      <TaskRowCard isFocus todoId={todoId} />
     </div>
   )
 

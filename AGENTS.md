@@ -227,7 +227,7 @@ docs or memory.
     is in no `todosByList` slice, so nothing that reads a list has to
     filter. Unchecking a task clears `completedAt` and `loggedAt`, which
     puts it back where it was.
-  - **Today's focus.** One task a day is the focus: a soft yellow highlight at the
+  - **Today's focus.** One task a day is the focus: its words highlighter-marked, a star after them, at the
     top of Today (`panes/today-focus.tsx`) showing the task's own row,
     checkbox and all. "Set as Focus" on a Today row (`setFocus`) or
     dragging any task onto the slot sets it; right-click the block for

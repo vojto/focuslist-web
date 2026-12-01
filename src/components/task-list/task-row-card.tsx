@@ -15,11 +15,15 @@ import { isFixedListKind } from "../../ui/fixed-lists"
 export default function TaskRowCard({
   children,
   isEditing = false,
+  isFocus = false,
   isSelected = false,
   todoId,
 }: {
   children?: ReactNode
   isEditing?: boolean
+  // Today's focus (panes/today-focus.tsx): its words are marked as with a
+  // highlighter pen, with a star after them.
+  isFocus?: boolean
   isSelected?: boolean
   todoId: TodoId
 }) {
@@ -61,7 +65,22 @@ export default function TaskRowCard({
       <TaskCompletionControl text={text} todoId={todoId} />
       {children ?? (
         <span className={`flex-1 ${titleClass}`}>
-          {text}
+          {isFocus ? (
+            <>
+              {/* A marker stroke over the lower half of the words, carried
+                  onto every line when the title wraps. */}
+              <span className="box-decoration-clone bg-[linear-gradient(transparent_55%,var(--color-amber-200)_55%,var(--color-amber-200)_90%,transparent_90%)] px-0.5">
+                {text}
+              </span>
+              <SfIcon
+                className="ml-1 size-3.5 align-[-2px] text-amber-400"
+                label="Focus"
+                name="star.fill"
+              />
+            </>
+          ) : (
+            text
+          )}
           {/* Rides inside the title, so the inline rename — which replaces
               this whole span — takes it off screen for as long as it lasts. */}
           {hasNotes && (
