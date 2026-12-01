@@ -232,36 +232,38 @@ docs or memory.
   - **Today's focus.** One task a day is the focus, at the top of Today: its
     words marked as with a highlighter, a star after them (`panes/today-focus.tsx`) showing the task's own row,
     checkbox and all. "Set as Focus" on a Today row (`setFocus`) or
-    dragging any task onto the slot sets it; right-click the block for
+    dragging any task onto the slot sets it (dropping on Weekly only
+    schedules); right-click the block for
     "Remove Focus", or drag it back onto a list. It is the task planned
     for today, so it uses the planning below, and today on This Week shows
     the same task.
   - **Weekly** (`panes/week-pane.tsx`; "This Week" in older code and
     comments) shows beside Today when its switch says so: a list with a
-    section per day, the day's heading over its planned task, drawn
-    highlighted like Today's focus but with no room around it. Days take
-    the height they need and the pane scrolls.
-    A task planned for any day of this week is off its list (in no
+    section per day, the day's heading over its focus (highlighted like
+    Today's) and then the tasks scheduled for it, with some room below to
+    drop onto. Days take the height they need and the pane scrolls.
+    A task on any day of this week is off its list (in no
     `todosByList` slice, `hiddenDays` in `createAppIndexes`) and comes back
     when taken off the day, or once the week is over. "This week" is read
     when the indexes are made, i.e. at launch.
-  - **Planning onto a day.** Each day holds at most one task, stored as
-    the task's `plannedOn` cell (a local date, `store/days.ts`; read per
-    day through the `todosByDay` index). Dropping a task on a day plans it
-    (`planTodo` in `operations/planning.ts`); planning another onto a
-    taken day takes the first one off. A day's slot
-    (`panes/use-day-slot.ts`, shared by the focus and This Week) registers
-    as a droppable (`dayDndId`). Today has a slot in two places at once (the
-    focus and This Week), so slot and block ids name the place too
-    (`DaySlotPlace` in `task-list/dnd-ids.ts`),
-    and `use-task-dnd.ts` checks the card's center against those first:
-    over a day, the list is left alone and `planPreviewTodoId` /
-    `planPreviewDay` in the UI store make the day show the task as it will
-    look. The planned row drags too (`plannedDndId`):
+  - **Putting a task on a day** (`operations/planning.ts`). Two cells, a
+    task has at most one: `plannedOn` makes it that day's focus (one per
+    day, `todosByDay` index), `scheduledOn` schedules it (any number,
+    `scheduledByDay`). Both are local dates (`store/days.ts`). Dropping on
+    the focus slot at the top of Today makes a task the focus
+    (`focusTodo`, which takes the old focus back to its list); dropping on
+    a day of Weekly schedules it (`scheduleTodo`). A day's slot
+    (`panes/use-day-slot.ts`: `useFocusSlot`, `useWeekDaySlot`) registers
+    as a droppable (`dayDndId`). Today has a slot in two places at once,
+    so slot and block ids name the place too (`DaySlotPlace` in
+    `store/days.ts`), and `use-task-dnd.ts` checks the card's center
+    against those first: over a slot, the list is left alone and
+    `planPreview*` in the UI store make the slot show the task as it will
+    look. A task's block on a day drags too (`plannedDndId`):
     onto another day to move it, or over a list, where it is taken off its
-    day (`clearPlan`) and placed like a row. Its day keeps the block
-    mounted for the whole drag (`planDragTodoId` / `planDragDay`), since
-    it is the drag's source.
+    day (`clearPlan`) and placed like a row. Its slot keeps the block
+    mounted for the whole drag (`planDrag*`), since it is the drag's
+    source.
   - One pane is the _active_ one: the pane last clicked in, selected in, or
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
