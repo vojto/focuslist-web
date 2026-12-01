@@ -23,7 +23,7 @@ export function focusTodo(db: Db, todoId: TodoId, day: DayKey) {
     for (const focusId of db.indexes.getSliceRowIds("todosByDay", day)) {
       if (focusId !== todoId) {
         db.store.delCell("todos", focusId, "plannedOn")
-        scheduleOn(db, focusId, day, "top")
+        scheduleOn(db, focusId, day, 0)
       }
     }
     clearScheduled(db, todoId)
@@ -31,37 +31,45 @@ export function focusTodo(db: Db, todoId: TodoId, day: DayKey) {
   })
 }
 
-// Schedules the task for a day, last among its tasks. One already on that
-// day, as its focus or scheduled, stays where it is. A building block for
-// the drag, which seals the step itself.
-export function scheduleTodo(db: Db, todoId: TodoId, day: DayKey) {
-  if (itemTypeOf(db, todoId) !== "task" || dayOf(db, todoId) === day) {
+// Schedules the task for a day, at `index` among its scheduled tasks
+// (counted without the task itself), or last. The day's focus stays the
+// focus. A building block for the drag, which seals the step itself.
+export function scheduleTodo(
+  db: Db,
+  todoId: TodoId,
+  day: DayKey,
+  index?: number,
+) {
+  if (
+    itemTypeOf(db, todoId) !== "task" ||
+    db.store.getCell("todos", todoId, "plannedOn") === day
+  ) {
     return
   }
   db.store.transaction(() => {
     clearFocus(db, todoId)
-    scheduleOn(db, todoId, day, "bottom")
+    scheduleOn(db, todoId, day, index)
   })
 }
 
-// Puts the task among a day's scheduled tasks, first or last. The cells
-// only: callers clear the focus and wrap the transaction.
-function scheduleOn(
-  db: Db,
-  todoId: TodoId,
-  day: DayKey,
-  end: "top" | "bottom",
-) {
+// Puts the task among a day's scheduled tasks at `index` (counted without
+// the task), or last. Fractional, like a list's positions. The cells only:
+// callers clear the focus and wrap the transaction.
+function scheduleOn(db: Db, todoId: TodoId, day: DayKey, index?: number) {
   const positions = db.indexes
     .getSliceRowIds("scheduledByDay", day)
     .filter((id) => id !== todoId)
     .map((id) => db.store.getCell("todos", id, "dayPosition") ?? 0)
+  const before = positions[(index ?? positions.length) - 1]
+  const after = index === undefined ? undefined : positions[index]
   const dayPosition =
-    positions.length === 0
-      ? 0
-      : end === "top"
-        ? Math.min(...positions) - 1
-        : Math.max(...positions) + 1
+    before === undefined
+      ? after === undefined
+        ? 0
+        : after - 1
+      : after === undefined
+        ? before + 1
+        : (before + after) / 2
   db.store.setCell("todos", todoId, "scheduledOn", day)
   db.store.setCell("todos", todoId, "dayPosition", dayPosition)
 }
@@ -115,7 +123,7 @@ export function unfocusTodo(db: Db, todoId: TodoId) {
   asUndoStep(db, "Remove Focus", () => {
     db.store.transaction(() => {
       clearFocus(db, todoId)
-      scheduleOn(db, todoId, day, "top")
+      scheduleOn(db, todoId, day, 0)
     })
   })
 }

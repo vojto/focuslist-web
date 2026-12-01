@@ -28,7 +28,13 @@ import {
 } from "../../store/operations/undo"
 import type { ListId, Pane, PaneId, TodoId } from "../../store/schema"
 import { setPlanDrag, setPlanPreview, uiState } from "../../store/ui-store"
-import { dayDndId, parsePlannedDndId, parseRowDndId, rowDndId } from "./dnd-ids"
+import {
+  dayDndId,
+  parsePlannedDndId,
+  parseRowDndId,
+  plannedDndId,
+  rowDndId,
+} from "./dnd-ids"
 
 // TinyBase stays the source of truth mid-drag: every placement change is
 // committed with moveTodo, so the row order on screen is always the real
@@ -183,6 +189,31 @@ function slotUnder(
   return undefined
 }
 
+// Where on a day of Weekly the card would go: how many of the day's
+// scheduled tasks (not the card's own) have their midline above the
+// card's center, the same rule as rows in a list. The tasks' blocks are
+// draggables, so their rectangles come from there.
+function dayIndexUnder(
+  db: Db,
+  manager: DragDropManager,
+  event: DragMoveEvent | DragOverEvent,
+  day: DayKey,
+  todoId: TodoId,
+): number {
+  const y =
+    event.operation.shape?.current.center.y ??
+    event.operation.position.current.y
+  return db.indexes.getSliceRowIds("scheduledByDay", day).filter((rowId) => {
+    const rect =
+      rowId === todoId
+        ? undefined
+        : manager.registry.draggables
+            .get(plannedDndId("week", rowId))
+            ?.element?.getBoundingClientRect()
+    return rect !== undefined && y > rect.top + rect.height / 2
+  }).length
+}
+
 // What is being dragged: a row of a list pane, or a task's block in a
 // day's slot (no pane: it starts outside every list).
 function dragSource(
@@ -237,7 +268,11 @@ export function useTaskDnd(panes: readonly Pane[]) {
     // placed: the list is left as it is and the slot shows the preview.
     const slot = slotUnder(manager, event, days)
     if (slot !== undefined) {
-      setPlanPreview({ todoId, ...slot })
+      const index =
+        slot.place === "week"
+          ? dayIndexUnder(db, manager, event, slot.day, todoId)
+          : undefined
+      setPlanPreview({ todoId, ...slot, index })
       return
     }
     setPlanPreview(undefined)
@@ -251,7 +286,12 @@ export function useTaskDnd(panes: readonly Pane[]) {
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
-    const { planPreviewDay, planPreviewPlace, planPreviewTodoId } = uiState()
+    const {
+      planPreviewDay,
+      planPreviewIndex,
+      planPreviewPlace,
+      planPreviewTodoId,
+    } = uiState()
     setPlanPreview(undefined)
     setPlanDrag(undefined)
     if (event.canceled) {
@@ -268,7 +308,7 @@ export function useTaskDnd(panes: readonly Pane[]) {
         focusTodo(db, planPreviewTodoId, planPreviewDay)
         sealUndoStep(db, "Set Focus")
       } else {
-        scheduleTodo(db, planPreviewTodoId, planPreviewDay)
+        scheduleTodo(db, planPreviewTodoId, planPreviewDay, planPreviewIndex)
         sealUndoStep(db, "Schedule task")
       }
       return

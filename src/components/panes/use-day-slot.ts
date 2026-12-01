@@ -60,8 +60,10 @@ export interface DayEntry {
 
 // A day of Weekly: its focus first, then the tasks scheduled for it. A
 // task previewed elsewhere leaves this day's list unless it is the source.
+// A preview here shows where it would be dropped among the tasks.
 export function useWeekDaySlot(day: DayKey) {
   const { previewId, previewTodoId, ref, sourceId } = useSlotDrop("week", day)
+  const previewIndex = useUiStore((ui) => ui.planPreviewIndex)
   const focusId = useSliceRowIds("todosByDay", day)[0]
   const scheduledIds = useSliceRowIds("scheduledByDay", day)
 
@@ -88,7 +90,9 @@ export function useWeekDaySlot(day: DayKey) {
     if (isFocus) {
       entries.unshift(entry)
     } else {
-      entries.push(entry)
+      // The index counts scheduled tasks only, so it starts after the focus.
+      const offset = entries[0]?.isFocus === true ? 1 : 0
+      entries.splice(offset + (previewIndex ?? entries.length), 0, entry)
     }
   }
   return { entries, ref }

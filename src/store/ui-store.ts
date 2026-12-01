@@ -74,10 +74,12 @@ interface UiState {
   editingProjectId: ListId | undefined
   // While a task is dragged over a day's slot: the task, the day and which
   // slot (today's focus or a day of Weekly), so the slot can show it as it
-  // will look once dropped.
+  // will look once dropped. On a day of Weekly, also where among the
+  // day's scheduled tasks it would go (counted without the task itself).
   planPreviewTodoId: TodoId | undefined
   planPreviewDay: string | undefined
   planPreviewPlace: DaySlotPlace | undefined
+  planPreviewIndex: number | undefined
   // While a planned task's block is dragged: the task, the day and the
   // slot it came from. That slot keeps the block mounted (invisible), since
   // it is the drag's source, even after the drag takes the task off the day.
@@ -118,6 +120,7 @@ const INITIAL_UI_STATE: UiState = {
   planPreviewTodoId: undefined,
   planPreviewDay: undefined,
   planPreviewPlace: undefined,
+  planPreviewIndex: undefined,
   planDragTodoId: undefined,
   planDragDay: undefined,
   planDragPlace: undefined,
@@ -270,12 +273,15 @@ export function stepView(direction: "back" | "forward") {
 }
 
 export function setPlanPreview(
-  preview: { todoId: TodoId; day: string; place: DaySlotPlace } | undefined,
+  preview:
+    | { todoId: TodoId; day: string; place: DaySlotPlace; index?: number }
+    | undefined,
 ) {
   useUiStore.setState({
     planPreviewTodoId: preview?.todoId,
     planPreviewDay: preview?.day,
     planPreviewPlace: preview?.place,
+    planPreviewIndex: preview?.index,
   })
 }
 

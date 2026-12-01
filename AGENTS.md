@@ -259,8 +259,10 @@ docs or memory.
     task has at most one: `plannedOn` makes it that day's focus (one per
     day, `todosByDay` index), `scheduledOn` schedules it (any number,
     `scheduledByDay`, ordered by `dayPosition`). Both are local dates
-    (`store/days.ts`). A task dropped on a day goes last; one that stops
-    being the focus goes first. Dropping on
+    (`store/days.ts`). A task dropped on a day goes where it was
+    dropped (`planPreviewIndex`, by the tasks' midlines, as in a list),
+    so dragging within a day reorders it; one that stops being the focus
+    goes first. Dropping on
     a day of Weekly schedules it (`scheduleTodo`); the star makes it the
     focus (`focusTodo`; the old focus stays on that day, scheduled). A day's slot
     (`panes/use-day-slot.ts`: `useFocusSlot`, `useWeekDaySlot`) registers
