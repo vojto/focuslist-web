@@ -6,9 +6,20 @@ import type {
   DragStartEvent,
 } from "@dnd-kit/react"
 import { useRef, useState } from "react"
-import { dayKey, weekDays, type DayKey } from "../../store/days"
+import {
+  DAY_SLOT_PLACES,
+  dayKey,
+  weekDays,
+  type DayKey,
+  type DaySlotPlace,
+} from "../../store/days"
 import { useDb, type Db } from "../../store/hooks"
-import { clearPlan, planTodo } from "../../store/operations/planning"
+import {
+  clearPlan,
+  dayOf,
+  focusTodo,
+  scheduleTodo,
+} from "../../store/operations/planning"
 import { moveTodo } from "../../store/operations/todos"
 import {
   currentCheckpoint,
@@ -17,13 +28,7 @@ import {
 } from "../../store/operations/undo"
 import type { ListId, Pane, PaneId, TodoId } from "../../store/schema"
 import { setPlanDrag, setPlanPreview, uiState } from "../../store/ui-store"
-import {
-  DAY_SLOT_PLACES,
-  dayDndId,
-  parsePlannedDndId,
-  parseRowDndId,
-  rowDndId,
-} from "./dnd-ids"
+import { dayDndId, parsePlannedDndId, parseRowDndId, rowDndId } from "./dnd-ids"
 
 // TinyBase stays the source of truth mid-drag: every placement change is
 // committed with moveTodo, so the row order on screen is always the real
@@ -151,45 +156,48 @@ function commitPlacement(
   commitMove(db, todoId, listId, index)
 }
 
-// The day of This Week under the card's center, if This Week is on screen
-// and the card is over one of its days. Like the pane, it depends only on
-// the card's rectangle.
-function plannedDay(
+// The day's slot under the card's center, if one is on screen: today's
+// focus, or a day of Weekly. Like the pane, it depends only on the card's
+// rectangle.
+function slotUnder(
   manager: DragDropManager,
   event: DragMoveEvent | DragOverEvent,
   days: readonly DayKey[],
-): DayKey | undefined {
+): { day: DayKey; place: DaySlotPlace } | undefined {
   const center =
     event.operation.shape?.current.center ?? event.operation.position.current
-  // A day may have a slot in more than one place (today: the focus and
-  // This Week); the card over any of them is over that day.
-  return days.find((day) =>
-    DAY_SLOT_PLACES.some((place) => {
+  for (const place of DAY_SLOT_PLACES) {
+    for (const day of days) {
       const rect = rectOf(manager, dayDndId(place, day))
-      return (
+      if (
         rect !== undefined &&
         center.x >= rect.left &&
         center.x <= rect.right &&
         center.y >= rect.top &&
         center.y <= rect.bottom
-      )
-    }),
-  )
+      ) {
+        return { day, place }
+      }
+    }
+  }
+  return undefined
 }
 
-// What is being dragged: a row of a list pane, or a task's block on a day
-// of This Week (no pane: it starts outside every list).
+// What is being dragged: a row of a list pane, or a task's block in a
+// day's slot (no pane: it starts outside every list).
 function dragSource(
   event: DragStartEvent | DragMoveEvent | DragOverEvent,
-): { paneId: PaneId | undefined; todoId: TodoId } | undefined {
+):
+  | { paneId: PaneId | undefined; place?: DaySlotPlace; todoId: TodoId }
+  | undefined {
   const source = event.operation.source
   if (source === null) {
     return undefined
   }
   const id = String(source.id)
-  const plannedId = parsePlannedDndId(id)
-  if (plannedId !== undefined) {
-    return { paneId: undefined, todoId: plannedId }
+  const planned = parsePlannedDndId(id)
+  if (planned !== undefined) {
+    return { paneId: undefined, ...planned }
   }
   return parseRowDndId(id)
 }
@@ -207,11 +215,9 @@ export function useTaskDnd(panes: readonly Pane[]) {
     // selection change as an undo step that undoes nothing.
     preDragCheckpointRef.current = currentCheckpoint(db) ?? null
     const source = dragSource(event)
-    if (source !== undefined && source.paneId === undefined) {
-      setPlanDrag(
-        source.todoId,
-        db.store.getCell("todos", source.todoId, "plannedOn"),
-      )
+    const day = source === undefined ? undefined : dayOf(db, source.todoId)
+    if (source?.place !== undefined && day !== undefined) {
+      setPlanDrag({ todoId: source.todoId, day, place: source.place })
     }
   }
 
@@ -227,14 +233,14 @@ export function useTaskDnd(panes: readonly Pane[]) {
       return
     }
     const { todoId } = source
-    // Over a day of This Week, the card is being planned rather than
-    // placed: the list is left as it is and the day shows the preview.
-    const day = plannedDay(manager, event, days)
-    if (day !== undefined) {
-      setPlanPreview(todoId, day)
+    // Over a day's slot, the card is being put on that day rather than
+    // placed: the list is left as it is and the slot shows the preview.
+    const slot = slotUnder(manager, event, days)
+    if (slot !== undefined) {
+      setPlanPreview({ todoId, ...slot })
       return
     }
-    setPlanPreview(undefined, undefined)
+    setPlanPreview(undefined)
     // A block has no pane of its own to stay in, so it needs a target.
     const pane = placementPane(manager, event, panes, source.paneId ?? "")
     if (pane !== null) {
@@ -245,20 +251,26 @@ export function useTaskDnd(panes: readonly Pane[]) {
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
-    const { planPreviewDay, planPreviewTodoId } = uiState()
-    setPlanPreview(undefined, undefined)
-    setPlanDrag(undefined, undefined)
+    const { planPreviewDay, planPreviewPlace, planPreviewTodoId } = uiState()
+    setPlanPreview(undefined)
+    setPlanDrag(undefined)
     if (event.canceled) {
       if (preDragCheckpointRef.current !== null) {
         revertTo(db, preDragCheckpointRef.current)
       }
       return
     }
-    // Dropped on a day: planned there. Whatever the drag did to the list
-    // on its way is part of the same step.
+    // Dropped on a day: the focus slot makes it the focus, a day of
+    // Weekly schedules it. Whatever the drag did to the list on its way is
+    // part of the same step.
     if (planPreviewDay !== undefined && planPreviewTodoId !== undefined) {
-      planTodo(db, planPreviewTodoId, planPreviewDay)
-      sealUndoStep(db, "Plan task")
+      if (planPreviewPlace === "focus") {
+        focusTodo(db, planPreviewTodoId, planPreviewDay)
+        sealUndoStep(db, "Set Focus")
+      } else {
+        scheduleTodo(db, planPreviewTodoId, planPreviewDay)
+        sealUndoStep(db, "Schedule task")
+      }
       return
     }
     // Seals the whole drag as one undo step (no-op when nothing changed).

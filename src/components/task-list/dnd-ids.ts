@@ -1,4 +1,4 @@
-import type { DayKey } from "../../store/days"
+import type { DayKey, DaySlotPlace } from "../../store/days"
 import type { PaneId, TodoId } from "../../store/schema"
 
 /*
@@ -28,12 +28,9 @@ export function parseRowDndId(
     : { paneId, todoId }
 }
 
-// Where a day's slot is on screen: today's focus at the top of Today, or a
-// day of This Week. Today has a slot in both, side by side, so a slot's ids
-// name the place as well as the day. The colons keep these apart from pane
-// ids and row ids.
-export type DaySlotPlace = "focus" | "week"
-export const DAY_SLOT_PLACES: readonly DaySlotPlace[] = ["focus", "week"]
+// A slot's ids name its place (store/days.ts) as well as its day, since
+// today has a slot in both. The colons keep these apart from pane ids and
+// row ids.
 
 // A day's slot, where a task can be dropped to plan it.
 export function dayDndId(place: DaySlotPlace, day: DayKey): string {
@@ -48,10 +45,16 @@ export function plannedDndId(place: DaySlotPlace, todoId: TodoId): string {
   return `${PLANNED_PREFIX}${place}:${todoId}`
 }
 
-export function parsePlannedDndId(id: string): TodoId | undefined {
+export function parsePlannedDndId(
+  id: string,
+): { place: DaySlotPlace; todoId: TodoId } | undefined {
   if (!id.startsWith(PLANNED_PREFIX)) {
     return undefined
   }
   const rest = id.slice(PLANNED_PREFIX.length)
-  return rest.slice(rest.indexOf(":") + 1)
+  const place = rest.slice(0, rest.indexOf(":"))
+  if (place !== "focus" && place !== "week") {
+    return undefined
+  }
+  return { place, todoId: rest.slice(place.length + 1) }
 }

@@ -1,5 +1,10 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
-import { createStore, type Content, type Store } from "tinybase/with-schemas"
+import {
+  createStore,
+  type Content,
+  type GetCell,
+  type Store,
+} from "tinybase/with-schemas"
 import { dayKey, weekDays } from "./days"
 import { ALL_LISTS, logbookMonthOf, logbookSliceId } from "./logbook"
 
@@ -135,10 +140,14 @@ export const TABLES_SCHEMA = {
     // Logbook. No cell at all means "not logged". The row keeps its listId
     // and position, so unchecking it puts it back where it was.
     loggedAt: { type: "number" },
-    // The day of This Week the task is planned for, as a DayKey
-    // ("2026-11-30", see ./days.ts). No cell means unplanned. A day holds
-    // one task at most (operations/planning.ts).
+    // The day the task is the focus of, as a DayKey ("2026-11-30", see
+    // ./days.ts). No cell means it is no day's focus. A day has one focus
+    // at most (operations/planning.ts).
     plannedOn: { type: "string" },
+    // The day the task is scheduled for, without being its focus. Any
+    // number of tasks can be scheduled for a day. A task has at most one
+    // of the two cells.
+    scheduledOn: { type: "string" },
     listId: { type: "string" },
     position: { type: "number" },
     projectId: { type: "string" },
@@ -171,39 +180,42 @@ export const createAppStore = () =>
 //   it belongs to, so a book finished from Today still shows under Books,
 //   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
-// - todosByDay: the task planned for each day, one slice per DayKey. The
-//   one planned for today is today's focus.
+// - todosByDay: the focus of each day, one slice per DayKey. Today's is the
+//   focus at the top of Today.
+// - scheduledByDay: the other tasks scheduled for each day, in the order
+//   they were scheduled.
 //
-// A task planned for any day of this week is off its list: it shows on
-// This Week instead, and today's is the focus at the top of Today. "This
-// week" is read once when the indexes are made (at launch, or per CLI run),
-// so a task planned for an earlier week is back in its list.
+// A task that is the focus of, or scheduled for, any day of this week is
+// off its list: it shows on Weekly instead (and today's focus at the top
+// of Today). "This week" is read once when the indexes are made (at
+// launch, or per CLI run), so a task planned for an earlier week is back
+// in its list.
 export const createAppIndexes = (
   store: Store<Schemas>,
   today: Date = new Date(),
 ) => {
   const hiddenDays = new Set(weekDays(today).map(dayKey))
-  // Whether a row shows in its list: not logged, not planned this week.
-  const isInList = (loggedAt: unknown, plannedOn: string | undefined) =>
-    loggedAt === undefined &&
-    (plannedOn === undefined || !hiddenDays.has(plannedOn))
+  // Whether a row shows in its list: not logged, not on a day this week.
+  const isInList = (getCell: GetCell<typeof TABLES_SCHEMA, "todos">) => {
+    const day = getCell("plannedOn") ?? getCell("scheduledOn")
+    return (
+      getCell("loggedAt") === undefined &&
+      (day === undefined || !hiddenDays.has(day))
+    )
+  }
 
   return createIndexes(store)
     .setIndexDefinition(
       "todosByList",
       "todos",
-      (getCell) =>
-        isInList(getCell("loggedAt"), getCell("plannedOn"))
-          ? (getCell("listId") ?? [])
-          : [],
+      (getCell) => (isInList(getCell) ? (getCell("listId") ?? []) : []),
       "position",
     )
     .setIndexDefinition(
       "completedByList",
       "todos",
       (getCell) =>
-        getCell("isCompleted") &&
-        isInList(getCell("loggedAt"), getCell("plannedOn"))
+        getCell("isCompleted") && isInList(getCell)
           ? (getCell("listId") ?? [])
           : [],
       "position",
@@ -234,6 +246,11 @@ export const createAppIndexes = (
       "todosByDay",
       "todos",
       (getCell) => getCell("plannedOn") ?? [],
+    )
+    .setIndexDefinition(
+      "scheduledByDay",
+      "todos",
+      (getCell) => getCell("scheduledOn") ?? [],
     )
 }
 

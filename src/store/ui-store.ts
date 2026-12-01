@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
+import type { DaySlotPlace } from "./days"
 import {
   isSameView,
   type ListId,
@@ -71,15 +72,18 @@ interface UiState {
   editingTodoId: TodoId | undefined
   editingTodoPaneId: PaneId | undefined
   editingProjectId: ListId | undefined
-  // While a task is dragged over a day of This Week: the task and the day,
-  // so the day can show it as it will look once dropped.
+  // While a task is dragged over a day's slot: the task, the day and which
+  // slot (today's focus or a day of Weekly), so the slot can show it as it
+  // will look once dropped.
   planPreviewTodoId: TodoId | undefined
   planPreviewDay: string | undefined
-  // While a planned task's block is dragged: the task and the day it came
-  // from. That day keeps the block mounted (invisible), since it is the
-  // drag's source, even after the drag takes the task off the day.
+  planPreviewPlace: DaySlotPlace | undefined
+  // While a planned task's block is dragged: the task, the day and the
+  // slot it came from. That slot keeps the block mounted (invisible), since
+  // it is the drag's source, even after the drag takes the task off the day.
   planDragTodoId: TodoId | undefined
   planDragDay: string | undefined
+  planDragPlace: DaySlotPlace | undefined
   // The project whose icon picker is open, which is also what says the picker
   // is open at all. One id rather than a flag per row: the picker is a single
   // modal, and a row cannot own whether it is on screen.
@@ -113,8 +117,10 @@ const INITIAL_UI_STATE: UiState = {
   editingProjectId: undefined,
   planPreviewTodoId: undefined,
   planPreviewDay: undefined,
+  planPreviewPlace: undefined,
   planDragTodoId: undefined,
   planDragDay: undefined,
+  planDragPlace: undefined,
   iconPickerProjectId: undefined,
   openTodoId: undefined,
   openTodoCheckpointId: undefined,
@@ -264,17 +270,23 @@ export function stepView(direction: "back" | "forward") {
 }
 
 export function setPlanPreview(
-  todoId: TodoId | undefined,
-  day: string | undefined,
+  preview: { todoId: TodoId; day: string; place: DaySlotPlace } | undefined,
 ) {
-  useUiStore.setState({ planPreviewTodoId: todoId, planPreviewDay: day })
+  useUiStore.setState({
+    planPreviewTodoId: preview?.todoId,
+    planPreviewDay: preview?.day,
+    planPreviewPlace: preview?.place,
+  })
 }
 
 export function setPlanDrag(
-  todoId: TodoId | undefined,
-  day: string | undefined,
+  drag: { todoId: TodoId; day: string; place: DaySlotPlace } | undefined,
 ) {
-  useUiStore.setState({ planDragTodoId: todoId, planDragDay: day })
+  useUiStore.setState({
+    planDragTodoId: drag?.todoId,
+    planDragDay: drag?.day,
+    planDragPlace: drag?.place,
+  })
 }
 
 export function editProject(projectId: ListId | undefined) {

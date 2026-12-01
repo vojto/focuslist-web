@@ -1,43 +1,97 @@
 import { CollisionPriority } from "@dnd-kit/abstract"
 import { Feedback } from "@dnd-kit/dom"
 import { useDraggable, useDroppable } from "@dnd-kit/react"
-import type { DayKey } from "../../store/days"
+import type { DayKey, DaySlotPlace } from "../../store/days"
 import { useSliceRowIds } from "../../store/hooks"
 import type { TodoId } from "../../store/schema"
 import { useUiStore } from "../../store/ui-store"
-import { dayDndId, plannedDndId, type DaySlotPlace } from "../task-list/dnd-ids"
+import { dayDndId, plannedDndId } from "../task-list/dnd-ids"
 
 /*
- * A day's slot for its one planned task, shared by today's focus at the top
- * of Today (./today-focus.tsx) and the days of This Week (./week-pane.tsx).
- * The slot is a drop target, so the drag can find it (use-task-dnd.ts).
+ * A day's slots: today's focus at the top of Today (./today-focus.tsx),
+ * which holds one task, and the days of Weekly (./week-pane.tsx), which
+ * list the day's focus and the tasks scheduled for it. A slot is a drop
+ * target, so the drag can find it (use-task-dnd.ts).
  *
- * It shows the task being dragged over it, else the one planned for it. A
- * block dragged away from this day stays mounted, since it is the drag's
- * source; the library marks it as the placeholder, which the block hides.
- * Render the block keyed by `shownId`, so one previewed back onto its own
- * day stays the same element.
+ * A slot shows the task being dragged over it as it will look once
+ * dropped. A block dragged away from a slot stays mounted there, since it
+ * is the drag's source; the library marks it as the placeholder, which the
+ * block hides. Render blocks keyed by task id, so one previewed back onto
+ * its own slot stays the same element.
  */
-export function useDaySlot(place: DaySlotPlace, day: DayKey) {
+function useSlotDrop(place: DaySlotPlace, day: DayKey) {
   const { ref } = useDroppable({
     id: dayDndId(place, day),
     accept: "item",
     collisionPriority: CollisionPriority.Low,
   })
-  const plannedId = useSliceRowIds("todosByDay", day)[0]
   const previewTodoId = useUiStore((ui) => ui.planPreviewTodoId)
-  const previewDay = useUiStore((ui) => ui.planPreviewDay)
-  const dragTodoId = useUiStore((ui) => ui.planDragTodoId)
-  const dragDay = useUiStore((ui) => ui.planDragDay)
+  const isPreviewHere = useUiStore(
+    (ui) => ui.planPreviewPlace === place && ui.planPreviewDay === day,
+  )
+  // The block being dragged out of this slot, wherever the task is now.
+  const sourceId = useUiStore((ui) =>
+    ui.planDragPlace === place && ui.planDragDay === day
+      ? ui.planDragTodoId
+      : undefined,
+  )
+  return {
+    previewId: isPreviewHere ? previewTodoId : undefined,
+    previewTodoId,
+    ref,
+    sourceId,
+  }
+}
 
-  const isPreview = previewDay === day && previewTodoId !== undefined
-  // The block being dragged out of this day, wherever the task is now.
-  const sourceId = dragDay === day ? dragTodoId : undefined
-  const shownId = isPreview
-    ? previewTodoId
-    : (sourceId ?? (plannedId === previewTodoId ? undefined : plannedId))
+// Today's focus: the one task it shows.
+export function useFocusSlot(day: DayKey) {
+  const { previewId, previewTodoId, ref, sourceId } = useSlotDrop("focus", day)
+  const focusId = useSliceRowIds("todosByDay", day)[0]
+  const shownId =
+    previewId ?? sourceId ?? (focusId === previewTodoId ? undefined : focusId)
+  return { isPreview: previewId !== undefined, ref, shownId }
+}
 
-  return { isPreview, ref, shownId }
+export interface DayEntry {
+  isFocus: boolean
+  isPreview: boolean
+  todoId: TodoId
+}
+
+// A day of Weekly: its focus first, then the tasks scheduled for it. A
+// task previewed elsewhere leaves this day's list unless it is the source.
+export function useWeekDaySlot(day: DayKey) {
+  const { previewId, previewTodoId, ref, sourceId } = useSlotDrop("week", day)
+  const focusId = useSliceRowIds("todosByDay", day)[0]
+  const scheduledIds = useSliceRowIds("scheduledByDay", day)
+
+  const shown = [...(focusId === undefined ? [] : [focusId]), ...scheduledIds]
+  if (sourceId !== undefined && !shown.includes(sourceId)) {
+    shown.push(sourceId)
+  }
+  const entries: DayEntry[] = shown
+    .filter(
+      (todoId) =>
+        todoId !== previewTodoId ||
+        (todoId === sourceId && previewId === undefined),
+    )
+    .map((todoId) => ({
+      isFocus: todoId === focusId,
+      isPreview: false,
+      todoId,
+    }))
+  // Scheduling the day's own focus leaves it the focus (scheduleTodo), so
+  // its preview stays on top.
+  if (previewId !== undefined) {
+    const isFocus = previewId === focusId
+    const entry = { isFocus, isPreview: true, todoId: previewId }
+    if (isFocus) {
+      entries.unshift(entry)
+    } else {
+      entries.push(entry)
+    }
+  }
+  return { entries, ref }
 }
 
 // Makes a planned task's block draggable, to another day or back onto a

@@ -5,7 +5,7 @@ import { unplanTodo } from "../../store/operations/planning"
 import type { TodoId } from "../../store/schema"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import TaskRowCard from "../task-list/task-row-card"
-import { useDaySlot, usePlannedBlock } from "./use-day-slot"
+import { useFocusSlot, usePlannedBlock } from "./use-day-slot"
 
 /*
  * Today's focus: the one task that matters most today, at the top of Today
@@ -17,7 +17,7 @@ import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 export default function TodayFocus() {
   // Read once when the pane opens, like the indexes read today at launch.
   const [today] = useState(() => dayKey(new Date()))
-  const { isPreview, ref, shownId } = useDaySlot("focus", today)
+  const { isPreview, ref, shownId } = useFocusSlot(today)
 
   return (
     <div className="px-5 pt-4">

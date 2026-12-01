@@ -1,25 +1,29 @@
 import { useState, type ReactNode } from "react"
 import { dayKey, weekDays } from "../../store/days"
 import { useDb } from "../../store/hooks"
-import { unplanTodo } from "../../store/operations/planning"
+import {
+  setFocusOnItsDay,
+  unfocusTodo,
+  unplanTodo,
+} from "../../store/operations/planning"
 import type { TodoId } from "../../store/schema"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import TaskRowCard from "../task-list/task-row-card"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
-import { useDaySlot, usePlannedBlock } from "./use-day-slot"
+import { usePlannedBlock, useWeekDaySlot } from "./use-day-slot"
 
 /*
  * Shown beside Today when its switch says so (./today-side-switch.tsx).
  *
  * Weekly: the seven days of the current week, Monday to Sunday, laid out
- * like a list with a section per day — the day's heading, then the task
- * planned for it, drawn as Today's focus is (highlighted, with a star) but
- * with no room around it, since a week has to fit. Days take only the room
- * they need, and the pane scrolls. Drag a task from a list onto a day to
- * plan it there, or drag a planned one to another day or back onto a list
- * (use-task-dnd.ts); while it hovers over a day, the day already shows it
- * as it will look.
+ * like a list with a section per day — the day's heading, then its focus,
+ * drawn as Today's focus is (highlighted, with a star), then the tasks
+ * scheduled for it. Days take only the room they need, and the pane
+ * scrolls. Drag a task from a list onto a day to schedule it there (only
+ * the slot at the top of Today makes a task the focus), or drag one to
+ * another day or back onto a list (use-task-dnd.ts); while it hovers over
+ * a day, the day already shows it as it will look.
  */
 export default function WeekPane({
   // Given only to a pane that can be closed, which adds the menu item.
@@ -63,12 +67,12 @@ export default function WeekPane({
 }
 
 // One day: a heading like a list's section, "Monday Nov 30" in the user's
-// own language, over the day's task. Today's date reads "Today" instead,
+// own language, over the day's tasks. Today's date reads "Today" instead,
 // which is what makes it easy to find. The whole day, heading and all, is
-// the drop target (./use-day-slot.ts); an empty one keeps a row's height
-// under its heading, so there is room to drop onto.
+// the drop target (./use-day-slot.ts); it keeps some room under its tasks,
+// a row's height when it has none, so there is always room to drop onto.
 function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
-  const { isPreview, ref, shownId } = useDaySlot("week", dayKey(date))
+  const { entries, ref } = useWeekDaySlot(dayKey(date))
 
   return (
     <li ref={ref} className="py-2">
@@ -83,22 +87,29 @@ function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
               })}
         </span>
       </div>
-      <div className="min-h-9">
-        {shownId !== undefined && (
-          <PlannedTask isPreview={isPreview} key={shownId} todoId={shownId} />
-        )}
+      <div className={entries.length > 0 ? "pb-6" : "min-h-9"}>
+        {entries.map((entry) => (
+          <PlannedTask
+            isFocus={entry.isFocus}
+            isPreview={entry.isPreview}
+            key={entry.todoId}
+            todoId={entry.todoId}
+          />
+        ))}
       </div>
     </li>
   )
 }
 
-// A task planned for a day: its own row, checkbox and all, highlighted as
-// Today's focus is. The preview during a drag looks the same, a little
+// A task on a day: its own row, checkbox and all, highlighted if it is
+// the day's focus. The preview during a drag looks the same, a little
 // fainter. It drags (as a clone) to another day or back onto a list.
 function PlannedTask({
+  isFocus,
   isPreview,
   todoId,
 }: {
+  isFocus: boolean
   isPreview: boolean
   todoId: TodoId
 }) {
@@ -116,7 +127,7 @@ function PlannedTask({
         event.stopPropagation()
       }}
     >
-      <TaskRowCard isFocus todoId={todoId} />
+      <TaskRowCard isFocus={isFocus} todoId={todoId} />
     </div>
   )
 
@@ -127,10 +138,21 @@ function PlannedTask({
     <ContextMenu trigger={row}>
       <ContextMenuItem
         onClick={() => {
+          if (isFocus) {
+            unfocusTodo(db, todoId)
+          } else {
+            setFocusOnItsDay(db, todoId)
+          }
+        }}
+      >
+        {isFocus ? "Remove Focus" : "Set as Focus"}
+      </ContextMenuItem>
+      <ContextMenuItem
+        onClick={() => {
           unplanTodo(db, todoId)
         }}
       >
-        Remove Focus
+        Remove from Day
       </ContextMenuItem>
     </ContextMenu>
   )
