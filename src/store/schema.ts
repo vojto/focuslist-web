@@ -12,12 +12,11 @@ import { ALL_LISTS, logbookMonthOf, logbookSliceId } from "./logbook"
 export const STORE_ID = "focuslist"
 
 // The fixed lists, which every document has and nothing can delete:
-// - Today: what is planned for today, with one task as today's focus.
-// - Backlog: the queue of what to do next, today or not.
+// - Backlog: the queue of what to do next.
 // - Icebox: what is set aside for now.
-// Their tasks need not belong to any project. See restoreFixedLists for how
-// a document from before these (one list, Next) is upgraded.
-export const TODAY_LIST_ID = "today"
+// Their tasks need not belong to any project. What is planned for a day is
+// not a list: it is a date on the task (plannedOn / scheduledOn), shown on
+// Weekly. See restoreFixedLists for how older documents are upgraded.
 export const BACKLOG_LIST_ID = "backlog"
 export const ICEBOX_LIST_ID = "icebox"
 
@@ -33,8 +32,8 @@ export type ListId = string
 export type PaneId = string
 
 // What a pane is looking at. A pane does not hold "a list id" — it holds a
-// view, and a list is just one kind of view. Today, the Backlog and the
-// Icebox are lists like any other,
+// view, and a list is just one kind of view. The Backlog and the Icebox
+// are lists like any other,
 // so it needs no kind of its own. The Logbook is the second kind: the logged
 // tasks of the list in the other pane, or of everything when no list is
 // there. It names no list of its own. This Week is the third: the days of
@@ -60,7 +59,6 @@ export function listView(listId: ListId): ListView {
   return { kind: "list", listId }
 }
 
-export const TODAY_VIEW = listView(TODAY_LIST_ID)
 export const BACKLOG_VIEW = listView(BACKLOG_LIST_ID)
 export const ICEBOX_VIEW = listView(ICEBOX_LIST_ID)
 
@@ -103,7 +101,7 @@ export interface Pane {
 // anything but its own position.
 export const TABLES_SCHEMA = {
   lists: {
-    kind: { type: "string" }, // "today" | "backlog" | "icebox" | "project"
+    kind: { type: "string" }, // "backlog" | "icebox" | "project"
     name: { type: "string" },
     position: { type: "number" },
     // Icon key from ui/project-icons.ts. Undefaulted, so the schema needs no
@@ -177,17 +175,15 @@ export const createAppStore = () =>
 // - loggedByListAndMonth: the logged tasks of a list completed in one
 //   month, newest first, for its Logbook (slice names in ./logbook.ts). A
 //   task is in the Logbook of the list it was logged from and of the project
-//   it belongs to, so a book finished from Today still shows under Books,
+//   it belongs to, so a book finished from the Backlog still shows under Books,
 //   and of everything (ALL_LISTS).
 // - listsByKind: the lists of a kind, by fractional position.
-// - todosByDay: the focus of each day, one slice per DayKey. Today's is the
-//   focus at the top of Today.
+// - todosByDay: the focus of each day, one slice per DayKey.
 // - scheduledByDay: the other tasks scheduled for each day, in the order
 //   they were scheduled.
 //
 // A task that is the focus of, or scheduled for, any day of this week is
-// off its list: it shows on Weekly instead (and today's focus at the top
-// of Today). "This week" is read once when the indexes are made (at
+// off its list: it shows on Weekly instead. "This week" is read once when the indexes are made (at
 // launch, or per CLI run), so a task planned for an earlier week is back
 // in its list.
 export const createAppIndexes = (
@@ -258,31 +254,50 @@ export const createAppIndexes = (
 // INITIAL_CONTENT and written back on every load (restoreFixedLists).
 // Nothing can rename them, so each row is written whole every time.
 const FIXED_LIST_ROWS = {
-  [TODAY_LIST_ID]: { kind: "today", name: "Today", position: 0 },
   [BACKLOG_LIST_ID]: { kind: "backlog", name: "Backlog", position: 1 },
   [ICEBOX_LIST_ID]: { kind: "icebox", name: "Icebox", position: 2 },
 } as const
 
+// Where a list called Today used to be stored. There is no such list any
+// more; restoreFixedLists empties it out of older documents.
+const OLD_TODAY_LIST_ID = "today"
+
 // Run after every load, by the app and the CLI alike, so the fixed lists
 // come back even if the persisted document was damaged or predates them.
 //
-// It also upgrades a document from before Today, Backlog and Icebox. Those
-// had one fixed list, Next, stored under the id "today" (it was called Today
-// once, before that). Its tasks are the queue that is now the Backlog, so
-// they move there, and "today" becomes the new Today list. A "today" row
-// with no Backlog beside it is what says the upgrade is due; once it runs,
-// the Backlog exists and it never runs again.
-export function restoreFixedLists(store: Store<Schemas>) {
-  const needsUpgrade =
-    store.hasRow("lists", TODAY_LIST_ID) &&
-    !store.hasRow("lists", BACKLOG_LIST_ID)
+// It also upgrades older documents, which had a list under the id "today":
+// - Before the Backlog existed, it was the one fixed list, Next: the queue
+//   that is now the Backlog, so its tasks simply move there.
+// - After that, it was Today, what was planned for today. Planning is a
+//   date on the task now, so its tasks move to the Backlog and those still
+//   open are scheduled for today, which keeps them on today on Weekly.
+// Either way the "today" row is then deleted, so this runs once.
+export function restoreFixedLists(
+  store: Store<Schemas>,
+  today: Date = new Date(),
+) {
+  const hadToday = store.hasRow("lists", OLD_TODAY_LIST_ID)
+  const wasNext = hadToday && !store.hasRow("lists", BACKLOG_LIST_ID)
   store.transaction(() => {
-    if (needsUpgrade) {
+    if (hadToday) {
       for (const todoId of store.getRowIds("todos")) {
-        if (store.getCell("todos", todoId, "listId") === TODAY_LIST_ID) {
-          store.setCell("todos", todoId, "listId", BACKLOG_LIST_ID)
+        if (store.getCell("todos", todoId, "listId") !== OLD_TODAY_LIST_ID) {
+          continue
+        }
+        store.setCell("todos", todoId, "listId", BACKLOG_LIST_ID)
+        const isOnADay =
+          store.getCell("todos", todoId, "plannedOn") !== undefined ||
+          store.getCell("todos", todoId, "scheduledOn") !== undefined
+        if (
+          !wasNext &&
+          !isOnADay &&
+          store.getCell("todos", todoId, "loggedAt") === undefined &&
+          store.getCell("todos", todoId, "type") === "task"
+        ) {
+          store.setCell("todos", todoId, "scheduledOn", dayKey(today))
         }
       }
+      store.delRow("lists", OLD_TODAY_LIST_ID)
     }
     for (const [listId, row] of Object.entries(FIXED_LIST_ROWS)) {
       store.setRow("lists", listId, row)

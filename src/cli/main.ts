@@ -13,7 +13,6 @@ import {
 import {
   BACKLOG_LIST_ID,
   ICEBOX_LIST_ID,
-  TODAY_LIST_ID,
   type ListId,
   type TodoId,
 } from "../store/schema"
@@ -29,7 +28,7 @@ import { withDocument } from "./open-document"
  * The `fl` command: manage FocusList's lists and tasks from the terminal.
  * Each run loads the app's data file, runs one command through the same
  * operations the app uses, and saves (see ./open-document.ts). Lists are
- * named by their name ("today", "backlog", "books"); tasks by the number `fl show`
+ * named by their name ("backlog", "books"); tasks by the number `fl show`
  * prints for them. Built into dist-cli/fl.mjs by `npm run build:cli`.
  */
 
@@ -42,7 +41,7 @@ const USAGE = `Usage:
   fl rm <number> [-l list]     Delete a task
   fl log [-l list]             Move a list's completed tasks to the Logbook
   fl move <number> <to> [-l list]
-                               Move a task to another list ("today" too)
+                               Move a task to another list
   fl mklist <name>             Create a list
   fl rmlist <name>             Delete a list and the tasks in it
 
@@ -51,7 +50,6 @@ is from, and is the Backlog when left out.`
 
 function listIds(db: Db): ListId[] {
   return [
-    TODAY_LIST_ID,
     BACKLOG_LIST_ID,
     ICEBOX_LIST_ID,
     ...db.indexes.getSliceRowIds("listsByKind", "project"),

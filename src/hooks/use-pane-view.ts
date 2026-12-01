@@ -5,14 +5,13 @@ import {
   LOGBOOK_VIEW,
   BACKLOG_VIEW,
   ICEBOX_VIEW,
-  TODAY_VIEW,
   viewListId,
   WEEK_VIEW,
   type ListId,
   type PaneId,
   type PaneView,
 } from "../store/schema"
-import { useUiStore, type TodaySide } from "../store/ui-store"
+import { useUiStore } from "../store/ui-store"
 
 /*
  * What the two panes are showing, for the screen to read. The stored views
@@ -24,29 +23,28 @@ import { useUiStore, type TodaySide } from "../store/ui-store"
  * layout saved by an older version (This Week on the right, say) can't
  * linger. The stored right view is still written, for when the panes come
  * apart again. With nothing stored on the left (a fresh app, a deleted
- * project) it is Today.
+ * project) it is Weekly.
  */
 export function usePaneViews(): { left: PaneView; right: PaneView } {
   const leftView = useUiStore((ui) => ui.leftView)
-  const todaySide = useUiStore((ui) => ui.todaySide)
   // "" stands in for "no list": no row has that id, so the lookup misses.
   const hasLeftList = useHasRow("lists", viewListId(leftView) ?? "")
 
   const left =
     leftView === undefined ||
-    leftView.kind === "week" ||
+    leftView.kind === "logbook" ||
     (leftView.kind === "list" && !hasLeftList)
-      ? TODAY_VIEW
+      ? WEEK_VIEW
       : leftView
-  return { left, right: companionView(left, todaySide) }
+  return { left, right: companionView(left) }
 }
 
 // What goes beside a view on the left, as the sidebar opens them: the
-// Backlog or This Week beside Today (whichever its switch says), the Icebox
-// beside the Backlog, the Logbook beside anything else.
-function companionView(left: PaneView, todaySide: TodaySide): PaneView {
-  if (isSameView(left, TODAY_VIEW)) {
-    return todaySide === "week" ? WEEK_VIEW : BACKLOG_VIEW
+// Backlog beside Weekly, the Icebox beside the Backlog, the Logbook beside
+// a project.
+function companionView(left: PaneView): PaneView {
+  if (left.kind === "week") {
+    return BACKLOG_VIEW
   }
   return isSameView(left, BACKLOG_VIEW) ? ICEBOX_VIEW : LOGBOOK_VIEW
 }

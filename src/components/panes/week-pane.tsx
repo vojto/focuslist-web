@@ -9,21 +9,23 @@ import {
 import type { TodoId } from "../../store/schema"
 import BottomBar from "../../ui/bottom-bar"
 import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
+import { WEEKLY_ICON } from "../../ui/fixed-lists"
+import SfIcon from "../../ui/sf-icon"
 import TaskRowCard from "../task-list/task-row-card"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 import { usePlannedBlock, useWeekDaySlot } from "./use-day-slot"
 
 /*
- * Shown beside Today when its switch says so (./today-side-switch.tsx).
- *
- * Weekly: the seven days of the current week, Monday to Sunday, laid out
- * like a list with a section per day — the day's heading, then its focus,
- * drawn as Today's focus is (highlighted, with a star), then the tasks
- * scheduled for it. Days take only the room they need, and the pane
- * scrolls. Drag a task from a list onto a day to schedule it there (only
- * the slot at the top of Today makes a task the focus), or drag one to
- * another day or back onto a list (use-task-dnd.ts); while it hovers over
- * a day, the day already shows it as it will look.
+ * Weekly, the sidebar's first row, with the Backlog beside it: the seven
+ * days of the current week, Monday to Sunday, laid out like a list with a
+ * section per day — the day's heading, then its focus (highlighted, with
+ * a star), then the tasks scheduled for it. Days take only the room they
+ * need, and the pane scrolls. Drag a task from a list onto a day to
+ * schedule it there, and press its star to make it the day's focus; drag
+ * one to another day or back onto a list (use-task-dnd.ts). While it
+ * hovers over a day, the day already shows it as it will look. Open tasks
+ * left on a day that has gone by go back to the Backlog at launch
+ * (moveOverdueToBacklog).
  */
 export default function WeekPane({
   // Given only to a pane that can be closed, which adds the menu item.
@@ -51,7 +53,15 @@ export default function WeekPane({
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
       <PaneTopBar onClose={onClose}>
-        {title ?? <PaneTitle>Weekly</PaneTitle>}
+        {title ?? (
+          <PaneTitle>
+            <SfIcon
+              className={`size-3.5 ${WEEKLY_ICON.className}`}
+              name={WEEKLY_ICON.symbol}
+            />
+            Weekly
+          </PaneTitle>
+        )}
       </PaneTopBar>
       {onClose === undefined ? (
         content

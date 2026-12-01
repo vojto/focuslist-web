@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react"
 import { createCheckpoints } from "tinybase/checkpoints/with-schemas"
 import { createLocalPersister } from "tinybase/persisters/persister-browser/with-schemas"
 import { createDataFilePersister } from "./file-persister"
+import { moveOverdueToBacklog } from "./operations/planning"
 import {
   Provider,
   useCreateCheckpoints,
@@ -40,7 +41,10 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       // Auto-load keeps listening after the first load, so a change another
       // program makes to the file shows up here.
       await persister.startAutoLoad(INITIAL_CONTENT)
-      restoreFixedLists(persister.getStore())
+      restoreFixedLists(store)
+      if (indexes !== undefined && checkpoints !== undefined) {
+        moveOverdueToBacklog({ store, indexes, checkpoints })
+      }
       // The checkpoints object was created against an empty store, so loading
       // the document reads as a change one could undo — undo far enough and
       // the app would empty itself. Clearing makes the loaded document the
@@ -49,7 +53,7 @@ export default function StoreProvider({ children }: { children: ReactNode }) {
       await persister.startAutoSave()
       setIsReady(true)
     },
-    [checkpoints],
+    [checkpoints, indexes],
   )
 
   return (

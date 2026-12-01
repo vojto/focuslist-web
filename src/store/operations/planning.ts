@@ -1,7 +1,8 @@
 import { dayKey, type DayKey } from "../days"
 import type { Db } from "../hooks"
 import { itemTypeOf } from "../item-type"
-import type { TodoId } from "../schema"
+import { BACKLOG_LIST_ID, type TodoId } from "../schema"
+import { moveTodo } from "./todos"
 import { asUndoStep } from "./undo"
 
 /*
@@ -12,8 +13,8 @@ import { asUndoStep } from "./undo"
  * dropped on a day is ignored.
  */
 
-// Makes the task its day's focus, in place of the focus there was. A
-// building block for the drag, which seals the step itself.
+// Makes the task its day's focus. The focus there was stays on that day,
+// scheduled. A building block for the drag, which seals the step itself.
 export function focusTodo(db: Db, todoId: TodoId, day: DayKey) {
   if (itemTypeOf(db, todoId) !== "task") {
     return
@@ -22,6 +23,7 @@ export function focusTodo(db: Db, todoId: TodoId, day: DayKey) {
     for (const focusId of db.indexes.getSliceRowIds("todosByDay", day)) {
       if (focusId !== todoId) {
         db.store.delCell("todos", focusId, "plannedOn")
+        db.store.setCell("todos", focusId, "scheduledOn", day)
       }
     }
     clearScheduled(db, todoId)
@@ -102,6 +104,34 @@ export function setFocusOnItsDay(db: Db, todoId: TodoId) {
   }
   asUndoStep(db, "Set Focus", () => {
     focusTodo(db, todoId, day)
+  })
+}
+
+// Run at launch, by the app and the CLI: an open task whose day has gone
+// by goes back to the top of the Backlog, off its day, so nothing planned
+// is quietly left behind. The oldest ends up on top. Checked-off tasks stay
+// on their days. Not an undo step: it is how the document is opened.
+export function moveOverdueToBacklog(db: Db, today: Date = new Date()) {
+  const todayKey = dayKey(today)
+  const overdue = db.store
+    .getRowIds("todos")
+    .map((todoId) => ({ todoId, day: dayOf(db, todoId) }))
+    .filter(
+      ({ day, todoId }) =>
+        day !== undefined &&
+        day < todayKey &&
+        !db.store.getCell("todos", todoId, "isCompleted"),
+    )
+    // Newest first, each put on top, leaves the oldest on top.
+    .sort((a, b) => ((b.day ?? "") < (a.day ?? "") ? -1 : 1))
+  if (overdue.length === 0) {
+    return
+  }
+  db.store.transaction(() => {
+    for (const { todoId } of overdue) {
+      clearPlan(db, todoId)
+      moveTodo(db, todoId, BACKLOG_LIST_ID, 0)
+    }
   })
 }
 

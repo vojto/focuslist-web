@@ -18,7 +18,6 @@ import { displayName, PROJECT_PLACEHOLDER_NAME } from "../../ui/display-name"
 import ToolbarButton from "../../ui/toolbar-button"
 import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 import TaskList from "../task-list/task-list"
-import TodayFocus from "./today-focus"
 import SfIcon from "../../ui/sf-icon"
 import { FIXED_LIST_ICONS } from "../../ui/fixed-lists"
 import BottomBar from "../../ui/bottom-bar"
@@ -92,7 +91,6 @@ export default function TaskListPane({
       <ContextMenu
         trigger={
           <div className="flex min-h-0 flex-1 flex-col">
-            {kind === "today" && <TodayFocus />}
             <TaskList listId={listId} paneId={paneId} />
           </div>
         }

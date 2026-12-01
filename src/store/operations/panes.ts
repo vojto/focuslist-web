@@ -5,7 +5,7 @@ import {
   LEFT_PANE_ID,
   listView,
   LOGBOOK_VIEW,
-  TODAY_VIEW,
+  WEEK_VIEW,
   type ListId,
 } from "../schema"
 import { openViews, stepView } from "../ui-store"
@@ -14,7 +14,7 @@ import { commitEditor } from "./editor"
 /*
  * What the two panes show, for the sidebar and the keyboard. ui-store.ts
  * holds the two views; this module owns the rules:
- * - The panes move together. Every opening fills both: Today beside the
+ * - The panes move together. Every opening fills both: Weekly beside the
  *   Backlog, the Backlog beside the Icebox, a project beside its own
  *   Logbook. Neither pane can be closed or opened on its own (for now).
  * - The task editor sits over the right pane, so changing what the panes
@@ -26,12 +26,11 @@ import { commitEditor } from "./editor"
  * Every opening leaves the left pane active.
  */
 
-// What to plan today from: Today on the left and, on the right, the
-// Backlog or This Week (whichever the switch in that pane's title says,
-// panes/today-side-switch.tsx).
-export function openToday(db: Db) {
+// Planning the week: the days of this week on the left, the Backlog to
+// drag tasks onto them from on the right.
+export function openWeek(db: Db) {
   commitEditor(db)
-  openViews({ left: TODAY_VIEW, right: BACKLOG_VIEW }, LEFT_PANE_ID)
+  openViews({ left: WEEK_VIEW, right: BACKLOG_VIEW }, LEFT_PANE_ID)
 }
 
 // The queue, with what is set aside beside it: the Backlog on the left,

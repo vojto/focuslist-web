@@ -1,7 +1,6 @@
 import type { ReactNode } from "react"
 import { DragDropProvider } from "@dnd-kit/react"
 import TaskEditorPane from "../components/panes/task-editor-pane"
-import TodaySideSwitch from "../components/panes/today-side-switch"
 import ViewPane from "../components/panes/view-pane"
 import ProjectIconDialog from "../components/sidebar/project-icon-dialog"
 import Sidebar from "../components/sidebar/sidebar"
@@ -11,10 +10,8 @@ import { useOpenTodoId } from "../hooks/use-open-todo"
 import { usePaneViews } from "../hooks/use-pane-view"
 import { useKeyboard } from "../keyboard/use-keyboard"
 import {
-  isSameView,
   LEFT_PANE_ID,
   RIGHT_PANE_ID,
-  TODAY_VIEW,
   type Pane,
   type PaneId,
   type PaneView,
@@ -59,15 +56,7 @@ export default function MainScreen() {
         <PaneSlot paneId={LEFT_PANE_ID} view={leftView} />
         <PaneSeparator label="Resize right pane" onResize={resizeRight} />
         {openTodoId === undefined ? (
-          <PaneSlot
-            paneId={RIGHT_PANE_ID}
-            // Beside Today, the pane can show the Backlog or This Week; its
-            // title is the switch between them.
-            title={
-              isSameView(leftView, TODAY_VIEW) ? <TodaySideSwitch /> : undefined
-            }
-            view={rightView}
-          />
+          <PaneSlot paneId={RIGHT_PANE_ID} view={rightView} />
         ) : (
           <TaskEditorPane todoId={openTodoId} />
         )}

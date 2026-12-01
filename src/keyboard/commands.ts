@@ -5,7 +5,7 @@ import {
   goForward,
   openBacklog,
   openProjectByNumber,
-  openToday,
+  openWeek,
 } from "../store/operations/panes"
 import {
   activePane,
@@ -75,10 +75,10 @@ export const COMMANDS = {
       goForward(db)
     },
   },
-  "today.open": {
-    title: "Open Today",
+  "week.open": {
+    title: "Open Weekly",
     run: ({ db }) => {
-      openToday(db)
+      openWeek(db)
     },
   },
   "backlog.open": {

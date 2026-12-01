@@ -4,6 +4,7 @@ import { dirname, join } from "node:path"
 import { createCheckpoints } from "tinybase/checkpoints/with-schemas"
 import { createFilePersister } from "tinybase/persisters/persister-file/with-schemas"
 import type { Db } from "../store/hooks"
+import { moveOverdueToBacklog } from "../store/operations/planning"
 import {
   createAppIndexes,
   createAppStore,
@@ -30,16 +31,19 @@ export async function withDocument(run: (db: Db) => void) {
   const store = createAppStore()
   const persister = createFilePersister(store, DATA_FILE)
   await persister.load(INITIAL_CONTENT)
-  restoreFixedLists(store)
-
   const loaded = store.getJson()
-  run({
+
+  // The same tidying the app does at launch, then the command.
+  restoreFixedLists(store)
+  const db: Db = {
     store,
     indexes: createAppIndexes(store),
     checkpoints: createCheckpoints(store),
-  })
-  // A command that only reads leaves the file alone, so the app is not made
-  // to reload for nothing.
+  }
+  moveOverdueToBacklog(db)
+  run(db)
+  // A command that only reads, on a document with nothing to tidy, leaves
+  // the file alone, so the app is not made to reload for nothing.
   if (store.getJson() !== loaded) {
     await persister.save()
   }

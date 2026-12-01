@@ -15,7 +15,7 @@ export const KEYMAP: Record<string, CommandId> = {
   Backspace: "task.delete",
   Delete: "task.delete",
   Escape: "editor.discard",
-  "Meta+t": "today.open",
+  "Meta+t": "week.open",
   "Meta+b": "backlog.open",
   "Meta+1": "list.open1",
   "Meta+2": "list.open2",

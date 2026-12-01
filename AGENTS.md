@@ -2,8 +2,8 @@
 
 ## About this project
 
-A local-first todo app ("focuslist"): Today (with one focus task), a
-Backlog and an Icebox, plus per-project lists.
+A local-first todo app ("focuslist"): Weekly (the days of this week, each
+with one focus task), a Backlog and an Icebox, plus per-project lists.
 React 19 + Vite + TypeScript (strict, `noUncheckedIndexedAccess`) + Tailwind
 v4, TinyBase v9 for the document, Zustand for UI state, `@dnd-kit/react` for
 drag and drop, `@base-ui/react` for menus and dialogs. No router.
@@ -161,21 +161,22 @@ docs or memory.
     `static-components` flags it. Render it off the entry: `<icon.Icon />`.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
-- **The fixed lists: Today, Backlog, Icebox** (`TODAY_LIST_ID`,
-  `BACKLOG_LIST_ID`, `ICEBOX_LIST_ID` in `store/schema.ts`; kinds
-  `"today"`, `"backlog"`, `"icebox"`). Their tasks need not belong to a
-  project. Today is what's planned for today, the Backlog the queue of
-  what's next, the Icebox what's set aside. `restoreFixedLists` writes
-  them on every load. It also upgrades older documents, which had one
-  fixed list, Next, stored under the id `"today"`: its tasks move to the
-  Backlog, and `"today"` becomes the new Today. Their icons live in
+- **The fixed lists: Backlog, Icebox** (`BACKLOG_LIST_ID`,
+  `ICEBOX_LIST_ID` in `store/schema.ts`; kinds `"backlog"`, `"icebox"`).
+  Their tasks need not belong to a project. The Backlog is the queue of
+  what's next, the Icebox what's set aside. **There is no Today list:**
+  what is planned for a day is a date on the task (see "Putting a task on
+  a day"), shown on Weekly. `restoreFixedLists` writes the fixed lists on
+  every load. It also upgrades older documents, which had a list under
+  the id `"today"` (first Next, then Today): its tasks move to the
+  Backlog, open ones from Today are scheduled for the day of the upgrade,
+  and the row is deleted. Their icons, and Weekly's, live in
   `ui/fixed-lists.ts`.
 - **The screen is a sidebar and two panes** (`screens/main-screen.tsx`).
   A pane shows a _view_,
   never a bare list id. `PaneView` in `store/schema.ts` is a union tagged by
   `kind`: `"list"` (the fixed lists are lists like any other), `"logbook"`
-  and `"week"` (This Week, the days of the current week, shown
-  beside Today; see below). Either pane can show any view. A new
+  and `"week"` (Weekly, the days of the current week; see below). Either pane can show any view. A new
   kind (snoozed tasks) is a new union member, a case in
   `panes/view-pane.tsx` — the one place that turns a view into a component
   — plus a way to open it in `operations/panes.ts`. `Pane` (what the keyboard and the
@@ -184,22 +185,20 @@ docs or memory.
     through `usePaneViews` (`hooks/use-pane-view.ts`). While the panes move
     together, only the left view counts: the right pane always shows what
     the sidebar puts beside it, and nothing (or a deleted list, or the
-    hidden week) on the left means Today. Open through `operations/panes.ts`, not the store
+    Logbook) on the left means Weekly. Open through `operations/panes.ts`, not the store
     writers: the task editor sits over the right pane, so changing the
     panes commits the editor first.
   - **For now the panes move together.** Every way of opening fills both
-    (Today beside the Backlog or This Week, the Backlog beside the Icebox,
+    (Weekly beside the Backlog, the Backlog beside the Icebox,
     a project beside its Logbook). There is no close button
     (the X is commented out in `screens/main-screen.tsx`; the panes still
     draw it when given `onClose`), no "Open in Right Pane", and no
     shortcut that opens one pane alone.
-  - The sidebar (`sidebar/sidebar.tsx`) lists **Today** and the
+  - The sidebar (`sidebar/sidebar.tsx`) lists **Weekly** and the
     **Backlog**, then the projects (`sidebar/project-list.tsx`). Each row
-    fills both panes (`openToday` / `openBacklog` / `openProject` in
-    `operations/panes.ts`): Today on the left with the Backlog or This
-    Week on the right (the right pane's title is a switch between the two,
-    `panes/today-side-switch.tsx`; the choice is `todaySide` in the UI
-    store, persisted); the Backlog on the left with the Icebox on the right (the Icebox
+    fills both panes (`openWeek` / `openBacklog` / `openProject` in
+    `operations/panes.ts`): Weekly on the left with the Backlog on the
+    right; the Backlog on the left with the Icebox on the right (the Icebox
     has no row of its own); a project with its own Logbook. The row for what
     the left pane shows is highlighted. A row's shortcut shows only while
     the pointer is over it. Projects are created, renamed
@@ -221,7 +220,7 @@ docs or memory.
     there it shows every logged task (the `ALL_LISTS` slices in
     `store/logbook.ts`), so it is always on offer.
     A task is in the Logbook of the list it was logged from and of its
-    project, so a task finished from Today still shows under its project.
+    project, so a task finished from the Backlog still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by
     the month of it (`store/logbook.ts` names the index slices, one per
     list and month, so an empty month is never drawn). It works through
@@ -229,36 +228,42 @@ docs or memory.
     is in no `todosByList` slice, so nothing that reads a list has to
     filter. Unchecking a task clears `completedAt` and `loggedAt`, which
     puts it back where it was.
-  - **Today's focus.** One task a day is the focus, at the top of Today: its
-    words marked as with a highlighter, a star after them (`panes/today-focus.tsx`) showing the task's own row,
-    checkbox and all. "Set as Focus" on any list row (`setFocus`), the
-    outline star that shows after a row's title on hover, or dragging any
-    task onto the slot sets it (dropping on Weekly only schedules). Press
-    the filled star or right-click the block for "Remove Focus", or drag
-    it back onto a list. The star is `FocusStar` in
-    `task-list/task-row-card.tsx`; each caller passes `onToggleFocus`
-    (on Weekly it focuses or unfocuses the task on its own day). It is the task planned
-    for today, so it uses the planning below, and today on This Week shows
-    the same task.
   - **Weekly** (`panes/week-pane.tsx`; "This Week" in older code and
-    comments) shows beside Today when its switch says so: a list with a
-    section per day, the day's heading over its focus (highlighted like
-    Today's) and then the tasks scheduled for it, with some room below to
-    drop onto. Days take the height they need and the pane scrolls.
+    comments): a list with a section per day, the day's heading over its
+    focus (its words highlighted, a star after them) and then the tasks
+    scheduled for it, with some room below to drop onto. Days take the
+    height they need and the pane scrolls; days gone by sit on grey.
     A task on any day of this week is off its list (in no
     `todosByList` slice, `hiddenDays` in `createAppIndexes`) and comes back
-    when taken off the day, or once the week is over. "This week" is read
-    when the indexes are made, i.e. at launch.
+    when taken off the day. "This week" is read when the indexes are
+    made, i.e. at launch.
+  - **The focus.** One task a day is the focus. The star after a task's
+    title (`FocusStar` in `task-list/task-row-card.tsx`) sets it: an
+    outline shows on hover, pressing it makes the task the focus; the
+    focus has a filled star, and pressing it removes the focus. Each
+    caller passes `onToggleFocus`: a list row makes the task today's
+    focus (`setFocus`, also "Set as Focus" in its menu), a Weekly task
+    the focus of its own day.
+  - **Overdue tasks go back to the Backlog.** At launch (app and CLI),
+    `moveOverdueToBacklog` takes every open task whose day has gone by
+    off its day and puts it at the top of the Backlog, oldest on top.
+    Checked-off tasks stay on their days.
+  - **Hidden: Today's focus block and the Today/Weekly switch.**
+    `panes/today-focus.tsx` (the focus slot at the top of the old Today
+    list) and `panes/today-side-switch.tsx` (the switch in the title of
+    the pane beside Today; `todaySide` in the UI store) are kept but no
+    longer rendered. To bring the slot back, render `<TodayFocus />` above
+    a list in `panes/task-list-pane.tsx`; for the switch, pass it as the
+    right pane's `title` in `screens/main-screen.tsx`.
   - **Putting a task on a day** (`operations/planning.ts`). Two cells, a
     task has at most one: `plannedOn` makes it that day's focus (one per
     day, `todosByDay` index), `scheduledOn` schedules it (any number,
     `scheduledByDay`). Both are local dates (`store/days.ts`). Dropping on
-    the focus slot at the top of Today makes a task the focus
-    (`focusTodo`, which takes the old focus back to its list); dropping on
-    a day of Weekly schedules it (`scheduleTodo`). A day's slot
+    a day of Weekly schedules it (`scheduleTodo`); the star makes it the
+    focus (`focusTodo`; the old focus stays on that day, scheduled). A day's slot
     (`panes/use-day-slot.ts`: `useFocusSlot`, `useWeekDaySlot`) registers
-    as a droppable (`dayDndId`). Today has a slot in two places at once,
-    so slot and block ids name the place too (`DaySlotPlace` in
+    as a droppable (`dayDndId`). Today could have a slot in two places at
+    once (the hidden focus slot too), so slot and block ids name the place too (`DaySlotPlace` in
     `store/days.ts`), and `use-task-dnd.ts` checks the card's center
     against those first: over a slot, the list is left alone and
     `planPreview*` in the UI store make the slot show the task as it will
@@ -271,7 +276,7 @@ docs or memory.
     opened into (`activePaneId`, session state). Commands with no row to
     work on — New task, New section — go to `activePane()` in
     `operations/selection.ts`, never to a pane picked some other way.
-  - Cmd-T opens Today, Cmd-B the Backlog and Cmd-1 to Cmd-9 the projects
+  - Cmd-T opens Weekly, Cmd-B the Backlog and Cmd-1 to Cmd-9 the projects
     in order (`openProjectByNumber`), exactly as their sidebar rows do.
   - Where a shortcut is shown on screen, get the text from
     `shortcutLabel(commandId)` in `keyboard/keymap.ts` ("⌘T") rather than
