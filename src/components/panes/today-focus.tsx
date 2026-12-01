@@ -17,7 +17,7 @@ import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 export default function TodayFocus() {
   // Read once when the pane opens, like the indexes read today at launch.
   const [today] = useState(() => dayKey(new Date()))
-  const { isPreview, ref, shownId } = useDaySlot(today)
+  const { isPreview, ref, shownId } = useDaySlot("focus", today)
 
   return (
     <div className="px-5 pt-4">
@@ -44,7 +44,7 @@ function FocusTask({
   todoId: TodoId
 }) {
   const db = useDb()
-  const ref = usePlannedBlock(todoId, isPreview)
+  const ref = usePlannedBlock("focus", todoId, isPreview)
 
   const block = (
     <div

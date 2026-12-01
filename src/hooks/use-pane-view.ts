@@ -7,11 +7,12 @@ import {
   ICEBOX_VIEW,
   TODAY_VIEW,
   viewListId,
+  WEEK_VIEW,
   type ListId,
   type PaneId,
   type PaneView,
 } from "../store/schema"
-import { useUiStore } from "../store/ui-store"
+import { useUiStore, type TodaySide } from "../store/ui-store"
 
 /*
  * What the two panes are showing, for the screen to read. The stored views
@@ -27,6 +28,7 @@ import { useUiStore } from "../store/ui-store"
  */
 export function usePaneViews(): { left: PaneView; right: PaneView } {
   const leftView = useUiStore((ui) => ui.leftView)
+  const todaySide = useUiStore((ui) => ui.todaySide)
   // "" stands in for "no list": no row has that id, so the lookup misses.
   const hasLeftList = useHasRow("lists", viewListId(leftView) ?? "")
 
@@ -36,15 +38,15 @@ export function usePaneViews(): { left: PaneView; right: PaneView } {
     (leftView.kind === "list" && !hasLeftList)
       ? TODAY_VIEW
       : leftView
-  return { left, right: companionView(left) }
+  return { left, right: companionView(left, todaySide) }
 }
 
 // What goes beside a view on the left, as the sidebar opens them: the
-// Backlog beside Today, the Icebox beside the Backlog, the Logbook beside
-// anything else.
-function companionView(left: PaneView): PaneView {
+// Backlog or This Week beside Today (whichever its switch says), the Icebox
+// beside the Backlog, the Logbook beside anything else.
+function companionView(left: PaneView, todaySide: TodaySide): PaneView {
   if (isSameView(left, TODAY_VIEW)) {
-    return BACKLOG_VIEW
+    return todaySide === "week" ? WEEK_VIEW : BACKLOG_VIEW
   }
   return isSameView(left, BACKLOG_VIEW) ? ICEBOX_VIEW : LOGBOOK_VIEW
 }

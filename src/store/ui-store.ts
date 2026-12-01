@@ -43,11 +43,16 @@ interface History {
 
 const EMPTY_HISTORY: History = { back: [], forward: [] }
 
+export type TodaySide = "backlog" | "week"
+
 interface UiState {
   // Chrome (persisted).
   sidebarWidth: number
   // The right pane's width; unset, the two panes split the window evenly.
   rightPaneWidth: number | undefined
+  // What the pane beside Today shows: the Backlog or This Week. Switched
+  // from that pane's title (panes/today-side-switch.tsx).
+  todaySide: TodaySide
   // What each pane of the split view shows, or nothing, in which case the
   // pane is a grey area. Read them through usePaneViews, which
   // resolves a view that can no longer be drawn to nothing.
@@ -92,6 +97,7 @@ interface UiState {
 const INITIAL_UI_STATE: UiState = {
   sidebarWidth: 224,
   rightPaneWidth: undefined,
+  todaySide: "backlog",
   // A fresh app opens on two empty panes, filled from the sidebar.
   leftView: undefined,
   rightView: undefined,
@@ -114,8 +120,15 @@ const INITIAL_UI_STATE: UiState = {
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
-    partialize: ({ sidebarWidth, rightPaneWidth, leftView, rightView }) => ({
+    partialize: ({
       sidebarWidth,
+      rightPaneWidth,
+      todaySide,
+      leftView,
+      rightView,
+    }) => ({
+      sidebarWidth,
+      todaySide,
       rightPaneWidth,
       leftView,
       rightView,
@@ -272,6 +285,10 @@ export function openIconPicker(projectId: ListId | undefined) {
 
 export function setSidebarWidth(width: number) {
   useUiStore.setState({ sidebarWidth: width })
+}
+
+export function setTodaySide(side: TodaySide) {
+  useUiStore.setState({ todaySide: side })
 }
 
 export function setRightPaneWidth(width: number) {

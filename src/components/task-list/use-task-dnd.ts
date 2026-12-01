@@ -17,7 +17,13 @@ import {
 } from "../../store/operations/undo"
 import type { ListId, Pane, PaneId, TodoId } from "../../store/schema"
 import { setPlanDrag, setPlanPreview, uiState } from "../../store/ui-store"
-import { dayDndId, parsePlannedDndId, parseRowDndId, rowDndId } from "./dnd-ids"
+import {
+  DAY_SLOT_PLACES,
+  dayDndId,
+  parsePlannedDndId,
+  parseRowDndId,
+  rowDndId,
+} from "./dnd-ids"
 
 // TinyBase stays the source of truth mid-drag: every placement change is
 // committed with moveTodo, so the row order on screen is always the real
@@ -155,16 +161,20 @@ function plannedDay(
 ): DayKey | undefined {
   const center =
     event.operation.shape?.current.center ?? event.operation.position.current
-  return days.find((day) => {
-    const rect = rectOf(manager, dayDndId(day))
-    return (
-      rect !== undefined &&
-      center.x >= rect.left &&
-      center.x <= rect.right &&
-      center.y >= rect.top &&
-      center.y <= rect.bottom
-    )
-  })
+  // A day may have a slot in more than one place (today: the focus and
+  // This Week); the card over any of them is over that day.
+  return days.find((day) =>
+    DAY_SLOT_PLACES.some((place) => {
+      const rect = rectOf(manager, dayDndId(place, day))
+      return (
+        rect !== undefined &&
+        center.x >= rect.left &&
+        center.x <= rect.right &&
+        center.y >= rect.top &&
+        center.y <= rect.bottom
+      )
+    }),
+  )
 }
 
 // What is being dragged: a row of a list pane, or a task's block on a day

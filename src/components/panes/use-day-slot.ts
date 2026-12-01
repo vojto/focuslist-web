@@ -5,7 +5,7 @@ import type { DayKey } from "../../store/days"
 import { useSliceRowIds } from "../../store/hooks"
 import type { TodoId } from "../../store/schema"
 import { useUiStore } from "../../store/ui-store"
-import { dayDndId, plannedDndId } from "../task-list/dnd-ids"
+import { dayDndId, plannedDndId, type DaySlotPlace } from "../task-list/dnd-ids"
 
 /*
  * A day's slot for its one planned task, shared by today's focus at the top
@@ -18,9 +18,9 @@ import { dayDndId, plannedDndId } from "../task-list/dnd-ids"
  * Render the block keyed by `shownId`, so one previewed back onto its own
  * day stays the same element.
  */
-export function useDaySlot(day: DayKey) {
+export function useDaySlot(place: DaySlotPlace, day: DayKey) {
   const { ref } = useDroppable({
-    id: dayDndId(day),
+    id: dayDndId(place, day),
     accept: "item",
     collisionPriority: CollisionPriority.Low,
   })
@@ -45,9 +45,13 @@ export function useDaySlot(day: DayKey) {
 // put while a clone follows the pointer. The block is the placeholder then;
 // hide it with `data-[dnd-placeholder]:invisible` (a class change would be
 // mirrored onto the clone too).
-export function usePlannedBlock(todoId: TodoId, isPreview: boolean) {
+export function usePlannedBlock(
+  place: DaySlotPlace,
+  todoId: TodoId,
+  isPreview: boolean,
+) {
   const { ref } = useDraggable({
-    id: plannedDndId(todoId),
+    id: plannedDndId(place, todoId),
     type: "item",
     // A preview stands for a drag already under way.
     disabled: isPreview,

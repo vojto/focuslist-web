@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useOpenTodoId } from "../../hooks/use-open-todo"
 import { useIsPaneEditing } from "../../hooks/use-todo-editing"
 import { useCell, useDb, useSliceRowIds } from "../../store/hooks"
@@ -26,7 +27,10 @@ export default function TaskListPane({
   listId,
   onClose,
   paneId,
+  title: titleOverride,
 }: {
+  // Replaces the list's name in the toolbar (see view-pane.tsx).
+  title?: ReactNode
   listId: ListId
   // Given only to a pane that can be closed, which adds the menu item.
   onClose?: () => void
@@ -73,15 +77,17 @@ export default function TaskListPane({
       }}
     >
       <PaneTopBar onClose={onClose}>
-        <PaneTitle isPlaceholder={isPlaceholder}>
-          {fixedIcon !== undefined && (
-            <SfIcon
-              className={`size-3.5 ${fixedIcon.className}`}
-              name={fixedIcon.symbol}
-            />
-          )}
-          {title}
-        </PaneTitle>
+        {titleOverride ?? (
+          <PaneTitle isPlaceholder={isPlaceholder}>
+            {fixedIcon !== undefined && (
+              <SfIcon
+                className={`size-3.5 ${fixedIcon.className}`}
+                name={fixedIcon.symbol}
+              />
+            )}
+            {title}
+          </PaneTitle>
+        )}
       </PaneTopBar>
       <ContextMenu
         trigger={

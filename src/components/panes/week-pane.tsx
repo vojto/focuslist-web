@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { dayKey, weekDays, type DayKey } from "../../store/days"
 import { useCell, useDb } from "../../store/hooks"
 import { unplanTodo } from "../../store/operations/planning"
@@ -10,7 +10,7 @@ import PaneTopBar, { PaneTitle } from "./pane-top-bar"
 import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 
 /*
- * Hidden for now: no sidebar row opens it, but it is kept to come back.
+ * Shown beside Today when its switch says so (./today-side-switch.tsx).
  *
  * This Week: the seven days of the current week, Monday to Sunday. Each day
  * is a label and, below it, a slot for the one task planned that day, drawn
@@ -23,8 +23,11 @@ import { useDaySlot, usePlannedBlock } from "./use-day-slot"
 export default function WeekPane({
   // Given only to a pane that can be closed, which adds the menu item.
   onClose,
+  // Replaces "This Week" in the toolbar (see view-pane.tsx).
+  title,
 }: {
   onClose?: () => void
+  title?: ReactNode
 }) {
   // Read once when the pane opens; reopening it after midnight moves it on.
   const [today] = useState(() => new Date())
@@ -44,7 +47,7 @@ export default function WeekPane({
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-white">
       <PaneTopBar onClose={onClose}>
-        <PaneTitle>This Week</PaneTitle>
+        {title ?? <PaneTitle>This Week</PaneTitle>}
       </PaneTopBar>
       {onClose === undefined ? (
         content
@@ -82,7 +85,7 @@ function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
 
 // The space under a day's label, where its task goes (./use-day-slot.ts).
 function DaySlot({ day }: { day: DayKey }) {
-  const { isPreview, ref, shownId } = useDaySlot(day)
+  const { isPreview, ref, shownId } = useDaySlot("week", day)
 
   return (
     <div ref={ref} className="mt-2 flex min-h-0 flex-1">
@@ -104,7 +107,7 @@ function PlannedTask({
   todoId: TodoId
 }) {
   const db = useDb()
-  const ref = usePlannedBlock(todoId, isPreview)
+  const ref = usePlannedBlock("week", todoId, isPreview)
   const { isPlaceholder, text } = displayName(
     useCell("todos", todoId, "title"),
     TODO_PLACEHOLDER_TITLE,

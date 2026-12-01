@@ -26,7 +26,9 @@ import { commitEditor } from "./editor"
  * Every opening leaves the left pane active.
  */
 
-// What to plan today from: Today on the left, the Backlog on the right.
+// What to plan today from: Today on the left and, on the right, the
+// Backlog or This Week (whichever the switch in that pane's title says,
+// panes/today-side-switch.tsx).
 export function openToday(db: Db) {
   commitEditor(db)
   openViews({ left: TODAY_VIEW, right: BACKLOG_VIEW }, LEFT_PANE_ID)
@@ -38,14 +40,6 @@ export function openBacklog(db: Db) {
   commitEditor(db)
   openViews({ left: BACKLOG_VIEW, right: ICEBOX_VIEW }, LEFT_PANE_ID)
 }
-
-// This Week is hidden for now (panes/week-pane.tsx is kept). It was opened
-// as the Dashboard, beside what was then Next:
-//
-// export function openDashboard(db: Db) {
-//   commitEditor(db)
-//   openViews({ left: NEXT_VIEW, right: WEEK_VIEW }, LEFT_PANE_ID)
-// }
 
 // A project on the left and, on the right, the Logbook, which shows the
 // list in the other pane: this project's own.

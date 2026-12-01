@@ -69,7 +69,7 @@ export default function TaskRowCard({
             <>
               {/* A marker stroke over the whole height of the words, carried
                   onto every line when the title wraps. */}
-              <span className="-ml-1 rounded-sm box-decoration-clone bg-amber-200 px-1 py-0.5">
+              <span className="-ml-1 rounded-sm box-decoration-clone bg-amber-100 px-1 py-0.5">
                 {text}
               </span>
               <SfIcon

@@ -1,6 +1,6 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import { createStore, type Content, type Store } from "tinybase/with-schemas"
-import { dayKey } from "./days"
+import { dayKey, weekDays } from "./days"
 import { ALL_LISTS, logbookMonthOf, logbookSliceId } from "./logbook"
 
 // Doubles as the localStorage key.
@@ -154,8 +154,8 @@ export const createAppStore = () =>
 
 // The orders everything reads rows in.
 // - todosByList: the rows of a list, by fractional position. A logged task
-//   is in no slice, and neither is today's focus (it shows at the top of
-//   Today instead), which is what takes it off every list at once: the
+//   is in no slice, and neither is one planned for a day of this week (see
+//   below), which is what takes it off every list at once: the
 //   screen, the keyboard, the drag and the CLI all read this index.
 // - completedByList: the same rows that are checked off, which is what
 //   "Log Completed" would log.
@@ -168,16 +168,16 @@ export const createAppStore = () =>
 // - todosByDay: the task planned for each day, one slice per DayKey. The
 //   one planned for today is today's focus.
 //
-// "Today" is read once when the indexes are made (at launch, or per CLI
-// run), so an earlier day's focus is back in its list. While This Week was
-// on screen, every day of the current week was taken off the lists the same
-// way: put weekDays(today) back into `hiddenDays` when it returns.
+// A task planned for any day of this week is off its list: it shows on
+// This Week instead, and today's is the focus at the top of Today. "This
+// week" is read once when the indexes are made (at launch, or per CLI run),
+// so a task planned for an earlier week is back in its list.
 export const createAppIndexes = (
   store: Store<Schemas>,
   today: Date = new Date(),
 ) => {
-  const hiddenDays = new Set([dayKey(today)])
-  // Whether a row shows in its list: not logged, not today's focus.
+  const hiddenDays = new Set(weekDays(today).map(dayKey))
+  // Whether a row shows in its list: not logged, not planned this week.
   const isInList = (loggedAt: unknown, plannedOn: string | undefined) =>
     loggedAt === undefined &&
     (plannedOn === undefined || !hiddenDays.has(plannedOn))

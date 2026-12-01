@@ -28,22 +28,30 @@ export function parseRowDndId(
     : { paneId, todoId }
 }
 
-// A day of This Week, where a task can be dropped to plan it. The colon
-// keeps it apart from pane ids and row ids.
-export function dayDndId(day: DayKey): string {
-  return `day:${day}`
+// Where a day's slot is on screen: today's focus at the top of Today, or a
+// day of This Week. Today has a slot in both, side by side, so a slot's ids
+// name the place as well as the day. The colons keep these apart from pane
+// ids and row ids.
+export type DaySlotPlace = "focus" | "week"
+export const DAY_SLOT_PLACES: readonly DaySlotPlace[] = ["focus", "week"]
+
+// A day's slot, where a task can be dropped to plan it.
+export function dayDndId(place: DaySlotPlace, day: DayKey): string {
+  return `day:${place}:${day}`
 }
 
-// A task's block on a day of This Week, dragged to another day or back
-// onto a list.
+// A planned task's block in a slot, dragged to another day or back onto a
+// list.
 const PLANNED_PREFIX = "planned:"
 
-export function plannedDndId(todoId: TodoId): string {
-  return `${PLANNED_PREFIX}${todoId}`
+export function plannedDndId(place: DaySlotPlace, todoId: TodoId): string {
+  return `${PLANNED_PREFIX}${place}:${todoId}`
 }
 
 export function parsePlannedDndId(id: string): TodoId | undefined {
-  return id.startsWith(PLANNED_PREFIX)
-    ? id.slice(PLANNED_PREFIX.length)
-    : undefined
+  if (!id.startsWith(PLANNED_PREFIX)) {
+    return undefined
+  }
+  const rest = id.slice(PLANNED_PREFIX.length)
+  return rest.slice(rest.indexOf(":") + 1)
 }

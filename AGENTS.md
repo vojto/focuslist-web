@@ -174,8 +174,8 @@ docs or memory.
   A pane shows a _view_,
   never a bare list id. `PaneView` in `store/schema.ts` is a union tagged by
   `kind`: `"list"` (the fixed lists are lists like any other), `"logbook"`
-  and `"week"` (This Week, the days of the current week; hidden for now,
-  see below). Either pane can show any view. A new
+  and `"week"` (This Week, the days of the current week, shown
+  beside Today; see below). Either pane can show any view. A new
   kind (snoozed tasks) is a new union member, a case in
   `panes/view-pane.tsx` — the one place that turns a view into a component
   — plus a way to open it in `operations/panes.ts`. `Pane` (what the keyboard and the
@@ -188,16 +188,18 @@ docs or memory.
     writers: the task editor sits over the right pane, so changing the
     panes commits the editor first.
   - **For now the panes move together.** Every way of opening fills both
-    (Today beside the Backlog, the Backlog beside the Icebox, a project
-    beside its Logbook). There is no close button
+    (Today beside the Backlog or This Week, the Backlog beside the Icebox,
+    a project beside its Logbook). There is no close button
     (the X is commented out in `screens/main-screen.tsx`; the panes still
     draw it when given `onClose`), no "Open in Right Pane", and no
     shortcut that opens one pane alone.
   - The sidebar (`sidebar/sidebar.tsx`) lists **Today** and the
     **Backlog**, then the projects (`sidebar/project-list.tsx`). Each row
     fills both panes (`openToday` / `openBacklog` / `openProject` in
-    `operations/panes.ts`): Today on the left with the Backlog on the
-    right; the Backlog on the left with the Icebox on the right (the Icebox
+    `operations/panes.ts`): Today on the left with the Backlog or This
+    Week on the right (the right pane's title is a switch between the two,
+    `panes/today-side-switch.tsx`; the choice is `todaySide` in the UI
+    store, persisted); the Backlog on the left with the Icebox on the right (the Icebox
     has no row of its own); a project with its own Logbook. The row for what
     the left pane shows is highlighted. A row's shortcut shows only while
     the pointer is over it. Projects are created, renamed
@@ -227,27 +229,28 @@ docs or memory.
     is in no `todosByList` slice, so nothing that reads a list has to
     filter. Unchecking a task clears `completedAt` and `loggedAt`, which
     puts it back where it was.
-  - **Today's focus.** One task a day is the focus: its words highlighter-marked, a star after them, at the
-    top of Today (`panes/today-focus.tsx`) showing the task's own row,
+  - **Today's focus.** One task a day is the focus, at the top of Today: its
+    words marked as with a highlighter, a star after them (`panes/today-focus.tsx`) showing the task's own row,
     checkbox and all. "Set as Focus" on a Today row (`setFocus`) or
     dragging any task onto the slot sets it; right-click the block for
     "Remove Focus", or drag it back onto a list. It is the task planned
-    for today, so it uses the planning below. The focus is off its list
-    (in no `todosByList` slice) while it is the focus; an earlier day's
-    focus is back in its list. "Today" is read when the indexes are made,
-    i.e. at launch.
-  - **This Week is hidden for now, not deleted.** Nothing opens the week
-    view, but `panes/week-pane.tsx`, the `"week"` view kind and the
-    planning code stay so it can come back (see the commented
-    `openDashboard` in `operations/panes.ts`, and `hiddenDays` in
-    `createAppIndexes`, which took the whole week off the lists).
+    for today, so it uses the planning below, and today on This Week shows
+    the same task.
+  - **This Week** (`panes/week-pane.tsx`) shows beside Today when its
+    switch says so: one slot per day, a planned task drawn as a blue block.
+    A task planned for any day of this week is off its list (in no
+    `todosByList` slice, `hiddenDays` in `createAppIndexes`) and comes back
+    when taken off the day, or once the week is over. "This week" is read
+    when the indexes are made, i.e. at launch.
   - **Planning onto a day.** Each day holds at most one task, stored as
     the task's `plannedOn` cell (a local date, `store/days.ts`; read per
     day through the `todosByDay` index). Dropping a task on a day plans it
     (`planTodo` in `operations/planning.ts`); planning another onto a
     taken day takes the first one off. A day's slot
     (`panes/use-day-slot.ts`, shared by the focus and This Week) registers
-    as a droppable (`dayDndId`),
+    as a droppable (`dayDndId`). Today has a slot in two places at once (the
+    focus and This Week), so slot and block ids name the place too
+    (`DaySlotPlace` in `task-list/dnd-ids.ts`),
     and `use-task-dnd.ts` checks the card's center against those first:
     over a day, the list is left alone and `planPreviewTodoId` /
     `planPreviewDay` in the UI store make the day show the task as it will
