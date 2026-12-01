@@ -34,7 +34,7 @@ export default function WeekPane({
   const [today] = useState(() => new Date())
 
   const content = (
-    <ul className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 pt-4">
+    <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto px-5 pb-8 pt-2">
       {weekDays(today).map((day) => (
         <WeekDay
           date={day}
@@ -71,10 +71,10 @@ function WeekDay({ date, isToday }: { date: Date; isToday: boolean }) {
   const { isPreview, ref, shownId } = useDaySlot("week", dayKey(date))
 
   return (
-    <li ref={ref} className="pb-2">
-      <div className="flex cursor-default select-none items-baseline gap-2 px-3 py-1.5 text-sm font-semibold text-blue-600">
+    <li ref={ref} className="py-2">
+      <div className="flex cursor-default select-none items-baseline gap-2 px-3 pb-1 text-xs font-medium text-neutral-400">
         {date.toLocaleDateString(undefined, { weekday: "long" })}
-        <span className="font-normal text-blue-300">
+        <span className="font-normal text-neutral-300">
           {isToday
             ? "Today"
             : date.toLocaleDateString(undefined, {
