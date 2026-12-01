@@ -20,6 +20,7 @@ export default function TaskRowCard({
   isEditing = false,
   isFocus = false,
   isSelected = false,
+  onToggleFocus,
   todoId,
 }: {
   children?: ReactNode
@@ -28,6 +29,10 @@ export default function TaskRowCard({
   // highlighter pen, with a star after them.
   isFocus?: boolean
   isSelected?: boolean
+  // What the star does: given where pressing it can make the task the
+  // focus, or take the focus away. Without it the star is only drawn on
+  // the focus, and does nothing.
+  onToggleFocus?: () => void
   todoId: TodoId
 }) {
   const title = useCell("todos", todoId, "title")
@@ -63,27 +68,26 @@ export default function TaskRowCard({
   // the icon is what you aim at to undo it.
   return (
     <div
-      className={`flex cursor-default select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${cardClass}`}
+      className={`group flex cursor-default select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${cardClass}`}
     >
       <TaskCompletionControl text={text} todoId={todoId} />
       {children ?? (
         <span className={`flex-1 ${titleClass}`}>
           {isFocus ? (
-            <>
-              {/* A marker stroke over the whole height of the words, carried
-                  onto every line when the title wraps. */}
-              <span className="-ml-1 rounded-sm box-decoration-clone bg-amber-100 px-1 py-0.5">
-                {text}
-              </span>
-              <SfIcon
-                className="ml-1 size-3.5 align-[-2px] text-amber-400"
-                label="Focus"
-                name="star.fill"
-              />
-            </>
+            // A marker stroke over the whole height of the words, carried
+            // onto every line when the title wraps.
+            <span className="-ml-1 rounded-sm box-decoration-clone bg-amber-100 px-1 py-0.5">
+              {text}
+            </span>
           ) : (
             text
           )}
+          <FocusStar
+            isFocus={isFocus}
+            isOffered={!isCompleted}
+            onToggle={onToggleFocus}
+            text={text}
+          />
           {/* Rides inside the title, so the inline rename — which replaces
               this whole span — takes it off screen for as long as it lasts. */}
           {hasNotes && (
@@ -99,6 +103,57 @@ export default function TaskRowCard({
           what pushes the estimate to the edge, so it stays put while typing. */}
       <TaskEstimateBadge isMuted={isCompleted} todoId={todoId} />
     </div>
+  )
+}
+
+// The star after the title. On the focus it is filled, and pressing it
+// takes the focus away. On any other task an outline appears while the
+// pointer is over the row, and pressing it makes the task the focus — not
+// offered on a crossed-off task, which is no one's focus.
+function FocusStar({
+  isFocus,
+  isOffered,
+  onToggle,
+  text,
+}: {
+  isFocus: boolean
+  isOffered: boolean
+  onToggle: (() => void) | undefined
+  text: string
+}) {
+  const icon = isFocus ? (
+    <SfIcon
+      className="size-3.5 text-amber-400"
+      label="Focus"
+      name="star.fill"
+    />
+  ) : (
+    <SfIcon className="size-3.5 text-neutral-400" name="star" />
+  )
+
+  if (onToggle === undefined) {
+    return isFocus ? <span className="ml-1 align-[-2px]">{icon}</span> : null
+  }
+  if (!isFocus && !isOffered) {
+    return null
+  }
+  return (
+    <button
+      aria-label={
+        isFocus ? `Remove focus from ${text}` : `Set ${text} as focus`
+      }
+      className={`-my-1 ml-0.5 rounded p-0.5 align-[-4px] outline-none ${
+        isFocus ? "" : "opacity-0 group-hover:opacity-100"
+      }`}
+      onClick={onToggle}
+      // Pressing the star is not the start of a drag or a selection.
+      onPointerDown={(event) => {
+        event.stopPropagation()
+      }}
+      type="button"
+    >
+      {icon}
+    </button>
   )
 }
 

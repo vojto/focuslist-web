@@ -120,6 +120,14 @@ function PlannedTask({
   const db = useDb()
   const ref = usePlannedBlock("week", todoId, isPreview)
 
+  function toggleFocus() {
+    if (isFocus) {
+      unfocusTodo(db, todoId)
+    } else {
+      setFocusOnItsDay(db, todoId)
+    }
+  }
+
   const row = (
     <div
       ref={ref}
@@ -131,7 +139,11 @@ function PlannedTask({
         event.stopPropagation()
       }}
     >
-      <TaskRowCard isFocus={isFocus} todoId={todoId} />
+      <TaskRowCard
+        isFocus={isFocus}
+        onToggleFocus={isPreview ? undefined : toggleFocus}
+        todoId={todoId}
+      />
     </div>
   )
 
@@ -140,15 +152,7 @@ function PlannedTask({
   }
   return (
     <ContextMenu trigger={row}>
-      <ContextMenuItem
-        onClick={() => {
-          if (isFocus) {
-            unfocusTodo(db, todoId)
-          } else {
-            setFocusOnItsDay(db, todoId)
-          }
-        }}
-      >
+      <ContextMenuItem onClick={toggleFocus}>
         {isFocus ? "Remove Focus" : "Set as Focus"}
       </ContextMenuItem>
       <ContextMenuItem

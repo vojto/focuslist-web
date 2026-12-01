@@ -231,10 +231,13 @@ docs or memory.
     puts it back where it was.
   - **Today's focus.** One task a day is the focus, at the top of Today: its
     words marked as with a highlighter, a star after them (`panes/today-focus.tsx`) showing the task's own row,
-    checkbox and all. "Set as Focus" on a Today row (`setFocus`) or
-    dragging any task onto the slot sets it (dropping on Weekly only
-    schedules); right-click the block for
-    "Remove Focus", or drag it back onto a list. It is the task planned
+    checkbox and all. "Set as Focus" on any list row (`setFocus`), the
+    outline star that shows after a row's title on hover, or dragging any
+    task onto the slot sets it (dropping on Weekly only schedules). Press
+    the filled star or right-click the block for "Remove Focus", or drag
+    it back onto a list. The star is `FocusStar` in
+    `task-list/task-row-card.tsx`; each caller passes `onToggleFocus`
+    (on Weekly it focuses or unfocuses the task on its own day). It is the task planned
     for today, so it uses the planning below, and today on This Week shows
     the same task.
   - **Weekly** (`panes/week-pane.tsx`; "This Week" in older code and

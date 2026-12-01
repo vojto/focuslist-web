@@ -105,7 +105,7 @@ export function setFocusOnItsDay(db: Db, todoId: TodoId) {
   })
 }
 
-// "Set as Focus" on a row of Today: today's focus.
+// "Set as Focus" (or the star) on a row of any list: today's focus.
 export function setFocus(db: Db, todoId: TodoId) {
   asUndoStep(db, "Set Focus", () => {
     focusTodo(db, todoId, dayKey(new Date()))

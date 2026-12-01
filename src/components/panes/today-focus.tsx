@@ -58,7 +58,17 @@ function FocusTask({
         event.stopPropagation()
       }}
     >
-      <TaskRowCard isFocus todoId={todoId} />
+      <TaskRowCard
+        isFocus
+        onToggleFocus={
+          isPreview
+            ? undefined
+            : () => {
+                unplanTodo(db, todoId)
+              }
+        }
+        todoId={todoId}
+      />
     </div>
   )
 
