@@ -67,9 +67,9 @@ export default function TaskRowCard({
         <span className={`flex-1 ${titleClass}`}>
           {isFocus ? (
             <>
-              {/* A marker stroke over the lower half of the words, carried
+              {/* A marker stroke over the whole height of the words, carried
                   onto every line when the title wraps. */}
-              <span className="box-decoration-clone bg-[linear-gradient(transparent_55%,var(--color-amber-200)_55%,var(--color-amber-200)_90%,transparent_90%)] px-0.5">
+              <span className="rounded-sm box-decoration-clone bg-amber-200 px-1 py-0.5">
                 {text}
               </span>
               <SfIcon
