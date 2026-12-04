@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { DaySlotPlace } from "./days"
+import type { SyncStatus } from "./sync"
 import {
   isSameView,
   type ListId,
@@ -101,6 +102,9 @@ interface UiState {
   // The tasks Jev is estimating right now (store/auto-estimate.ts), whose
   // badge shows a spinner meanwhile.
   estimatingTodoIds: TodoId[]
+  // Whether the document is in step with the sync server (./sync.ts),
+  // shown at the foot of the sidebar.
+  syncStatus: SyncStatus
 }
 
 const INITIAL_UI_STATE: UiState = {
@@ -128,6 +132,7 @@ const INITIAL_UI_STATE: UiState = {
   openTodoId: undefined,
   openTodoCheckpointId: undefined,
   estimatingTodoIds: [],
+  syncStatus: "connecting",
 }
 
 export const useUiStore = create<UiState>()(
@@ -326,4 +331,8 @@ export function setTodoEstimating(todoId: TodoId, isEstimating: boolean) {
       ? [...estimatingTodoIds, todoId]
       : estimatingTodoIds.filter((id) => id !== todoId),
   })
+}
+
+export function setSyncStatus(syncStatus: SyncStatus) {
+  useUiStore.setState({ syncStatus })
 }

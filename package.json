@@ -7,11 +7,12 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @focuslist/desktop",
+    "dev": "npm run dev -w @focuslist/sync & npm run dev -w @focuslist/desktop",
     "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
     "deploy": "npm run deploy -w @focuslist/desktop",
+    "deploy:sync": "npm run deploy -w @focuslist/sync",
     "install:cli": "npm run install:cli -w @focuslist/cli"
   },
   "devDependencies": {

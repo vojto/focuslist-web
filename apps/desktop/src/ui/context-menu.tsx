@@ -9,12 +9,12 @@ import SfIcon from "./sf-icon"
 
 // Shared by the menu and its submenus, which are the same surface at
 // different depths.
-const POPUP_CLASS =
+export const POPUP_CLASS =
   "min-w-36 rounded-lg border border-neutral-200 bg-white py-1 shadow-lg outline-none transition-opacity duration-150 data-[ending-style]:opacity-0"
 
 // Every row here is the same shape: full-width, one text size, grey when the
 // pointer or the keyboard is on it.
-const ITEM_CLASS =
+export const ITEM_CLASS =
   "mx-1 cursor-default select-none rounded-md px-2.5 py-1.5 text-sm outline-none"
 
 export function ContextMenu({

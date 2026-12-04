@@ -20,6 +20,7 @@ import { ContextMenu, ContextMenuItem } from "../../ui/context-menu"
 import SfIcon from "../../ui/sf-icon"
 import ToolbarButton from "../../ui/toolbar-button"
 import TopBar from "../../ui/top-bar"
+import AccountMenu from "./account-menu"
 import HistoryButtons from "./history-buttons"
 import ProjectList from "./project-list"
 import SidebarRowCard from "./sidebar-row-card"
@@ -120,6 +121,7 @@ export default function Sidebar() {
           <SfIcon className="size-3" name="plus" />
           New project
         </ToolbarButton>
+        <AccountMenu />
       </BottomBar>
     </aside>
   )

@@ -1,6 +1,6 @@
 import { createIndexes } from "tinybase/indexes/with-schemas"
 import {
-  createStore,
+  createMergeableStore,
   type Content,
   type GetCell,
   type Store,
@@ -166,8 +166,15 @@ export const VALUES_SCHEMA = {} as const
 
 export type Schemas = [typeof TABLES_SCHEMA, typeof VALUES_SCHEMA]
 
+// Mergeable, so copies of the document on different devices can be synced
+// and merged: every cell carries the time it was written, and the newer
+// write wins (see packages/core/src/sync.ts).
 export const createAppStore = () =>
-  createStore().setTablesSchema(TABLES_SCHEMA).setValuesSchema(VALUES_SCHEMA)
+  createMergeableStore()
+    .setTablesSchema(TABLES_SCHEMA)
+    .setValuesSchema(VALUES_SCHEMA)
+
+export type AppStore = ReturnType<typeof createAppStore>
 
 // The orders everything reads rows in.
 // - todosByList: the rows of a list, by fractional position. A logged task

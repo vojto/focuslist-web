@@ -37,6 +37,14 @@ export function revertTo(db: Db, checkpointId: string) {
   db.checkpoints.clearForward()
 }
 
+// For a change that arrived from another device: it is nobody's step here,
+// and riding along with the next one would let undo revert it — and sync
+// that revert back to the device it came from. Forgetting the history makes
+// the merged document the new starting point instead.
+export function forgetUndoHistory(db: Db) {
+  db.checkpoints.clear()
+}
+
 export function undo(db: Db) {
   db.checkpoints.goBackward()
 }
