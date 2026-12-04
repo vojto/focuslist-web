@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "FocusList",
+    "slug": "focuslist",
+    "version": "0.1.0",
+    "scheme": "focuslist",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "net.rinik.focuslist",
+      "supportsTablet": true
+    },
+    "plugins": ["expo-sqlite", "expo-secure-store"]
+  }
+}

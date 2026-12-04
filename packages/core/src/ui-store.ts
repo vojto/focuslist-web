@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { createJSONStorage, persist } from "zustand/middleware"
 import type { DaySlotPlace } from "./days"
 import type { SyncStatus } from "./sync"
 import {
@@ -135,9 +135,20 @@ const INITIAL_UI_STATE: UiState = {
   syncStatus: "connecting",
 }
 
+const NO_STORAGE = {
+  getItem: () => null,
+  setItem: () => undefined,
+  removeItem: () => undefined,
+}
+
 export const useUiStore = create<UiState>()(
   persist(() => INITIAL_UI_STATE, {
     name: "focuslist-ui",
+    // The phone has no localStorage, and no panes to remember: it keeps
+    // nothing, rather than warning on every change that it can't.
+    storage: createJSONStorage(() =>
+      typeof localStorage === "undefined" ? NO_STORAGE : localStorage,
+    ),
     partialize: ({
       sidebarWidth,
       rightPaneWidth,

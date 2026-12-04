@@ -6,7 +6,26 @@ A local-first todo app ("focuslist"): Weekly (the days of this week, each
 with one focus task), a Backlog and an Icebox, plus per-project lists.
 React 19 + Vite + TypeScript (strict, `noUncheckedIndexedAccess`) + Tailwind
 v4, TinyBase v9 for the document, Zustand for UI state, `@dnd-kit/react` for
-drag and drop, `@base-ui/react` for menus and dialogs. No router.
+drag and drop, `@base-ui/react` for menus and dialogs. No router. Synced
+through Cloudflare, behind an email sign-in.
+
+An npm-workspaces monorepo:
+
+| Folder          | What                                                                                |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `apps/desktop`  | The Mac app: Vite + React, wrapped by Tauri (`src-tauri/`)                          |
+| `apps/mobile`   | The iPhone app: Expo / React Native (early: today + Backlog)                        |
+| `apps/sync`     | The sync server: a Cloudflare Worker (sync + sign-in)                               |
+| `apps/cli`      | `fl`, the command line                                                              |
+| `packages/core` | `@focuslist/core`: what they share — schema, operations, UI store, sync and sign-in |
+
+Shared code is imported as `@focuslist/core/<file>` (no build step: the
+package exports its `.ts` sources). Below, `core/x` means
+`packages/core/src/x`, and a bare path like `ui/top-bar.tsx` is in
+`apps/desktop/src`. Only code that two apps need goes in core; screens and
+components stay in their app (React Native has no DOM). React must be one
+version across the repo — the one the Expo SDK pins — or the phone gets two
+copies of it.
 
 ## Programming preferences
 
@@ -19,9 +38,9 @@ code structure, helper extraction, naming, change scope, and verification.
 ## Workflow
 
 - The user tests changes in the running app themselves. Leave the dev server
-  running (`npm run dev`, usually port 5174) and hand off; don't drive the
-  app with Playwright unprompted.
-- Acceptance scripts for drag and drop live in `scripts/smoke-*.cjs`
+  running (`npm run dev`: the desktop app on port 5174 and the sync server
+  on 8787) and hand off; don't drive the app with Playwright unprompted.
+- Acceptance scripts for drag and drop live in `apps/desktop/scripts/smoke-*.cjs`
   (Playwright required by absolute path from the sibling `focustask`
   checkout). If a DOM change breaks their selectors, adapt the selectors —
   never weaken what they assert. The user runs them.
@@ -48,37 +67,59 @@ code structure, helper extraction, naming, change scope, and verification.
   task of the day").
 - The user edits the tree while you work. When `git status` shows files you
   did not touch, stage your own paths explicitly instead of `git add -A`.
-- The app ships as a Tauri v2 Mac app (`src-tauri/`). `npm run deploy`
-  builds it, replaces `/Applications/FocusList.app` and opens it. The Rust
-  side is a shell that only registers the file plugin.
-- In the Mac app the document is a JSON file:
+- The app ships as a Tauri v2 Mac app (`apps/desktop/src-tauri/`).
+  `npm run deploy` builds it, replaces `/Applications/FocusList.app` and
+  opens it. The Rust side is a shell that only registers the file plugin.
+- **Sync and sign-in.** The apps open on a sign-in screen until an account
+  is signed in: an email, then a six-digit code the server emails
+  (`core/use-sign-in.ts`, `core/account.ts`; the account and its token are
+  kept by each app's `store/account.ts`). The document is a TinyBase
+  _mergeable_ store: every cell carries the time it was written, and the
+  newer write wins. While the app runs, `core/use-account-sync.ts` syncs it
+  over a WebSocket (`core/sync.ts`, which reconnects on its own) with the
+  account's copy on the server. The cloud at the foot of the sidebar
+  (`sidebar/account-menu.tsx`) shows the state and holds Sign Out, which
+  waits for a connection because it deletes this device's copy.
+  - A change that arrives from another device clears undo
+    (`forgetUndoHistory`), so Cmd-Z can't revert it and sync that back.
+  - The server is `apps/sync`: one Worker at `sync.focuslist.app` with a
+    Durable Object per account (`DocumentRoom`, TinyBase's
+    `WsServerDurableObject`, kept in its SQLite) and one `Accounts` object
+    for codes and sessions. Codes go out through Cloudflare Email Sending
+    from `signin@focuslist.app`. Config is `cloudflare.config.ts` (the `cf`
+    CLI); deploy with `npm run deploy:sync`. Locally (`npm run dev`) it
+    runs at `localhost:8787` and prints each code in its log — dev builds
+    of both apps sign in against it, release builds against production.
+- In the Mac app the device's copy is a JSON file:
   `~/Library/Application Support/net.rinik.focuslist/data.json`, written by
   `store/file-persister.ts` (a TinyBase custom persister over
   `@tauri-apps/plugin-fs`). It is the same format TinyBase's Node
   `persister-file` writes, so outside tools can share the file. The app
-  watches it and loads changes made elsewhere. In a plain browser
-  (`npm run dev`) the document stays in localStorage. UI state (pane
-  widths, open views) is still localStorage in both.
-- `fl` is the CLI (`src/cli/`): `fl lists`, `fl show books`,
+  watches it and loads changes made elsewhere. Files from before sync held
+  plain content; they load and are written back mergeable. In a plain
+  browser (`npm run dev`) the copy stays in localStorage; on the phone in
+  SQLite. UI state (pane widths, open views) is still localStorage.
+- `fl` is the CLI (`apps/cli/src/`): `fl lists`, `fl show books`,
   `fl add Buy milk -l books`, `fl done 2`, `fl log`, `fl --help` for the
   rest. Each run
   loads that data file, runs one command through the same
-  `store/operations/` the app uses, and saves. `npm run install:cli` bundles
-  it with esbuild into `dist-cli/fl.mjs` and links it at `~/.local/bin/fl`;
-  `npm run deploy` does that too.
+  `core/operations/` the app uses, and saves. It does not sync itself: the
+  Mac app picks the change up from the file and syncs it while it runs.
+  `npm run install:cli` bundles it with esbuild into `apps/cli/dist/fl.mjs`
+  and links it at `~/.local/bin/fl`; `npm run deploy` does that too.
   - The CLI calls only operations that leave UI state alone (`addTodo`,
     `addProject`, `moveTodo`, `deleteTodo`...). The ones that open an inline
     editor or a pane (`createTodoInPane`, `createProject`) are for the app.
   - To try it without touching real data, point it at another home:
     `HOME=/some/scratch/dir fl lists`.
-  - What the app and the CLI both need to set up a store lives in
-    `store/schema.ts` (`createAppStore`, `createAppIndexes`,
-    `restoreFixedLists`).
+  - What the apps and the CLI all need to set up a store lives in
+    `core/schema.ts` (`createAppStore`, `createAppIndexes`) and
+    `core/operations/load.ts` (`tidyLoadedDocument`, run after loading).
 - The Mac window has no title bar (`titleBarStyle: Overlay`), so every
   pane and the sidebar start with a top toolbar, `ui/top-bar.tsx` (the
   twin of `ui/bottom-bar.tsx`), which drags the window. The traffic lights
   sit in the sidebar's, centered by `trafficLightPosition` in
-  `src-tauri/tauri.conf.json` (adjust it if the bar's height changes). A
+  `apps/desktop/src-tauri/tauri.conf.json` (adjust it if the bar's height changes). A
   new top-level panel needs one too. Icon-only buttons in those bars are
   `ui/toolbar-icon-button.tsx`: just the glyph, no padding or hover box.
 - Verify with `npm run build && npm run lint && npx prettier --check .` —
@@ -103,7 +144,7 @@ which changes how to write React here:
 
 ## Data layer (TinyBase for the document, Zustand for the UI)
 
-- All mutations live in `src/store/operations/`; components never write
+- All mutations live in `core/operations/`; components never write
   cells directly. The layer holds rules, not just writes — what a piece of
   state _means_ belongs there too, so a menu and the keyboard get the same
   answer.
@@ -113,7 +154,7 @@ which changes how to write React here:
   undoes nothing, which reads as a dead keypress. `operations/undo.ts` is
   the only module that touches checkpoints.
 - Ordering uses fractional positions (midpoint inserts, no renumbering).
-- Hooks come from `src/store/hooks.ts`, the single schema-typed cast of
+- Hooks come from `core/hooks.ts`, the single schema-typed cast of
   `tinybase/ui-react/with-schemas`. TinyBase's row/cell _writing_ hooks are
   deliberately not re-exported there — a component has nothing to reach for
   but the operations.
@@ -122,7 +163,7 @@ which changes how to write React here:
   way the app looks.
 - UI state that only one component needs (an in-flight drag width, an edit
   draft) is plain React state. Everything else about how the app looks lives
-  in `src/store/ui-store.ts` — including anything a second component could
+  in `core/ui-store.ts` — including anything a second component could
   need to open, close, or address. Components read it with
   `useUiStore(selector)` or a named reader in `src/hooks/`; the operations
   layer reads it outside React through `uiState()`. Selectors must return
@@ -130,7 +171,7 @@ which changes how to write React here:
 - Session state (selection, edit mode, open editor, open picker) is simply
   not persisted; only chrome goes in `partialize`. Every id resolves against
   the document, so a stale one is inert and needs no cleanup.
-- Verify TinyBase APIs against `node_modules/tinybase/agents.md` and
+- Verify TinyBase APIs against `node_modules/tinybase/agents.md` (at the repo root) and
   `node_modules/tinybase/@types/` — do not trust training data.
 
 ## Drag and drop (@dnd-kit/react)
@@ -162,7 +203,7 @@ docs or memory.
 - **No focus rings anywhere** (see `src/index.css`). Selection is what the
   app draws; where the keyboard is takes the same grey a hover does.
 - **The fixed lists: Backlog, Icebox** (`BACKLOG_LIST_ID`,
-  `ICEBOX_LIST_ID` in `store/schema.ts`; kinds `"backlog"`, `"icebox"`).
+  `ICEBOX_LIST_ID` in `core/schema.ts`; kinds `"backlog"`, `"icebox"`).
   Their tasks need not belong to a project. The Backlog is the queue of
   what's next, the Icebox what's set aside. **There is no Today list:**
   what is planned for a day is a date on the task (see "Putting a task on
@@ -174,7 +215,7 @@ docs or memory.
   `ui/fixed-lists.ts`.
 - **The screen is a sidebar and two panes** (`screens/main-screen.tsx`).
   A pane shows a _view_,
-  never a bare list id. `PaneView` in `store/schema.ts` is a union tagged by
+  never a bare list id. `PaneView` in `core/schema.ts` is a union tagged by
   `kind`: `"list"` (the fixed lists are lists like any other), `"logbook"`
   and `"week"` (Weekly, the days of the current week; see below). Either pane can show any view. A new
   kind (snoozed tasks) is a new union member, a case in
@@ -218,11 +259,11 @@ docs or memory.
     only in the Logbook. The Logbook is per list: the pane shows the one
     for the list in the other pane (the view names no list). With no list
     there it shows every logged task (the `ALL_LISTS` slices in
-    `store/logbook.ts`), so it is always on offer.
+    `core/logbook.ts`), so it is always on offer.
     A task is in the Logbook of the list it was logged from and of its
     project, so a task finished from the Backlog still shows under its project.
     Checking a task off stamps `completedAt`, and the Logbook is grouped by
-    the month of it (`store/logbook.ts` names the index slices, one per
+    the month of it (`core/logbook.ts` names the index slices, one per
     list and month, so an empty month is never drawn). It works through
     the indexes in `createAppIndexes`: a logged row
     is in no `todosByList` slice, so nothing that reads a list has to
@@ -259,7 +300,7 @@ docs or memory.
     task has at most one: `plannedOn` makes it that day's focus (one per
     day, `todosByDay` index), `scheduledOn` schedules it (any number,
     `scheduledByDay`, ordered by `dayPosition`). Both are local dates
-    (`store/days.ts`). A task dropped on a day goes where it was
+    (`core/days.ts`). A task dropped on a day goes where it was
     dropped (`planPreviewIndex`, by the tasks' midlines, as in a list),
     so dragging within a day reorders it; one that stops being the focus
     goes first. Dropping on
@@ -268,7 +309,7 @@ docs or memory.
     (`panes/use-day-slot.ts`: `useFocusSlot`, `useWeekDaySlot`) registers
     as a droppable (`dayDndId`). Today could have a slot in two places at
     once (the hidden focus slot too), so slot and block ids name the place too (`DaySlotPlace` in
-    `store/days.ts`), and `use-task-dnd.ts` checks the card's center
+    `core/days.ts`), and `use-task-dnd.ts` checks the card's center
     against those first: over a slot, the list is left alone and
     `planPreview*` in the UI store make the slot show the task as it will
     look. A task's block on a day drags too (`plannedDndId`):
@@ -304,11 +345,12 @@ docs or memory.
     calls it through `@tauri-apps/plugin-http` (feature `unsafe-headers`,
     `Origin: ""` drops the header) and `npm run dev` through the dev
     server's `/typesafe` proxy.
-- **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`**:
+- **Icons are SF Symbols, drawn by `ui/sf-icon.tsx`** (on the phone,
+  `expo-symbols`' `SymbolView`):
   `<SfIcon name="star.fill" className="size-4 text-amber-500" />`. The
   symbols are SVG files in `src/icons/`, named exactly as Apple names them.
-  Need one that isn't there? Export it with `npm run icon -- trash`
-  (`scripts/export-sf-symbols.sh`, needs the `sfsym` CLI) and commit the
+  Need one that isn't there? Export it with `npm run icon -w @focuslist/desktop -- trash`
+  (`apps/desktop/scripts/export-sf-symbols.sh`, needs the `sfsym` CLI) and commit the
   file. No icon libraries, no inline `<svg>`, no glyph characters like ★.
   - An icon next to a text label is small (`size-3` to `size-3.5`). An icon
     that is the whole button, with no label, is larger (`size-5`) so it
@@ -325,7 +367,7 @@ docs or memory.
   through one `ui/inline-edit-input.tsx`, which owns the draft and the rule
   for what is worth committing. Double-click starts a rename.
 - **Anything absent resolves to something drawable, in one place.** A name
-  goes through `displayName()` (`ui/display-name.ts`), a project's icon
+  goes through `displayName()` (`core/display-name.ts`), a project's icon
   through `projectIcon()` (`ui/project-icons.ts`), so an unnamed row or an
   unrecognized icon key looks the same everywhere and no caller re-derives
   the fallback.

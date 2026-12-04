@@ -3,11 +3,10 @@ import type { Db } from "@focuslist/core/hooks"
 import { itemTypeOf } from "@focuslist/core/item-type"
 import { addProject, deleteProject } from "@focuslist/core/operations/lists"
 import {
-  addTodo,
+  addTodoWithTitle,
   deleteTodo,
   logCompletedTodos,
   moveTodo,
-  setTodoTitle,
   toggleTodoCompletion,
 } from "@focuslist/core/operations/todos"
 import {
@@ -149,9 +148,7 @@ function run(db: Db, command: string, args: string[], sourceList: string) {
       return
     case "add": {
       const title = required(args.join(" "), "a title")
-      db.store.transaction(() => {
-        setTodoTitle(db, addTodo(db, sourceListId), title)
-      })
+      addTodoWithTitle(db, sourceListId, title)
       console.log(`Added "${title}" to ${listName(db, sourceListId)}.`)
       return
     }

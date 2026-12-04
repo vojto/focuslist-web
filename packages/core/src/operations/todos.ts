@@ -64,6 +64,22 @@ export function addTodo(db: Db, listId: ListId, index?: number): TodoId {
   return id
 }
 
+// A task with its title from the start, at the end of the list: for the
+// CLI and the phone, where the title is typed before the task exists
+// rather than into the new row.
+export function addTodoWithTitle(
+  db: Db,
+  listId: ListId,
+  title: string,
+): TodoId {
+  let todoId: TodoId = ""
+  asUndoStep(db, "Add task", () => {
+    todoId = addTodo(db, listId)
+    setTodoTitle(db, todoId, title)
+  })
+  return todoId
+}
+
 // A section is a heading in the row order, nothing more: the tasks under it
 // are the rows between it and the next heading. So it carries no membership
 // of its own — no projectId to keep in step, and nothing to update when a

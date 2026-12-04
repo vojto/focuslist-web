@@ -5,31 +5,29 @@ import {
   useCreateIndexes,
   useCreatePersister,
 } from "@focuslist/core/hooks"
-import { moveOverdueToBacklog } from "@focuslist/core/operations/planning"
-import { forgetUndoHistory } from "@focuslist/core/operations/undo"
+import { tidyLoadedDocument } from "@focuslist/core/operations/load"
 import {
   createAppIndexes,
   createAppStore,
   INITIAL_CONTENT,
-  restoreFixedLists,
 } from "@focuslist/core/schema"
-import { startSync } from "@focuslist/core/sync"
-import { setSyncStatus } from "@focuslist/core/ui-store"
-import { useEffect, useState, type ReactNode } from "react"
+import { useAccountSync } from "@focuslist/core/use-account-sync"
+import { useState, type ReactNode } from "react"
 import { createCheckpoints } from "tinybase/checkpoints/with-schemas"
 import { accountApi, useAccountStore } from "./account"
 import {
   createLocalDocumentPersister,
   deleteLocalDocument,
 } from "./local-document"
-import { SignOutContext } from "./sign-out"
+import { SignOutContext } from "@focuslist/core/sign-out"
 
 /*
  * Creates the signed-in account's document — the store, its indexes and
  * undo — and provides it to the app. The document lives in two places: a
  * copy on this device (./local-document.ts), which the app reads and writes
  * and which works offline, and the account's copy on the sync server, which
- * the local one is synced with while the app runs (@focuslist/core/sync).
+ * the local one is synced with while the app runs
+ * (@focuslist/core/use-account-sync).
  *
  * Children render only once the local copy has loaded — loading must finish
  * before auto-save starts, so in-memory defaults never overwrite it.
@@ -56,9 +54,8 @@ export default function StoreProvider({
       // Auto-load keeps listening after the first load, so a change another
       // program makes to the file shows up here.
       await persister.startAutoLoad(INITIAL_CONTENT)
-      restoreFixedLists(store)
       if (indexes !== undefined && checkpoints !== undefined) {
-        moveOverdueToBacklog({ store, indexes, checkpoints })
+        tidyLoadedDocument({ store, indexes, checkpoints })
       }
       // The checkpoints object was created against an empty store, so loading
       // the document reads as a change one could undo — undo far enough and
@@ -71,28 +68,15 @@ export default function StoreProvider({
     [checkpoints, indexes],
   )
 
-  useEffect(() => {
-    if (!isReady || indexes === undefined || checkpoints === undefined) {
-      return
-    }
-    return startSync(store, {
-      url: accountApi.syncUrl(account.token),
-      onStatus: setSyncStatus,
-      onRemoteChange: () => {
-        forgetUndoHistory({ store, indexes, checkpoints })
-      },
-    })
-  }, [account.token, checkpoints, indexes, isReady, store])
-
-  // A session the server no longer knows (it was ended elsewhere) leads
-  // back to signing in. The local copy stays: signing in again merges it.
-  useEffect(() => {
-    void accountApi.checkSession(account.token).then((check) => {
-      if (check === "signedOut") {
-        useAccountStore.getState().setAccount(undefined)
-      }
-    })
-  }, [account.token])
+  useAccountSync({
+    account,
+    api: accountApi,
+    checkpoints,
+    indexes,
+    isReady,
+    setAccount: useAccountStore.getState().setAccount,
+    store,
+  })
 
   const signOut = async () => {
     await persister.destroy()
