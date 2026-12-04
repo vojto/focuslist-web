@@ -8,7 +8,7 @@ import globals from "globals"
 import tseslint from "typescript-eslint"
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-cli", "src-tauri"] },
+  { ignores: ["**/dist", "apps/desktop/src-tauri"] },
   {
     extends: [
       js.configs.recommended,
