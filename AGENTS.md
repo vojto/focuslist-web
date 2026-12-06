@@ -323,8 +323,9 @@ docs or memory.
     `operations/selection.ts`, never to a pane picked some other way.
   - **Find** (⌘F, `components/panes/find-bar.tsx`) opens a bar over the
     active pane and searches the text it draws, like a browser, so it works
-    for any view. Matches are DOM ranges painted with the CSS Custom
-    Highlight API (colors in `index.css`); moving to one scrolls it into
+    for any view. Matches are DOM ranges; the bar draws a box over each
+    (not the CSS Highlight API, which WebKit won't paint on `select-none`
+    text). Moving to one scrolls it into
     view. `findPaneId` in the UI store says which pane has the bar.
   - Cmd-T opens Weekly, Cmd-B the Backlog and Cmd-1 to Cmd-9 the projects
     in order (`openProjectByNumber`), exactly as their sidebar rows do.

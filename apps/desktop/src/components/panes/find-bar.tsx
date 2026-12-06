@@ -18,7 +18,7 @@ export default function FindBar({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const findRequest = useUiStore((state) => state.findRequest)
-  const { changeQuery, currentIndex, matchCount, query, step } =
+  const { boxes, changeQuery, currentIndex, matchCount, query, step } =
     useFindInPane(paneRoot)
 
   // Opening the bar, or ⌘F again while it is open, puts the keyboard in the
@@ -48,48 +48,66 @@ export default function FindBar({
   const hasQuery = query.trim() !== ""
 
   return (
-    <div className="absolute right-3 top-14 z-10 flex items-center gap-2 rounded-lg border border-neutral-200 bg-white py-1.5 pl-2.5 pr-2 shadow-md">
-      <SfIcon className="size-3.5 text-neutral-400" name="magnifyingglass" />
-      <input
-        aria-label="Find in pane"
-        className="w-40 bg-transparent text-sm text-neutral-800 outline-none placeholder:text-neutral-400"
-        onChange={(event) => {
-          changeQuery(event.target.value)
-        }}
-        onKeyDown={handleKeyDown}
-        placeholder="Find"
-        ref={inputRef}
-        spellCheck={false}
-        value={query}
-      />
-      {hasQuery && (
-        <span className="whitespace-nowrap text-xs tabular-nums text-neutral-400">
-          {matchCount === 0
-            ? "No matches"
-            : `${String(currentIndex + 1)} of ${String(matchCount)}`}
-        </span>
-      )}
-      <ToolbarIconButton
-        aria-label="Previous Match"
-        disabled={matchCount === 0}
-        onClick={() => {
-          step(-1)
-        }}
-      >
-        <SfIcon className="size-3.5" name="chevron.up" />
-      </ToolbarIconButton>
-      <ToolbarIconButton
-        aria-label="Next Match"
-        disabled={matchCount === 0}
-        onClick={() => {
-          step(1)
-        }}
-      >
-        <SfIcon className="size-3.5" name="chevron.down" />
-      </ToolbarIconButton>
-      <ToolbarIconButton aria-label="Close Find" onClick={closeFind}>
-        <SfIcon className="size-3.5" name="xmark" />
-      </ToolbarIconButton>
-    </div>
+    <>
+      {/* The highlights: multiplied over the text, so it shows through. */}
+      {boxes.map((box, index) => (
+        <div
+          className={`pointer-events-none absolute rounded-sm mix-blend-multiply ${
+            box.isCurrent ? "bg-orange-300" : "bg-yellow-200"
+          }`}
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- a box is a position; the list is redrawn whole
+          key={index}
+          style={{
+            top: box.top,
+            left: box.left,
+            width: box.width,
+            height: box.height,
+          }}
+        />
+      ))}
+      <div className="absolute right-3 top-14 z-10 flex items-center gap-2 rounded-lg border border-neutral-200 bg-white py-1.5 pl-2.5 pr-2 shadow-md">
+        <SfIcon className="size-3.5 text-neutral-400" name="magnifyingglass" />
+        <input
+          aria-label="Find in pane"
+          className="w-40 bg-transparent text-sm text-neutral-800 outline-none placeholder:text-neutral-400"
+          onChange={(event) => {
+            changeQuery(event.target.value)
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder="Find"
+          ref={inputRef}
+          spellCheck={false}
+          value={query}
+        />
+        {hasQuery && (
+          <span className="whitespace-nowrap text-xs tabular-nums text-neutral-400">
+            {matchCount === 0
+              ? "No matches"
+              : `${String(currentIndex + 1)} of ${String(matchCount)}`}
+          </span>
+        )}
+        <ToolbarIconButton
+          aria-label="Previous Match"
+          disabled={matchCount === 0}
+          onClick={() => {
+            step(-1)
+          }}
+        >
+          <SfIcon className="size-3.5" name="chevron.up" />
+        </ToolbarIconButton>
+        <ToolbarIconButton
+          aria-label="Next Match"
+          disabled={matchCount === 0}
+          onClick={() => {
+            step(1)
+          }}
+        >
+          <SfIcon className="size-3.5" name="chevron.down" />
+        </ToolbarIconButton>
+        <ToolbarIconButton aria-label="Close Find" onClick={closeFind}>
+          <SfIcon className="size-3.5" name="xmark" />
+        </ToolbarIconButton>
+      </div>
+    </>
   )
 }

@@ -3,14 +3,20 @@ import { useEffect, useState, type RefObject } from "react"
 /*
  * Find in a pane, the way a browser finds in a page: it reads the text the
  * pane draws, so it works the same for a list, Weekly or the Logbook. Used by
- * ./find-bar.tsx. Matches are DOM ranges, painted with the CSS Custom
- * Highlight API (the colors are in index.css). A MutationObserver finds
- * again whenever the pane redraws, so the matches follow edits and syncs.
- * Moving to a match scrolls it into view.
+ * ./find-bar.tsx. Matches are DOM ranges; the bar draws a box over each
+ * one (`boxes`, measured here). Not the CSS Custom Highlight API: WebKit
+ * paints nothing on text that can't be selected, and the rows can't be. A
+ * MutationObserver finds again whenever the pane redraws, so the matches
+ * follow edits and syncs. Moving to a match scrolls it into view.
  */
 
-const MATCH_HIGHLIGHT = "find-match"
-const CURRENT_HIGHLIGHT = "find-current"
+export interface MatchBox {
+  top: number
+  left: number
+  width: number
+  height: number
+  isCurrent: boolean
+}
 
 // Every place the query occurs in the pane's text, top to bottom, ignoring
 // case. The toolbars are skipped: the pane's own title is not a result.
@@ -44,6 +50,31 @@ function findRanges(root: HTMLElement, query: string): Range[] {
   return ranges
 }
 
+function measureBoxes(
+  root: HTMLElement,
+  ranges: Range[],
+  currentIndex: number,
+): MatchBox[] {
+  const origin = root.getBoundingClientRect()
+  const top = root.querySelector("header")?.getBoundingClientRect().bottom
+  const bottom = root.querySelector("footer")?.getBoundingClientRect().top
+  return ranges.flatMap((range, index) =>
+    [...range.getClientRects()]
+      .filter(
+        (rect) =>
+          rect.top >= (top ?? origin.top) &&
+          rect.bottom <= (bottom ?? origin.bottom),
+      )
+      .map((rect) => ({
+        top: rect.top - origin.top,
+        left: rect.left - origin.left,
+        width: rect.width,
+        height: rect.height,
+        isCurrent: index === currentIndex,
+      })),
+  )
+}
+
 function reveal(range: Range | undefined) {
   range?.startContainer.parentElement?.scrollIntoView({ block: "nearest" })
 }
@@ -75,19 +106,32 @@ export function useFindInPane(root: RefObject<HTMLElement | null>) {
     }
   }, [root, query])
 
+  // Measures the boxes once a frame at most, after any change, scroll or
+  // resize. Relative to the pane, which the boxes are drawn in. A match
+  // scrolled under a toolbar is left out rather than drawn over it.
+  const [boxes, setBoxes] = useState<MatchBox[]>([])
   useEffect(() => {
-    const current = ranges[currentIndex]
-    const others = ranges.filter((range) => range !== current)
-    CSS.highlights.set(MATCH_HIGHLIGHT, new Highlight(...others))
-    CSS.highlights.set(
-      CURRENT_HIGHLIGHT,
-      current === undefined ? new Highlight() : new Highlight(current),
-    )
-    return () => {
-      CSS.highlights.delete(MATCH_HIGHLIGHT)
-      CSS.highlights.delete(CURRENT_HIGHLIGHT)
+    const element = root.current
+    if (element === null) {
+      return
     }
-  }, [ranges, currentIndex])
+    let frame = 0
+    const measure = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        setBoxes(measureBoxes(element, ranges, currentIndex))
+      })
+    }
+    measure()
+    element.addEventListener("scroll", measure, { capture: true })
+    const resizeObserver = new ResizeObserver(measure)
+    resizeObserver.observe(element)
+    return () => {
+      cancelAnimationFrame(frame)
+      element.removeEventListener("scroll", measure, { capture: true })
+      resizeObserver.disconnect()
+    }
+  }, [root, ranges, currentIndex])
 
   const changeQuery = (nextQuery: string) => {
     const nextRanges =
@@ -109,6 +153,7 @@ export function useFindInPane(root: RefObject<HTMLElement | null>) {
   }
 
   return {
+    boxes,
     changeQuery,
     currentIndex,
     matchCount: ranges.length,
