@@ -18,9 +18,9 @@ import {
   createTodoInPane,
   deleteTodo,
 } from "@focuslist/core/operations/todos"
-import { editTodo } from "@focuslist/core/ui-store"
+import { editTodo, openFind, uiState } from "@focuslist/core/ui-store"
 import { redo, undo } from "@focuslist/core/operations/undo"
-import type { Pane } from "@focuslist/core/schema"
+import { LEFT_PANE_ID, type Pane } from "@focuslist/core/schema"
 
 export interface CommandContext {
   db: Db
@@ -85,6 +85,12 @@ export const COMMANDS = {
     title: "Open Backlog",
     run: ({ db }) => {
       openBacklog(db)
+    },
+  },
+  "find.open": {
+    title: "Find",
+    run: () => {
+      openFind(uiState().activePaneId ?? LEFT_PANE_ID)
     },
   },
   "task.create": {

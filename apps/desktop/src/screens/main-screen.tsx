@@ -1,5 +1,6 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { DragDropProvider } from "@dnd-kit/react"
+import FindBar from "../components/panes/find-bar"
 import TaskEditorPane from "../components/panes/task-editor-pane"
 import ViewPane from "../components/panes/view-pane"
 import ProjectIconDialog from "../components/sidebar/project-icon-dialog"
@@ -16,6 +17,7 @@ import {
   type PaneId,
   type PaneView,
 } from "@focuslist/core/schema"
+import { setActivePane, useUiStore } from "@focuslist/core/ui-store"
 import PaneSeparator from "../ui/pane-separator"
 import { usePaneWidths } from "./use-pane-widths"
 
@@ -75,6 +77,9 @@ function listPane(paneId: PaneId, view: PaneView | undefined) {
 // A pane's view. No close button for now: the panes move together, so
 // neither can be emptied on its own. To bring the X back, pass `onClose`
 // to ViewPane again (the panes still draw it when given one).
+//
+// Any press inside the pane makes it the active one, whatever it shows —
+// which is where ⌘F opens its find bar.
 function PaneSlot({
   paneId,
   title,
@@ -84,14 +89,27 @@ function PaneSlot({
   title?: ReactNode
   view: PaneView
 }) {
+  const contentRef = useRef<HTMLDivElement>(null)
+  const isFinding = useUiStore((state) => state.findPaneId === paneId)
+
   return (
-    <ViewPane
-      title={title}
-      // onClose={() => {
-      //   closePane(db, paneId)
-      // }}
-      paneId={paneId}
-      view={view}
-    />
+    <div
+      className="relative flex min-h-0 min-w-0 flex-col"
+      onPointerDownCapture={() => {
+        setActivePane(paneId)
+      }}
+    >
+      <div className="flex min-h-0 flex-1 flex-col" ref={contentRef}>
+        <ViewPane
+          title={title}
+          // onClose={() => {
+          //   closePane(db, paneId)
+          // }}
+          paneId={paneId}
+          view={view}
+        />
+      </div>
+      {isFinding && <FindBar paneRoot={contentRef} />}
+    </div>
   )
 }

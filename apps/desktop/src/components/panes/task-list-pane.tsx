@@ -8,7 +8,6 @@ import {
   logCompletedTodos,
 } from "@focuslist/core/operations/todos"
 import type { ListId, PaneId } from "@focuslist/core/schema"
-import { setActivePane } from "@focuslist/core/ui-store"
 import {
   ContextMenu,
   ContextMenuItem,
@@ -73,10 +72,6 @@ export default function TaskListPane({
       className={`flex h-full min-h-0 min-w-0 flex-col transition-colors duration-100 ${
         isEditingTask ? "bg-neutral-50" : "bg-white"
       }`}
-      // Any press inside the pane, on a row or not, makes it the active one.
-      onPointerDownCapture={() => {
-        setActivePane(paneId)
-      }}
     >
       <PaneTopBar onClose={onClose}>
         {titleOverride ?? (

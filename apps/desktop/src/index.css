@@ -49,3 +49,14 @@ body {
 @utility bg-checkmark-muted {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23d4d4d4'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 1 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E");
 }
+
+/* Find in a pane (components/panes/find-bar.tsx): every match, and the one
+   the bar is on. Drawn with the CSS Custom Highlight API, so the rows' DOM
+   is never touched. */
+::highlight(find-match) {
+  background-color: #fde68a;
+}
+
+::highlight(find-current) {
+  background-color: #fb923c;
+}

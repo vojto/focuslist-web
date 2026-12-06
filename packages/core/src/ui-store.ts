@@ -73,6 +73,12 @@ interface UiState {
   editingTodoId: TodoId | undefined
   editingTodoPaneId: PaneId | undefined
   editingProjectId: ListId | undefined
+  // The pane whose find bar is open (⌘F), which is also what says it is
+  // open at all. What is typed in it stays in the bar.
+  findPaneId: PaneId | undefined
+  // Bumped by every ⌘F, so a bar that is already open takes the keyboard
+  // back.
+  findRequest: number
   // While a task is dragged over a day's slot: the task, the day and which
   // slot (today's focus or a day of Weekly), so the slot can show it as it
   // will look once dropped. On a day of Weekly, also where among the
@@ -121,6 +127,8 @@ const INITIAL_UI_STATE: UiState = {
   editingTodoId: undefined,
   editingTodoPaneId: undefined,
   editingProjectId: undefined,
+  findPaneId: undefined,
+  findRequest: 0,
   planPreviewTodoId: undefined,
   planPreviewDay: undefined,
   planPreviewPlace: undefined,
@@ -185,6 +193,18 @@ export function setActivePane(paneId: PaneId) {
           selectedTodoPaneId: undefined,
         },
   )
+}
+
+// Find opens over one pane at a time; opening it in another moves it there.
+export function openFind(paneId: PaneId) {
+  useUiStore.setState(({ findRequest }) => ({
+    findPaneId: paneId,
+    findRequest: findRequest + 1,
+  }))
+}
+
+export function closeFind() {
+  useUiStore.setState({ findPaneId: undefined })
 }
 
 // Selecting a row is interacting with its pane, so the pane becomes active
